@@ -138,7 +138,20 @@ export const SharedLinksPage: React.FC = () => {
                       <span className="fw-semibold">{l.total_views}</span>
                       <span className="text-muted ms-1" style={{ fontSize: "0.72rem" }}>({l.unique_views} uniq)</span>
                     </td>
-                    <td>{l.last_viewed_at ? new Date(l.last_viewed_at).toLocaleString() : "-"}</td>
+                    <td>
+                      {l.last_viewed_at ? (
+                        <div>
+                          <div className="fw-medium text-dark" style={{ fontSize: "0.85rem" }}>
+                            {new Date(l.last_viewed_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                          </div>
+                          <div className="text-muted" style={{ fontSize: "0.75rem" }}>
+                            {new Date(l.last_viewed_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-muted">-</span>
+                      )}
+                    </td>
                     <td className="text-end">
                       <div className="d-inline-flex align-items-center gap-1">
                         <button className="btn btn-outline-secondary" title="Preview" onClick={() => navigate(`/t/${l.token}`)}>
