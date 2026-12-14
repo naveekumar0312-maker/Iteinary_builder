@@ -823,20 +823,46 @@ export const ItineraryBuilderPage: React.FC = () => {
               <input className="form-control form-control-sm" placeholder="e.g. Coimbatore / Ernakulam" value={form.starting_location} onChange={(e) => setForm({ ...form, starting_location: e.target.value })} />
             </div>
             <div className="col-md-3">
-              <label className="form-label small fw-medium">Primary Destination</label>
-              <CustomSelect
-                value={form.destination ? String(form.destination) : ""}
-                placeholder="Custom / Multiple"
-                options={[
-                  { value: "", label: "Custom / Multiple" },
-                  ...destinations.map((d) => ({ value: String(d.id), label: d.name })),
-                ]}
-                onChange={(val) => {
-                  const destId = val ? Number(val) : null;
-                  const d = destinations.find((x) => x.id === destId);
-                  setForm({ ...form, destination: destId, destination_name: d ? d.name : form.destination_name });
-                }}
-              />
+              <label className="form-label small fw-medium">Select Destinations</label>
+              <div className="border rounded-3 p-2 bg-white d-flex flex-wrap gap-2" style={{ minHeight: 38 }}>
+                {destinations.map((d) => {
+                  const selectedNames = (form.destination_name || "")
+                    .split(/\s*[-–,]\s*/)
+                    .map((s) => s.trim())
+                    .filter(Boolean);
+                  const isChecked = selectedNames.some((s) => s.toLowerCase() === d.name.toLowerCase());
+                  return (
+                    <label
+                      key={d.id}
+                      className={`d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border small ${
+                        isChecked ? "bg-primary text-white border-primary" : "bg-light text-dark"
+                      }`}
+                      style={{ cursor: "pointer", fontSize: "0.78rem", userSelect: "none" }}
+                    >
+                      <input
+                        type="checkbox"
+                        className="form-check-input m-0"
+                        style={{ width: 13, height: 13 }}
+                        checked={isChecked}
+                        onChange={() => {
+                          const nextNames = isChecked
+                            ? selectedNames.filter((s) => s.toLowerCase() !== d.name.toLowerCase())
+                            : [...selectedNames, d.name];
+                          const firstMatch = destinations.find((x) =>
+                            nextNames.some((n) => n.toLowerCase() === x.name.toLowerCase())
+                          );
+                          setForm({
+                            ...form,
+                            destination: firstMatch ? firstMatch.id : null,
+                            destination_name: nextNames.join(" - "),
+                          });
+                        }}
+                      />
+                      <span>{d.name}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
             <div className="col-md-6">
               <label className="form-label small fw-medium">Destination Display Name</label>
