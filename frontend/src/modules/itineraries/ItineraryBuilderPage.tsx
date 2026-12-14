@@ -151,6 +151,8 @@ export const ItineraryBuilderPage: React.FC = () => {
   const canOverridePrice = user?.can_override_price || false;
 
   const [step, setStep] = useState(0);
+  const [destDropdownOpen, setDestDropdownOpen] = useState(false);
+  const [destSearch, setDestSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState("");
@@ -822,47 +824,91 @@ export const ItineraryBuilderPage: React.FC = () => {
               <label className="form-label small fw-medium">Starting Location</label>
               <input className="form-control form-control-sm" placeholder="e.g. Coimbatore / Ernakulam" value={form.starting_location} onChange={(e) => setForm({ ...form, starting_location: e.target.value })} />
             </div>
-            <div className="col-md-3">
+            <div className="col-md-3 position-relative">
               <label className="form-label small fw-medium">Select Destinations</label>
-              <div className="border rounded-3 p-2 bg-white d-flex flex-wrap gap-2" style={{ minHeight: 38 }}>
-                {destinations.map((d) => {
-                  const selectedNames = (form.destination_name || "")
-                    .split(/\s*[-–,]\s*/)
-                    .map((s) => s.trim())
-                    .filter(Boolean);
-                  const isChecked = selectedNames.some((s) => s.toLowerCase() === d.name.toLowerCase());
-                  return (
-                    <label
-                      key={d.id}
-                      className={`d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border small ${
-                        isChecked ? "bg-primary text-white border-primary" : "bg-light text-dark"
-                      }`}
-                      style={{ cursor: "pointer", fontSize: "0.78rem", userSelect: "none" }}
+              {(() => {
+                const selectedNames = (form.destination_name || "")
+                  .split(/\s*[-–,]\s*/)
+                  .map((s) => s.trim())
+                  .filter(Boolean);
+                const filteredDests = destinations.filter((d) =>
+                  d.name.toLowerCase().includes(destSearch.trim().toLowerCase())
+                );
+                return (
+                  <>
+                    <button
+                      type="button"
+                      className="form-select form-select-sm text-start text-truncate"
+                      onClick={() => setDestDropdownOpen((o) => !o)}
                     >
-                      <input
-                        type="checkbox"
-                        className="form-check-input m-0"
-                        style={{ width: 13, height: 13 }}
-                        checked={isChecked}
-                        onChange={() => {
-                          const nextNames = isChecked
-                            ? selectedNames.filter((s) => s.toLowerCase() !== d.name.toLowerCase())
-                            : [...selectedNames, d.name];
-                          const firstMatch = destinations.find((x) =>
-                            nextNames.some((n) => n.toLowerCase() === x.name.toLowerCase())
-                          );
-                          setForm({
-                            ...form,
-                            destination: firstMatch ? firstMatch.id : null,
-                            destination_name: nextNames.join(" - "),
-                          });
-                        }}
-                      />
-                      <span>{d.name}</span>
-                    </label>
-                  );
-                })}
-              </div>
+                      {selectedNames.length > 0 ? selectedNames.join(", ") : "Select Destinations"}
+                    </button>
+                    {destDropdownOpen && (
+                      <div
+                        className="position-absolute start-0 end-0 bg-white border rounded-3 shadow p-2 mt-1"
+                        style={{ zIndex: 1050, minWidth: 220 }}
+                      >
+                        <input
+                          type="text"
+                          className="form-control form-control-sm mb-2"
+                          placeholder="Search destination..."
+                          value={destSearch}
+                          onChange={(e) => setDestSearch(e.target.value)}
+                          autoFocus
+                        />
+                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 190, overflowY: "auto" }}>
+                          {filteredDests.map((d) => {
+                            const isChecked = selectedNames.some((s) => s.toLowerCase() === d.name.toLowerCase());
+                            return (
+                              <label
+                                key={d.id}
+                                className="d-flex align-items-center gap-2 px-2 py-1 rounded-2"
+                                style={{
+                                  cursor: "pointer",
+                                  fontSize: "0.85rem",
+                                  backgroundColor: isChecked ? "rgba(124, 58, 237, 0.08)" : "transparent",
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  className="form-check-input m-0"
+                                  checked={isChecked}
+                                  onChange={() => {
+                                    const nextNames = isChecked
+                                      ? selectedNames.filter((s) => s.toLowerCase() !== d.name.toLowerCase())
+                                      : [...selectedNames, d.name];
+                                    const firstMatch = destinations.find((x) =>
+                                      nextNames.some((n) => n.toLowerCase() === x.name.toLowerCase())
+                                    );
+                                    setForm({
+                                      ...form,
+                                      destination: firstMatch ? firstMatch.id : null,
+                                      destination_name: nextNames.join(" - "),
+                                    });
+                                  }}
+                                />
+                                <span className={isChecked ? "fw-semibold text-primary" : "text-dark"}>{d.name}</span>
+                              </label>
+                            );
+                          })}
+                          {filteredDests.length === 0 && (
+                            <div className="text-muted small text-center py-2">No destinations found</div>
+                          )}
+                        </div>
+                        <div className="border-top pt-2 mt-2 text-end">
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-primary px-2 py-0"
+                            onClick={() => setDestDropdownOpen(false)}
+                          >
+                            Done
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
             <div className="col-md-6">
               <label className="form-label small fw-medium">Destination Display Name</label>
