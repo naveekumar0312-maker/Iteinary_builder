@@ -114,17 +114,21 @@ class ReportsSummaryView(APIView):
             )
             .order_by("-total")
         )
-        by_month = list(
-            qs.annotate(month=TruncMonth("created_at"))
-            .values("month")
-            .annotate(
-                total=Count("id"),
-                published=Count("id", filter=Q(status=Itinerary.Status.PUBLISHED)),
-                draft=Count("id", filter=Q(status=Itinerary.Status.DRAFT)),
-                total_value=Sum("cost__final_total"),
-            )
-            .order_by("month")
-        )
+        from collections import OrderedDict
+        sum_buckets: OrderedDict = OrderedDict()
+        for dt, st, val in qs.order_by("created_at").values_list("created_at", "status", "cost__final_total"):
+            if not dt:
+                continue
+            key = dt.strftime("%Y-%m-01")
+            if key not in sum_buckets:
+                sum_buckets[key] = {"month": dt.replace(day=1), "total": 0, "published": 0, "draft": 0, "total_value": 0}
+            sum_buckets[key]["total"] += 1
+            if st == Itinerary.Status.PUBLISHED:
+                sum_buckets[key]["published"] += 1
+            elif st == Itinerary.Status.DRAFT:
+                sum_buckets[key]["draft"] += 1
+            sum_buckets[key]["total_value"] += float(val or 0)
+        by_month = list(sum_buckets.values())
         links = SharedLink.objects.filter(itinerary__in=qs).select_related("itinerary", "itinerary__customer")
         link_stats = [
             {
