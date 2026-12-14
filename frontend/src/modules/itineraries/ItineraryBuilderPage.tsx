@@ -1882,7 +1882,6 @@ export const ItineraryBuilderPage: React.FC = () => {
                               <div className="col-md-2">
                                 <label className="form-label small mb-0">Direction</label>
                                 <CustomSelect
-                                  size="sm"
                                   value={leg.direction}
                                   options={[
                                     { value: "Onward", label: "Onward" },

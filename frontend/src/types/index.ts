@@ -321,6 +321,7 @@ export interface Itinerary {
   show_bank_details: boolean;
   selected_bank_account: BankAccount | Record<string, never>;
   payment_methods_text: string;
+  closing_note?: string;
   consistency_warnings?: ConsistencyWarning[];
   consistency_confirmed?: boolean;
   current_version?: number;
@@ -382,6 +383,7 @@ export interface PublicItinerarySnapshot {
   important_notes: string[];
   payment_terms: string[];
   payment_methods_text: string;
+  closing_note?: string;
   show_bank_details: boolean;
   bank_details: BankAccount | null;
   cancellation_notes: string[];

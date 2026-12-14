@@ -227,7 +227,6 @@ export const ItinerariesListPage: React.FC = () => {
                 </p>
                 <label className="form-label small fw-medium">Select Employee</label>
                 <CustomSelect
-                  size="sm"
                   placeholder="Choose Employee"
                   value={handoverEmpId}
                   options={employees.map((e: any) => ({
