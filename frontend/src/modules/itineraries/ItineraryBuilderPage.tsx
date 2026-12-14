@@ -1377,6 +1377,10 @@ export const ItineraryBuilderPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
+                  </>
+                )}
+                {day.day_number !== 0 && (
+                  <>
                 <div className="col-md-4 mb-2">
                   <label className="form-label small mb-1">Night Stay</label>
                   <input className="form-control form-control-sm" value={day.night_stay} onChange={(e) => updateDay(dIdx, { night_stay: e.target.value })} />
