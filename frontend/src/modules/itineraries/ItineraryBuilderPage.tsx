@@ -1329,6 +1329,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                     })}
                   </div>
                 </div>
+                <div className="col-12">
                   <label className="form-label small mb-1 d-block">Meals Included</label>
                   <div className="d-flex flex-wrap gap-3 pt-1">
                     {[
