@@ -2290,9 +2290,9 @@ export const ItineraryBuilderPage: React.FC = () => {
                   <button type="button" className="btn btn-sm btn-outline-primary py-0" onClick={() => setForm({ ...form, inclusions: [...form.inclusions, { text: "", sort_order: form.inclusions.length }] })}>+ Add</button>
                 </div>
                 {form.inclusions.map((inc, i) => (
-                  <div key={i} className="input-group input-group-sm mb-2">
-                    <input className="form-control" value={inc.text} onChange={(e) => { const next = [...form.inclusions]; next[i].text = e.target.value; setForm({ ...form, inclusions: next }); }} />
-                    <button type="button" className="btn btn-outline-danger" onClick={() => setForm({ ...form, inclusions: form.inclusions.filter((_, idx) => idx !== i) })}>&times;</button>
+                  <div key={i} className="d-flex gap-2 align-items-center mb-2">
+                    <input className="form-control form-control-sm" value={inc.text} onChange={(e) => { const next = [...form.inclusions]; next[i].text = e.target.value; setForm({ ...form, inclusions: next }); }} />
+                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setForm({ ...form, inclusions: form.inclusions.filter((_, idx) => idx !== i) })}>&times;</button>
                   </div>
                 ))}
               </div>
@@ -2303,9 +2303,9 @@ export const ItineraryBuilderPage: React.FC = () => {
                   <button type="button" className="btn btn-sm btn-outline-primary py-0" onClick={() => setForm({ ...form, exclusions: [...form.exclusions, { text: "", sort_order: form.exclusions.length }] })}>+ Add</button>
                 </div>
                 {form.exclusions.map((exc, i) => (
-                  <div key={i} className="input-group input-group-sm mb-2">
-                    <input className="form-control" value={exc.text} onChange={(e) => { const next = [...form.exclusions]; next[i].text = e.target.value; setForm({ ...form, exclusions: next }); }} />
-                    <button type="button" className="btn btn-outline-danger" onClick={() => setForm({ ...form, exclusions: form.exclusions.filter((_, idx) => idx !== i) })}>&times;</button>
+                  <div key={i} className="d-flex gap-2 align-items-center mb-2">
+                    <input className="form-control form-control-sm" value={exc.text} onChange={(e) => { const next = [...form.exclusions]; next[i].text = e.target.value; setForm({ ...form, exclusions: next }); }} />
+                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setForm({ ...form, exclusions: form.exclusions.filter((_, idx) => idx !== i) })}>&times;</button>
                   </div>
                 ))}
               </div>
