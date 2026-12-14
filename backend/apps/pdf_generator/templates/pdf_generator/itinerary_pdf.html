@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ data.trip.title }} - {{ data.company.company_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0F2342;
+      --accent: #0D9488;
+      --gold: #C9A24D;
+      --warm-bg: #FAF9F6;
+      --border: #E2E8F0;
+      --muted: #64748B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 400;
+      color: var(--primary);
+      background: #FFFFFF;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    /* Premium Header */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 0 12px 0;
+      border-bottom: 2px solid var(--primary);
+      margin-bottom: 16px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 14px; }
+    .brand-logo { max-height: 56px; max-width: 190px; object-fit: contain; }
+    .brand-meta { border-left: 2px solid var(--border); padding-left: 12px; }
+    .brand-name { font-size: 15px; font-weight: 700; color: var(--primary); letter-spacing: -0.01em; }
+    .brand-tagline { font-size: 9.5px; color: var(--accent); font-weight: 600; }
+    .brand-legal { font-size: 8px; color: var(--muted); }
+    .brand-right { text-align: right; font-size: 8.5px; color: #334155; line-height: 1.45; }
+    .brand-right .gstin { color: #B91C1C; font-weight: 600; margin-top: 2px; }
+    .brand-right .followup {
+      display: inline-block;
+      margin-top: 4px;
+      background: #FEF3C7;
+      color: var(--primary);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #FDE68A;
+    }
+
+    /* Luxury Hero Card */
+    .hero-card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #09162B 0%, var(--primary) 60%, #1B3A6B 100%);
+      color: #FFFFFF;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(15, 35, 66, 0.14);
+      break-inside: avoid;
+    }
+    .hero-img-wrap { position: relative; width: 100%; height: 195px; overflow: hidden; }
+    .hero-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9,22,43,0.18) 0%, rgba(9,22,43,0.86) 100%);
+    }
+    .hero-overlay-badge {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      background: rgba(15, 35, 66, 0.82);
+      border: 1px solid var(--gold);
+      color: #FDE68A;
+      font-size: 8.5px;
+      font-weight: 600;
+      padding: 3px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .hero-content { padding: 16px 20px 18px; }
+    .hero-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; color: #FFFFFF; }
+    .hero-sub { font-size: 10px; color: #CBD5E1; margin-bottom: 12px; }
+    .hero-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .hero-pill-label { font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #FDE68A; font-weight: 600; }
+    .hero-pill-val { font-size: 9.5px; font-weight: 600; color: #FFFFFF; margin-top: 1px; }
+
+    /* Welcome Callout */
+    .welcome-box {
+      background: var(--warm-bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 10px;
+      color: #334155;
+      break-inside: avoid;
+    }
+
+    /* Section Headings */
+    .section { margin-bottom: 18px; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid var(--border);
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    .section-bar { width: 4px; height: 15px; background: var(--accent); border-radius: 2px; }
+    .section-title { font-size: 12.5px; font-weight: 700; color: var(--primary); letter-spacing: -0.01em; }
+
+    /* Overview Grid */
+    .overview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; break-inside: avoid; }
+    .overview-item {
+      background: var(--warm-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+    .overview-label { font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 600; }
+    .overview-val { font-size: 10px; font-weight: 600; color: var(--primary); margin-top: 2px; }
+
+    /* Day-wise Timeline Cards (full-width stacked) */
+    .days-grid { display: flex; flex-direction: column; gap: 10px; }
+    .day-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(15, 35, 66, 0.04);
+      margin-bottom: 10px;
+    }
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #F1F5F9;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    .day-header-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    .day-pill {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 9px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+    .day-title { font-size: 11px; font-weight: 700; color: var(--primary); line-height: 1.35; }
+    .day-date { font-size: 8.5px; color: var(--muted); font-weight: 600; background: #F8FAFC; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); flex-shrink: 0; white-space: nowrap; }
+    .day-transfer-bar {
+      background: var(--warm-bg);
+      border-radius: 7px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      font-size: 9.5px;
+      color: #334155;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .day-meta { font-size: 9.5px; color: #334155; margin-bottom: 6px; }
+    .places-grid { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .place-mini-card {
+      background: var(--warm-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      break-inside: avoid;
+    }
+    .place-mini-title { font-size: 10px; font-weight: 600; color: var(--primary); }
+    .place-mini-dur { font-size: 8px; color: var(--accent); font-weight: 600; }
+    .place-mini-desc { font-size: 8.8px; color: #475569; margin-top: 2px; }
+    .place-imgs { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .place-imgs img { width: 68px; height: 68px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+    .day-footer-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; padding-top: 7px; border-top: 1px dashed var(--border); }
+    .chip { background: #F8FAFC; border: 1px solid var(--border); color: var(--primary); font-size: 8.5px; padding: 2px 8px; border-radius: 999px; }
+    .chip-stay { background: var(--primary); border-color: var(--primary); color: #FFFFFF; font-weight: 600; }
+
+    /* Accommodation & Transport */
+    .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .info-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--warm-bg);
+      break-inside: avoid;
+    }
+    .info-card-hero { width: 110px; height: 110px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; margin: 10px 12px 0; display: block; }
+    .info-card-body { padding: 10px 12px; }
+    .info-card h4 { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 3px; }
+    .info-card p { font-size: 9px; color: #475569; margin-bottom: 3px; }
+    .fac-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .fac-chip { background: #FFFFFF; border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 8px; color: var(--primary); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin-top: 4px; border-radius: 8px; overflow: hidden; }
+    tr { break-inside: avoid; }
+    th, td { border: 1px solid #CBD5E1; padding: 7px 10px; text-align: left; font-size: 9.5px; }
+    th { background: var(--primary); color: #FFFFFF; font-weight: 600; font-size: 9.5px; }
+    tr:nth-child(even) td { background: #F8FAFC; }
+    .total-row td {
+      background: linear-gradient(90deg, #FEF3C7 0%, #FDE68A 100%) !important;
+      font-weight: 700;
+      font-size: 11.5px;
+      color: var(--primary);
+      border-top: 2px solid var(--gold);
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .list-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: #FFFFFF;
+    }
+    .list-box ul { list-style: none; padding: 0; }
+    .list-box li { margin-bottom: 4px; font-size: 9.5px; color: #334155; display: flex; gap: 6px; align-items: flex-start; }
+    .mark-inc { color: #16A34A; font-weight: 700; }
+    .mark-exc { color: #DC2626; font-weight: 700; }
+
+    @page {
+      margin-bottom: 88px;
+      @bottom-center {
+        content: element(companyFooter);
+        width: 100%;
+        vertical-align: bottom;
+      }
+    }
+    .company-footer {
+      position: running(companyFooter);
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #E2E8F0;
+      text-align: center;
+      font-size: 9px;
+      break-inside: avoid;
+    }
+    .company-footer strong { color: #FDE68A; }
+
+    /* Compact Page Modes (1 / 2 / 3 Page PDF) */
+    body.pdf-mode-1 { font-size: 9px; line-height: 1.38; }
+    body.pdf-mode-1 .header-bar { padding-bottom: 8px; margin-bottom: 10px; }
+    body.pdf-mode-1 .hero-img-wrap { height: 110px; }
+    body.pdf-mode-1 .hero-content { padding: 10px 14px; }
+    body.pdf-mode-1 .hero-title { font-size: 15px; }
+    body.pdf-mode-1 .section { margin-bottom: 10px; }
+    body.pdf-mode-1 .day-card { padding: 8px 10px; margin-bottom: 8px; }
+    body.pdf-mode-1 .place-imgs img { height: 44px; }
+    body.pdf-mode-1 .info-card-hero { height: 70px; }
+    body.pdf-mode-1 th, body.pdf-mode-1 td { padding: 4px 7px; font-size: 8.5px; }
+
+    body.pdf-mode-2 { font-size: 9.8px; line-height: 1.45; }
+    body.pdf-mode-2 .hero-img-wrap { height: 145px; }
+    body.pdf-mode-2 .section { margin-bottom: 12px; }
+    body.pdf-mode-2 .day-card { padding: 10px 12px; margin-bottom: 9px; }
+
+    body.pdf-mode-3 { font-size: 10.2px; line-height: 1.5; }
+
+    /* Template Theme Palettes */
+    body.tpl-coastal-teal { --primary: #0B4F6C; --accent: #0D9488; --gold: #D4A373; --warm-bg: #F4FAFC; }
+    body.tpl-emerald-forest { --primary: #133A2A; --accent: #15803D; --gold: #D97706; --warm-bg: #F6FAF7; }
+    body.tpl-royal-heritage { --primary: #2D1B33; --accent: #7E22CE; --gold: #C59B27; --warm-bg: #FDFBF7; }
+    body.tpl-modern-slate { --primary: #1E293B; --accent: #2563EB; --gold: #F59E0B; --warm-bg: #F8FAFC; }
+  </style>
+</head>
+<body class="pdf-mode-{{ page_mode|default:'auto' }} tpl-{{ data.template_slug|default:'editorial-navy' }}">
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="brand-left">
+      {% if data.company.logo %}
+        <img class="brand-logo" src="{{ data.company.logo }}" alt="{{ data.company.company_name }}" />
+      {% endif %}
+      <div class="brand-meta">
+        <div class="brand-name">{{ data.company.company_name }}</div>
+        {% if data.company.tagline %}<div class="brand-tagline">{{ data.company.tagline }}</div>{% endif %}
+        {% if data.company.legal_entity_name %}<div class="brand-legal">{{ data.company.legal_entity_name }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="brand-right">
+      {% for svc in data.company.services_summary %}
+        <div>{{ svc }}</div>
+      {% endfor %}
+      {% if data.company.gstin %}<div class="gstin">GSTIN: {{ data.company.gstin }}</div>{% endif %}
+      {% if data.trip.followup_person %}<div class="followup">Advisor: {{ data.trip.followup_person }}</div>{% endif %}
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero-card">
+    {% if data.trip.cover_image %}
+      <div class="hero-img-wrap">
+        <img class="hero-img" src="{{ data.trip.cover_image }}" alt="{{ data.trip.title }}" />
+        <div class="hero-scrim"></div>
+        <div class="hero-overlay-badge">{% if data.trip.number_of_nights == 0 %}One-Day Tour (Same-Day Return){% else %}{{ data.trip.number_of_nights }} Nights / {{ data.trip.number_of_days }} Days{% endif %} &bull; {{ data.trip.travel_type }}</div>
+      </div>
+    {% endif %}
+    <div class="hero-content">
+      <div class="hero-title">{{ data.trip.title }}</div>
+      {% if data.trip.short_description %}<div class="hero-sub">{{ data.trip.short_description }}</div>{% endif %}
+      <div class="hero-pills">
+        <div class="hero-pill">
+          <div class="hero-pill-label">Prepared For</div>
+          <div class="hero-pill-val">{{ data.trip.customer_name }}</div>
+        </div>
+        <div class="hero-pill">
+          <div class="hero-pill-label">Destination</div>
+          <div class="hero-pill-val">{{ data.trip.destination_name }}</div>
+        </div>
+        <div class="hero-pill">
+          <div class="hero-pill-label">Travel Dates</div>
+          <div class="hero-pill-val">{% if data.trip.start_date %}{{ data.trip.start_date }}{% if data.trip.end_date %} → {{ data.trip.end_date }}{% endif %}{% else %}Flexible{% endif %}</div>
+        </div>
+        <div class="hero-pill">
+          <div class="hero-pill-label">Travellers</div>
+          <div class="hero-pill-val">{{ data.trip.adults }} Adults{% if data.trip.children %}, {{ data.trip.children }} Child{% endif %}{% if data.trip.infants %}, {{ data.trip.infants }} Infant{% endif %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if data.trip.welcome_message %}
+    <div class="welcome-box">{{ data.trip.welcome_message }}</div>
+  {% endif %}
+
+  <!-- Trip Overview -->
+  <div class="section">
+    <div class="section-header"><span class="section-bar"></span><span class="section-title">Trip Overview</span></div>
+    <div class="overview-grid">
+      <div class="overview-item"><div class="overview-label">Starting Location</div><div class="overview-val">{{ data.trip.starting_location|default:"-" }}</div></div>
+      <div class="overview-item"><div class="overview-label">Destination</div><div class="overview-val">{{ data.trip.destination_name|default:"-" }}</div></div>
+      <div class="overview-item"><div class="overview-label">Duration</div><div class="overview-val">{% if data.trip.number_of_nights == 0 %}One-Day Tour{% else %}{{ data.trip.number_of_nights }} Nights / {{ data.trip.number_of_days }} Days{% endif %}</div></div>
+      <div class="overview-item"><div class="overview-label">Travel Dates</div><div class="overview-val">{% if data.trip.start_date %}{{ data.trip.start_date }} - {{ data.trip.end_date|default:"" }}{% else %}Flexible / On Request{% endif %}</div></div>
+      <div class="overview-item"><div class="overview-label">Passengers</div><div class="overview-val">{{ data.tariff.passengers_summary }}</div></div>
+      <div class="overview-item"><div class="overview-label">Travel Type</div><div class="overview-val">{{ data.trip.travel_type|default:"Custom Tour" }}</div></div>
+    </div>
+  </div>
+
+  <!-- 2. Day-wise Itinerary -->
+  {% if data.days %}
+  <div class="section">
+    <div class="section-header"><span class="section-bar"></span><span class="section-title">Day-wise Itinerary</span></div>
+    <div class="days-grid">
+    {% for day in data.days %}
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-header-left">
+            <span class="day-pill">DAY {{ day.day_number|stringformat:"02d" }}</span>
+            <span class="day-title">{{ day.title|default:data.trip.destination_name }}</span>
+          </div>
+          {% if day.date %}<span class="day-date">{{ day.date }}</span>{% endif %}
+        </div>
+
+        {% if day.breakfast_details or day.hotel_checkout %}
+          <div class="day-transfer-bar" style="background:#F0FDF4;border:1px solid #BBF7D0;">
+            {% if day.breakfast_details %}<span><strong>Breakfast:</strong> {{ day.breakfast_details }}</span>{% endif %}
+            {% if day.hotel_checkout %}<span><strong>Check-out:</strong> {{ day.hotel_checkout }}</span>{% endif %}
+          </div>
+        {% endif %}
+
+        {% if day.pickup_details or day.transfer_details %}
+          <div class="day-transfer-bar">
+            {% if day.pickup_details %}<span><strong>Pickup:</strong> {{ day.pickup_details }}</span>{% endif %}
+            {% if day.transfer_details %}<span><strong>Transfer:</strong> {{ day.transfer_details|linebreaksbr }}</span>{% endif %}
+          </div>
+        {% endif %}
+
+        {% if day.activities_summary or day.places %}
+          <ul style="margin:6px 0 4px 0;padding-left:16px;font-size:9.5px;color:#334155;line-height:1.55;">
+            {% for line in day.activities_summary.splitlines %}
+              {% if line.strip %}
+                <li style="margin-bottom:3px;">{{ line }}</li>
+              {% endif %}
+            {% endfor %}
+            {% if day.places %}
+              <li style="margin-bottom:3px;">
+                <strong>Places to Visit:</strong>
+                <ul style="list-style:none;padding-left:14px;margin:2px 0 0 0;">
+                  {% for p in day.places %}
+                    <li style="margin-bottom:2px;">&#10146; {{ p.name }}</li>
+                  {% endfor %}
+                </ul>
+              </li>
+            {% endif %}
+          </ul>
+        {% endif %}
+
+        {% if day.places %}
+          <div class="places-grid">
+            {% for p in day.places %}
+              <div class="place-mini-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                  <div class="place-mini-title">{{ forloop.counter }}. {{ p.name }}</div>
+                  <div style="display:flex;gap:4px;">
+                    {% if p.notes %}<span class="place-mini-dur" style="background:#ECFDF5;padding:1px 5px;border-radius:4px;">{{ p.notes }}</span>{% endif %}
+                    {% if p.duration %}<span class="place-mini-dur">{{ p.duration }}</span>{% endif %}
+                  </div>
+                </div>
+                {% if p.description %}<div class="place-mini-desc">{{ p.description }}</div>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="day-footer-chips">
+          {% if day.breakfast_details %}<span class="chip">{{ day.breakfast_details }}</span>{% endif %}
+          {% if day.lunch_details %}<span class="chip">{{ day.lunch_details }}</span>{% endif %}
+          {% if day.dinner_details %}<span class="chip">{{ day.dinner_details }}</span>{% endif %}
+          {% if day.hotel_checkin and day.hotel_checkin|lower != "check in hotel" %}<span class="chip">Check-in: {{ day.hotel_checkin }}</span>{% endif %}
+          {% if day.hotel_checkout %}<span class="chip">Check-out: {{ day.hotel_checkout }}</span>{% endif %}
+          {% if day.night_stay and day.night_stay|lower != "night stay in hotel" %}<span class="chip chip-stay">{{ day.night_stay }}</span>{% endif %}
+        </div>
+        {% if day.notes %}<div class="day-meta" style="margin-top:6px;color:#475569;"><em>Note: {{ day.notes }}</em></div>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+
+
+  <!-- 3. Transportation & Tariff -->
+  {% if data.vehicles %}
+  <div class="section">
+    <div class="section-header"><span class="section-bar"></span><span class="section-title">Transportation Details</span></div>
+    <div class="card-grid">
+      {% for v in data.vehicles %}
+        <div class="info-card">
+          <div class="info-card-body">
+            <h4>{{ v.vehicle_type }}{% if v.vehicle_name %} &mdash; {{ v.vehicle_name }}{% endif %}</h4>
+            {% if v.vehicle_type != "Train" and v.vehicle_type != "Flight" and v.vehicle_type != "Cruise" %}
+              {% if v.seating_capacity > 4 or v.seating_capacity and v.vehicle_type != "Bus" %}
+                <p><strong>Seating Capacity:</strong> {{ v.seating_capacity }} Seater</p>
+              {% endif %}
+            {% endif %}
+            {% if v.pickup_location or v.drop_location %}
+              <p>{% if v.pickup_location %}<strong>Pickup:</strong> {{ v.pickup_location }} {% endif %}{% if v.drop_location %}&bull; <strong>Drop:</strong> {{ v.drop_location }}{% endif %}</p>
+            {% endif %}
+            {% if v.dep_time or v.arr_time %}
+              <p>{% if v.dep_time %}<strong>Dep:</strong> {{ v.dep_time }}{% endif %}{% if v.dep_time and v.arr_time %} &bull; {% endif %}{% if v.arr_time %}<strong>Arr:</strong> {{ v.arr_time }}{% endif %}</p>
+            {% endif %}
+            {% if v.schedule_legs %}
+              {% for leg in v.schedule_legs %}
+                <p><strong>{{ leg.direction|default:"Journey" }}:</strong> {% if leg.trip %}{{ leg.trip }}{% endif %}{% if leg.name %} &bull; {{ leg.name }}{% endif %}{% if leg.number %} ({{ leg.number }}){% endif %}</p>
+              {% endfor %}
+            {% endif %}
+            {% if v.transportation_details %}<p>{{ v.transportation_details }}</p>{% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% for v in data.vehicles %}
+    {% if v.vehicle_type == "Flight" %}
+      {% if forloop.first %}
+      <div class="section">
+        <h2 class="section-title"><span class="bar"></span> Flight Details</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Trip</th>
+              <th>Flight Name &amp; No.</th>
+              <th>Dep. Time</th>
+              <th>Arr. Time</th>
+              <th>Rate / Details</th>
+            </tr>
+          </thead>
+          <tbody>
+      {% endif %}
+            <tr>
+              <td>{{ v.pickup_location|default:"-" }} &ndash; {{ v.drop_location|default:"-" }}</td>
+              <td>{{ v.vehicle_name|default:"-" }}</td>
+              <td>{{ v.dep_time|default:"-" }}</td>
+              <td>{{ v.arr_time|default:"-" }}</td>
+              <td>{{ v.transportation_details|default:"-" }}</td>
+            </tr>
+            {% if v.additional_notes %}
+            <tr>
+              <td colspan="5" style="background:#FEFCE8;font-size:8.5px;color:#334155;">{{ v.additional_notes|linebreaksbr }}</td>
+            </tr>
+            {% endif %}
+      {% if forloop.last %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+
+  {% if data.schedule_legs %}
+  <div class="section">
+    <h2 class="section-title"><span class="bar"></span> Journey Schedule (Onward &amp; Return)</h2>
+    <div class="transport-grid">
+      {% for leg in data.schedule_legs %}
+        <div class="transport-card">
+          <div class="transport-info">
+            <h4 class="transport-title">{{ leg.direction|default:"Journey" }}{% if leg.trip %} &mdash; {{ leg.trip }}{% endif %}</h4>
+            {% if leg.name or leg.number %}
+              <p>{{ leg.name }}{% if leg.number %} ({{ leg.number }}){% endif %}</p>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% for v in data.vehicles %}
+    {% if v.vehicle_type == "Flight" %}
+      {% if forloop.first %}
+      <div class="section">
+        <h2 class="section-title"><span class="bar"></span> Flight Details</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Trip</th>
+              <th>Flight Name &amp; No.</th>
+              <th>Dep. Time</th>
+              <th>Arr. Time</th>
+              <th>Rate / Details</th>
+            </tr>
+          </thead>
+          <tbody>
+      {% endif %}
+            <tr>
+              <td>{{ v.pickup_location|default:"-" }} &ndash; {{ v.drop_location|default:"-" }}</td>
+              <td>{{ v.vehicle_name|default:"-" }}</td>
+              <td>{{ v.dep_time|default:"-" }}</td>
+              <td>{{ v.arr_time|default:"-" }}</td>
+              <td>{{ v.transportation_details|default:"-" }}</td>
+            </tr>
+            {% if v.additional_notes %}
+            <tr>
+              <td colspan="5" style="background:#FEFCE8;font-size:8.5px;color:#334155;">{{ v.additional_notes|linebreaksbr }}</td>
+            </tr>
+            {% endif %}
+      {% if forloop.last %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+
+  <!-- Tariff Chart -->
+  <div class="section">
+    <div class="section-header"><span class="section-bar"></span><span class="section-title">Tariff Chart</span></div>
+    <table>
+      <thead><tr><th style="width:40%;">Particulars</th><th>Details</th></tr></thead>
+      <tbody>
+        <tr><td>No. of Passengers</td><td>{{ data.tariff.passengers_summary }}</td></tr>
+        {% if data.tariff.accommodation_label %}
+          {% if data.trip.number_of_nights != 0 or data.hotels %}
+            <tr><td>Type of Accommodation</td><td>{{ data.tariff.accommodation_label }}</td></tr>
+          {% endif %}
+        {% endif %}
+        {% if data.tariff.transportation_label %}<tr><td>Mode of Transport (Incl.)</td><td>{{ data.tariff.transportation_label }}</td></tr>{% endif %}
+        {% if data.tariff.food_label %}<tr><td>Food</td><td>{{ data.tariff.food_label }}</td></tr>{% endif %}
+        <tr><td>Additional Activities (Incl.)</td><td>{{ data.tariff.additional_activities_label|default:"Nil" }}</td></tr>
+        <tr><td>Additional Services (Incl.)</td><td>{{ data.tariff.override_reason|default:"Nil" }}</td></tr>
+        <tr class="total-row"><td>Total Package Cost</td><td>INR {{ data.tariff.final_total_formatted }}/- ({{ data.tariff.passengers_summary }}){% if data.tariff.per_person_cost and data.tariff.per_person_cost != "0.00" %} &bull; INR {{ data.tariff.per_person_cost }}/- Per Person{% endif %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 4. Inclusions, Exclusions & Important Notes -->
+  {% if data.inclusions or data.exclusions %}
+  <div class="section two-col">
+    {% if data.inclusions %}
+      <div class="list-box">
+        <div class="section-header"><span class="section-bar"></span><span class="section-title">Package Inclusions</span></div>
+        <ul>{% for inc in data.inclusions %}<li><span class="mark-inc">&#10003;</span><span>{{ inc }}</span></li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    {% if data.exclusions %}
+      <div class="list-box">
+        <div class="section-header"><span class="section-bar"></span><span class="section-title">Package Exclusions</span></div>
+        <ul>{% for exc in data.exclusions %}<li><span class="mark-exc">&#10005;</span><span>{{ exc }}</span></li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Important Notes -->
+  {% if data.important_notes %}
+  <div class="section">
+    <div class="section-header"><span class="section-bar"></span><span class="section-title">Important Notes</span></div>
+    <div class="list-box"><ul>{% for note in data.important_notes %}<li><span>&bull;</span><span>{{ note }}</span></li>{% endfor %}</ul></div>
+  </div>
+  {% endif %}
+
+  <!-- 5. Terms, Payment, Bank & Cancellation -->
+  {% if data.payment_terms or data.bank_details or data.cancellation_rules %}
+  <div class="section">
+    <div class="section-header"><span class="section-bar"></span><span class="section-title">Terms, Payment &amp; Cancellation Policy</span></div>
+    {% if data.payment_terms %}
+      <div class="list-box" style="margin-bottom:10px;">
+        <strong>Tour Payment by Guest:</strong>
+        <ul style="margin-top:4px;">{% for pt in data.payment_terms %}<li><span>&bull;</span><span>{{ pt }}</span></li>{% endfor %}</ul>
+        {% if data.show_bank_details and data.payment_methods_text %}<p style="margin-top:6px;font-size:9px;color:var(--primary);">{{ data.payment_methods_text }}</p>{% endif %}
+      </div>
+    {% endif %}
+    {% if data.show_bank_details and data.bank_details %}
+      <table style="margin-bottom:10px;">
+        <tbody>
+          <tr><th style="width:35%;">Beneficiary Name</th><td>{{ data.bank_details.beneficiary_name }}</td></tr>
+          <tr><th>Bank Name</th><td>{{ data.bank_details.bank_name }}</td></tr>
+          <tr><th>Account No</th><td><strong>{{ data.bank_details.account_no }}</strong></td></tr>
+          <tr><th>IFSC Code</th><td>{{ data.bank_details.ifsc_code }}</td></tr>
+          <tr><th>Currency</th><td>{{ data.bank_details.currency|default:"INR" }}</td></tr>
+          <tr><th>Branch Address</th><td>{{ data.bank_details.branch_address }}</td></tr>
+        </tbody>
+      </table>
+    {% endif %}
+    {% if data.cancellation_notes %}
+      <div class="list-box" style="margin-bottom:8px;">
+        <strong>Cancellation Policy:</strong>
+        <ul style="margin-top:4px;">{% for cn in data.cancellation_notes %}<li><span>&bull;</span><span>{{ cn }}</span></li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    {% if data.cancellation_rules %}
+      <table>
+        <thead><tr><th>No. of Days Prior to Departure</th><th>% of Cancellation Charges</th></tr></thead>
+        <tbody>
+          {% for rule in data.cancellation_rules %}
+            <tr><td>{{ rule.days_prior }}</td><td>{{ rule.charge_percentage }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Trust Badges & Booking CTA -->
+  <div class="welcome-box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;">
+    <div>
+      <strong style="color:var(--primary);">Why Travel With {{ data.company.company_name }}?</strong>
+      <div style="margin-top:4px;font-size:8.8px;color:#334155;">
+        &#10003; 24&times;7 On-Tour Support &nbsp;&bull;&nbsp; &#10003; Verified Hotels &amp; Drivers &nbsp;&bull;&nbsp; &#10003; Transparent Pricing &nbsp;&bull;&nbsp; &#10003; 100% Customizable
+      </div>
+    </div>
+    <div style="text-align:right;font-size:9px;white-space:nowrap;">
+      <strong style="color:var(--primary);">Ready to Confirm?</strong><br/>
+      {% if data.trip.followup_person %}Advisor: {{ data.trip.followup_person }} &bull; {% endif %}{{ data.company.mobile }}
+    </div>
+  </div>
+
+  <!-- Company Footer -->
+  <div class="company-footer">
+    <p><strong>{{ data.closing_note|default:"*** Expecting your esteemed presence with us ***\nTHANK YOU"|linebreaksbr }}</strong></p>
+    {% if data.company.address %}<p style="margin-top:5px;">{{ data.company.address }}</p>{% endif %}
+    <p>{% if data.company.phone %}Phone: {{ data.company.phone }} &bull; {% endif %}{% if data.company.mobile %}Mob: {{ data.company.mobile }}{% endif %}{% if data.company.email %} &bull; Email: {{ data.company.email }}{% endif %}{% if data.company.website %} &bull; Web: {{ data.company.website }}{% endif %}</p>
+  </div>
+</body>
+</html>

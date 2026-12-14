@@ -1,0 +1,11 @@
+node_modules/
+frontend/dist/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+.venv/
+venv/
+backend/media/
+.DS_Store
+Thumbs.db

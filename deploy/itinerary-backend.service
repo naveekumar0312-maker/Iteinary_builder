@@ -1,0 +1,18 @@
+[Unit]
+Description=Gunicorn daemon for Aspire Holidays Itinerary Builder
+After=network.target mysql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/itinerary_builder/backend
+EnvironmentFile=/var/www/itinerary_builder/backend/.env
+ExecStart=/var/www/itinerary_builder/backend/.venv/bin/gunicorn \
+          --access-logfile - \
+          --workers 3 \
+          --timeout 120 \
+          --bind unix:/run/gunicorn-itinerary.sock \
+          config.wsgi:application
+
+[Install]
+WantedBy=multi-user.target

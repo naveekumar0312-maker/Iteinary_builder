@@ -1,0 +1,543 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+:root {
+  --navy-primary: #0f2342;
+  --navy-dark: #09162b;
+  --navy-light: #1b3a6b;
+  --teal-accent: #0d9488;
+  --gold-accent: #c9a24d;
+  --bg-page: #f5f5f7;
+  --bg-warm: #faf9f6;
+  --border-subtle: rgba(15, 35, 66, 0.08);
+  --text-main: #0f2342;
+  --text-muted: #64748b;
+  --apple-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px rgba(15, 35, 66, 0.045);
+  --apple-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.04), 0 16px 32px rgba(15, 35, 66, 0.08);
+}
+
+body {
+  font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 400;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.btn-navy {
+  background-color: var(--navy-primary);
+  border-color: var(--navy-primary);
+  color: #ffffff;
+}
+.btn-navy:hover,
+.btn-navy:focus {
+  background-color: var(--navy-light);
+  border-color: var(--navy-light);
+  color: #ffffff;
+}
+
+.btn-teal {
+  background-color: var(--teal-accent);
+  border-color: var(--teal-accent);
+  color: #ffffff;
+}
+.btn-teal:hover,
+.btn-teal:focus {
+  background-color: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+.text-navy { color: var(--navy-primary) !important; }
+.text-teal { color: var(--teal-accent) !important; }
+.text-gold { color: var(--gold-accent) !important; }
+.bg-navy { background-color: var(--navy-primary) !important; }
+.bg-warm { background-color: var(--bg-warm) !important; }
+
+/* SaaS Dashboard Layout */
+.saas-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+.saas-sidebar {
+  width: 256px;
+  background: #ffffff;
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1040;
+  transition: transform 0.2s ease;
+}
+
+.saas-sidebar .nav-link {
+  color: #475569;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 2px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.saas-sidebar .nav-link:hover {
+  background-color: #f1f5f9;
+  color: var(--navy-primary);
+}
+
+.saas-sidebar .nav-link.active {
+  background-color: var(--navy-primary);
+  color: #ffffff;
+}
+
+.saas-main {
+  flex: 1;
+  margin-left: 256px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: margin-left 0.2s ease;
+}
+
+@media (min-width: 992px) {
+  .saas-sidebar.collapsed {
+    width: 72px;
+  }
+  .saas-sidebar.collapsed .nav-link {
+    justify-content: center;
+    padding: 0.65rem 0;
+  }
+  .saas-main.collapsed {
+    margin-left: 72px;
+  }
+}
+
+.saas-topbar {
+  height: 64px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.saas-card {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: var(--apple-shadow);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.saas-card.cursor-pointer:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--apple-shadow-hover);
+}
+
+/* Apple-grade Controls, Tables & Modals */
+.btn {
+  border-radius: 10px;
+  font-weight: 600;
+  transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.form-control,
+.form-select {
+  border-radius: 10px;
+  border-color: rgba(15, 35, 66, 0.12);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--teal-accent);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+}
+
+.table thead th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 700;
+  border-bottom-width: 1px;
+}
+
+.modal-content {
+  border-radius: 18px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 24px 48px rgba(15, 35, 66, 0.16);
+}
+
+@media (max-width: 991.98px) {
+  .saas-sidebar {
+    transform: translateX(-100%);
+  }
+  .saas-sidebar.open {
+    transform: translateX(0);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  }
+  .saas-main {
+    margin-left: 0;
+  }
+}
+
+/* Public Customer-Facing Premium Website */
+.public-hero {
+  position: relative;
+  background: linear-gradient(135deg, #09162b 0%, #0f2342 55%, #163766 100%);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.public-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.32;
+}
+
+.public-section-title {
+  font-weight: 700;
+  color: var(--navy-primary);
+  letter-spacing: -0.01em;
+}
+
+.public-day-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 6px 24px rgba(15, 35, 66, 0.05);
+}
+
+.public-img-thumb {
+  width: 130px;
+  height: 130px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.cursor-pointer { cursor: pointer; }
+
+/* Hyperlink Styling */
+a:not(.btn):not(.nav-link):not(.navbar-brand) {
+  color: var(--teal-accent);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+a:not(.btn):not(.nav-link):not(.navbar-brand):hover,
+a:not(.btn):not(.nav-link):not(.navbar-brand):focus {
+  color: var(--navy-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.app-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--navy-primary);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.app-link-btn:hover {
+  color: var(--teal-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* =========================================================
+   SaaS Level UI Polish (Invo-inspired clean modern layout)
+   ========================================================= */
+body {
+  background-color: #F5F7FB !important;
+  color: #1E293B;
+}
+
+.saas-card,
+.card {
+  background: #FFFFFF;
+  border: 1px solid #EEF2F6 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.saas-card:hover {
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.07) !important;
+}
+
+.sidebar-nav .nav-link,
+.nav-pills .nav-link {
+  border-radius: 12px !important;
+  font-weight: 500;
+  padding: 10px 14px;
+  transition: all 0.15s ease;
+}
+
+.sidebar-nav .nav-link.active,
+.nav-pills .nav-link.active,
+.bg-navy.active {
+  background: linear-gradient(90deg, #7C3AED 0%, #EC4899 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25);
+}
+
+.table > thead th {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748B;
+  font-weight: 600;
+  border-bottom: 1px solid #EEF2F6;
+  background-color: #F8FAFC;
+}
+
+.table > tbody td {
+  vertical-align: middle;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.btn-navy {
+  background: linear-gradient(90deg, #7C3AED 0%, #6D28D9 100%) !important;
+  border-color: #7C3AED !important;
+  border-radius: 10px !important;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.22);
+}
+
+.btn-navy:hover {
+  filter: brightness(1.06);
+}
+
+/* Global SaaS Polish for All Pages (Inputs, Modals, Buttons, Badges) */
+.form-control,
+.form-select {
+  border-radius: 10px !important;
+  border: 1px solid #E2E8F0 !important;
+  background-color: #F8FAFC;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: #FFFFFF;
+  border-color: #7C3AED !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12) !important;
+}
+
+.btn {
+  border-radius: 10px !important;
+  font-weight: 500;
+}
+
+.modal-content {
+  border-radius: 18px !important;
+  border: 1px solid #EEF2F6 !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Consistent Poppins Font & SaaS Sidebar/Topbar */
+body, h1, h2, h3, h4, h5, h6, p, span, a, div, input, select, textarea, button, table, th, td, label {
+  font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.saas-sidebar {
+  background: #FFFFFF !important;
+  border-right: 1px solid #EEF2F6 !important;
+}
+
+.saas-sidebar a.active,
+.saas-sidebar .nav-link.active {
+  background: linear-gradient(90deg, #7C3AED 0%, #EC4899 100%) !important;
+  color: #FFFFFF !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25);
+}
+
+.saas-topbar {
+  background: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #EEF2F6 !important;
+}
+
+/* Uniform Dashboard Font Size Across All Pages */
+body {
+  font-size: 15.5px !important;
+}
+
+.table,
+.form-control,
+.form-select,
+.btn {
+  font-size: 0.95rem !important;
+}
+
+h5, h6 {
+  font-size: 1.12rem !important;
+  font-weight: 700 !important;
+}
+
+/* Generous, Clean Sidebar Spacing (Invo Reference) */
+.saas-sidebar {
+  padding: 12px 14px !important;
+}
+
+.saas-sidebar nav,
+.saas-sidebar ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.saas-sidebar a,
+.saas-sidebar .nav-link {
+  padding: 11px 16px !important;
+  border-radius: 12px !important;
+  gap: 12px;
+  font-weight: 500;
+  color: #64748B;
+}
+
+.saas-sidebar a:hover:not(.active),
+.saas-sidebar .nav-link:hover:not(.active) {
+  background-color: #F8FAFC;
+  color: #0F172A;
+}
+
+/* Clean SaaS Styling for Native HTML Elements (Dropdowns, Date Pickers, Checkboxes, Scrollbar) */
+select.form-select,
+select {
+  cursor: pointer;
+  padding-right: 2.2rem !important;
+  color: #1E293B;
+}
+
+select option {
+  background-color: #FFFFFF;
+  color: #1E293B;
+  padding: 8px 12px;
+}
+
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  cursor: pointer;
+  color: #1E293B;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
+  padding: 2px;
+  border-radius: 6px;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background-color: #F3E8FF;
+}
+
+.form-check-input:checked {
+  background-color: #7C3AED !important;
+  border-color: #7C3AED !important;
+}
+
+.form-check-input:focus {
+  border-color: #7C3AED !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15) !important;
+}
+
+::selection {
+  background-color: #7C3AED;
+  color: #FFFFFF;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Instant CSS tooltip for table action icon buttons */
+td .btn[title] {
+  position: relative;
+}
+td .btn[title]:hover::after {
+  content: attr(title);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 5px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1050;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+}
+
+/* Customer Website smooth hover animations */
+.customer-itinerary-page .border.rounded-3 {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+}
+.customer-itinerary-page .border.rounded-3:hover,
+.customer-itinerary-page .border.rounded-3:active {
+  transform: translateY(-4px) scale(1.005);
+  border-color: #c084fc !important;
+  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.12) !important;
+}
+.customer-itinerary-page .btn {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+.customer-itinerary-page .btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+/* Sidebar nav font size */
+aside .nav-link {
+  font-size: 0.96rem !important;
+}

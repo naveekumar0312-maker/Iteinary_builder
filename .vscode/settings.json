@@ -1,0 +1,8 @@
+{
+  "python.defaultInterpreterPath": "C:\\Program Files\\Python313\\python.exe",
+  "python.analysis.extraPaths": [
+    "./backend",
+    "C:\\Users\\ACER\\AppData\\Roaming\\Python\\Python313\\site-packages"
+  ],
+  "python.analysis.typeCheckingMode": "standard"
+}

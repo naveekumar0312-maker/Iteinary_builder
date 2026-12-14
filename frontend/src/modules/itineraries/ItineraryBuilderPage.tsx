@@ -1,0 +1,2568 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import { api, downloadBlob, formatINR } from "../../services/api";
+import { CustomSelect } from "../../components/CustomSelect";
+import { CustomDatePicker } from "../../components/CustomDatePicker";
+import type {
+  CompanySetting,
+  ConsistencyWarning,
+  Customer,
+  Destination,
+  Employee,
+  Hotel,
+  Itinerary,
+  ItineraryDay,
+  ItineraryPlace,
+  PublicItinerarySnapshot,
+  TemplateItem,
+  TouristPlace,
+  Vehicle,
+} from "../../types";
+import { CustomerItineraryView } from "../public_site/CustomerItineraryView";
+
+const STEPS = [
+  "Customer",
+  "Trip Details",
+  "Day-wise Plan",
+  "Transport",
+  "Tariff & Pricing",
+  "Package Info",
+  "Terms & Cancellation",
+  "Preview & Publish",
+];
+
+const emptyItinerary = (company?: CompanySetting | null): Itinerary => {
+  const defaultBank =
+    company?.bank_accounts?.find((b) => b.is_default) || company?.bank_accounts?.[0] || {};
+  const terms: any[] = [];
+  (company?.default_important_notes || []).forEach((c, i) =>
+    terms.push({ category: "NOTE", title: "", content: c, days_prior: "", charge_percentage: "", sort_order: i })
+  );
+  const defaultPaymentTerms = company?.default_payment_terms?.length
+    ? company.default_payment_terms
+    : [
+        "The guest will have to make the 50% payment for confirming the services.",
+        "The guest will have to make the full payment before tour departure.",
+        "Any Hike in visa fee/VFS fees or increases in government tax are not under the company's control. Therefore, any such additional charges shall be paid by the guest.",
+      ];
+  defaultPaymentTerms.forEach((c, i) =>
+    terms.push({ category: "PAYMENT_TERM", title: "", content: c, days_prior: "", charge_percentage: "", sort_order: i })
+  );
+  const defaultCancelNotes = company?.default_cancellation_notes?.length
+    ? company.default_cancellation_notes
+    : [
+        "If the guest decides to cancel the tour for any reason whatsoever then she/he shall give a written application to the company within a specified time limit along with the original receipt issued by the Company. Such cancellation will attract the cancellation charges stated hereunder.",
+        "Cancellation charges will be calculated on Gross Tour cost and the cancellation charges shall depend on the date of departure & the date of cancellation.",
+      ];
+  defaultCancelNotes.forEach((c, i) =>
+    terms.push({ category: "CANCELLATION_NOTE", title: "", content: c, days_prior: "", charge_percentage: "", sort_order: i })
+  );
+  (company?.default_cancellation_rules || []).forEach((r, i) =>
+    terms.push({
+      category: "CANCELLATION_RULE",
+      title: "",
+      content: `${r.days_prior}: ${r.charge_percentage}`,
+      days_prior: r.days_prior,
+      charge_percentage: r.charge_percentage,
+      sort_order: i,
+    })
+  );
+
+  return {
+    title: "",
+    short_description: "",
+    customer: "",
+    followup_employee: null,
+    template: null,
+    starting_location: "",
+    destination: null,
+    destination_name: "",
+    start_date: null,
+    end_date: null,
+    number_of_days: 3,
+    number_of_nights: 2,
+    adults: 2,
+    children: 0,
+    infants: 0,
+    travel_type: "Family Tour",
+    special_requirements: "",
+    welcome_message:
+      "We are pleased to welcome you as a valuable customer of Neo Aspire Journeys. We hope your tour with us will be a memorable one.",
+    status: "DRAFT",
+    show_bank_details: true,
+    selected_bank_account: defaultBank as any,
+    payment_methods_text: company?.default_payment_methods || "",
+    closing_note: "*** Expecting your esteemed presence with us ***\nTHANK YOU",
+    consistency_confirmed: false,
+    days: [
+      {
+        day_number: 1,
+        date: null,
+        title: "Arrival & Sightseeing",
+        starting_location: "",
+        pickup_details: "",
+        transfer_details: "",
+        activities_summary: "",
+        breakfast_details: "",
+        lunch_details: "",
+        dinner_details: "",
+        hotel_checkin: "Check in hotel",
+        hotel_checkout: "",
+        night_stay: "",
+        notes: "",
+        places: [],
+      },
+    ],
+    hotels: [],
+    vehicles: [],
+    cost: {
+      pricing_mode: "GROUP",
+      passengers_summary: "2 Adults",
+      accommodation_label: "2 Sharing Basis",
+      transportation_label: "",
+      food_label: "Breakfast only",
+      additional_activities_label: "Nil",
+      accommodation_cost: 0,
+      transportation_cost: 0,
+      food_cost: 0,
+      package_cost: 0,
+      additional_activities_cost: 0,
+      gst_percentage: 5,
+      gst_amount: 0,
+      other_charges: 0,
+      discount: 0,
+      final_total: 0,
+      per_person_cost: 0,
+      manual_override: false,
+      override_reason: "",
+      currency: "INR",
+    },
+    inclusions: (company?.default_inclusions || []).map((text, sort_order) => ({ text, sort_order })),
+    exclusions: (company?.default_exclusions || []).map((text, sort_order) => ({ text, sort_order })),
+    terms,
+  };
+};
+
+export const ItineraryBuilderPage: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const canOverridePrice = user?.can_override_price || false;
+
+  const [step, setStep] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [autoSaveStatus, setAutoSaveStatus] = useState("");
+  const [error, setError] = useState("");
+
+  const [company, setCompany] = useState<CompanySetting | null>(null);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [destinations, setDestinations] = useState<Destination[]>([]);
+  const [touristPlaces, setTouristPlaces] = useState<TouristPlace[]>([]);
+  const [hotels, setHotels] = useState<Hotel[]>([]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [templates, setTemplates] = useState<TemplateItem[]>([]);
+
+  const [form, setForm] = useState<Itinerary>(() => emptyItinerary(null));
+  const [placeSearch, setPlaceSearch] = useState("");
+  const [dragState, setDragState] = useState<{ dayIdx: number; placeIdx: number } | null>(null);
+  const [customHotelDay, setCustomHotelDay] = useState<number | null>(null);
+  const [customHotelForm, setCustomHotelForm] = useState({
+    hotel_name: "",
+    destination_name: "",
+    room_category: "Deluxe",
+    sharing_basis: "2 Sharing Basis",
+    meal_plan: "Breakfast only",
+    or_similar: false,
+  });
+
+  // Quick-create customer inline
+  const [showQuickCust, setShowQuickCust] = useState(false);
+  const [quickCust, setQuickCust] = useState({ name: "", mobile: "", email: "", address: "" });
+
+  // Preview & Publish state
+  const [previewData, setPreviewData] = useState<PublicItinerarySnapshot | null>(null);
+  const [warnings, setWarnings] = useState<ConsistencyWarning[]>([]);
+  const [publishResult, setPublishResult] = useState<{ share_token: string; version: number } | null>(null);
+  const [publishing, setPublishing] = useState(false);
+  const [pdfPages, setPdfPages] = useState<"auto" | "1" | "2" | "3">("auto");
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
+  const [pdfPreviewLoading, setPdfPreviewLoading] = useState(false);
+
+  const isInitialLoad = useRef(true);
+
+  useEffect(() => {
+    const loadAll = async () => {
+      setLoading(true);
+      try {
+        const [compRes, custRes, empRes, destRes, placeRes, hotelRes, vehRes, tplRes] = await Promise.all([
+          api.get("/itineraries/company-settings/"),
+          api.get("/customers/", { params: { page_size: 200 } }),
+          api.get("/employees/", { params: { page_size: 200 } }),
+          api.get("/master/destinations/", { params: { only_active: "true", page_size: 200 } }),
+          api.get("/master/tourist-places/", { params: { only_active: "true", page_size: 500 } }),
+          api.get("/master/hotels/", { params: { only_active: "true", page_size: 200 } }),
+          api.get("/master/vehicles/", { params: { only_active: "true", page_size: 200 } }),
+          api.get("/templates/", { params: { is_active: "true", page_size: 50 } }),
+        ]);
+
+        setCompany(compRes.data);
+        setCustomers(custRes.data.results || custRes.data);
+        setEmployees(empRes.data.results || empRes.data);
+        setDestinations(destRes.data.results || destRes.data);
+        setTouristPlaces(placeRes.data.results || placeRes.data);
+        setHotels(hotelRes.data.results || hotelRes.data);
+        setVehicles(vehRes.data.results || vehRes.data);
+        setTemplates(tplRes.data.results || tplRes.data);
+
+        if (id) {
+          const itRes = await api.get(`/itineraries/${id}/`);
+          setForm(itRes.data);
+          setWarnings(itRes.data.consistency_warnings || []);
+        } else {
+          setForm(emptyItinerary(compRes.data));
+        }
+      } finally {
+        setLoading(false);
+        setTimeout(() => {
+          isInitialLoad.current = false;
+        }, 400);
+      }
+    };
+    loadAll();
+  }, [id]);
+
+  // Auto-calculate cost in UI
+  const [transitLegsByDay, setTransitLegsByDay] = useState<
+    Record<number, Array<{ date: string; description: string; vehicle_type: string; travel_mode: string }>>
+  >({});
+
+  const syncTransitLegsToDay = (
+    dIdx: number,
+    legs: Array<{ date: string; description: string; vehicle_type: string; travel_mode: string }>
+  ) => {
+    setTransitLegsByDay((prev) => ({ ...prev, [dIdx]: legs }));
+    const formatted = legs
+      .filter((l) => l.description.trim() || l.vehicle_type.trim())
+      .map((l) => {
+        const base = l.description.trim();
+        const mode = l.travel_mode ? ` by ${l.travel_mode}` : "";
+        const veh = l.vehicle_type.trim() ? ` (${l.vehicle_type.trim()})` : "";
+        const dt = l.date ? ` [${l.date}]` : "";
+        return `${base}${mode}${veh}${dt}`.trim();
+      })
+      .join("\n");
+    updateDay(dIdx, { transfer_details: formatted });
+  };
+
+  const [discountMode, setDiscountMode] = useState(false);
+  const [discountTiers, setDiscountTiers] = useState<Array<{
+    package_cost: string;
+    gst_percentage: string;
+    other_charges: string;
+    discount: string;
+    final_total: string;
+    manual_override: boolean;
+  }>>([]);
+
+  const createEmptyDiscountTier = () => ({
+    package_cost: "0",
+    gst_percentage: "5",
+    other_charges: "0",
+    discount: "0",
+    final_total: "0",
+    manual_override: false,
+  });
+
+  const calculatedTotals = useMemo(() => {
+    const c = form.cost || ({} as any);
+    const accom = Number(c.accommodation_cost || 0);
+    const trans = Number(c.transportation_cost || 0);
+    const food = Number(c.food_cost || 0);
+    const pkg = Number(c.package_cost || 0);
+    const act = Number(c.additional_activities_cost || 0);
+    const other = Number(c.other_charges || 0);
+    const disc = Number(c.discount || 0);
+    const gstPct = Number(c.gst_percentage || 0);
+
+    const subtotal = pkg > 0 ? pkg : accom + trans + food + act;
+    const taxable = Math.max(0, subtotal + other - disc);
+    const gstAmt = Math.round(taxable * (gstPct / 100));
+    const finalTotal = c.manual_override && canOverridePrice ? Number(c.final_total || 0) : taxable + gstAmt;
+    const pax = Math.max(1, (form.adults || 0) + (form.children || 0));
+    return {
+      gst_amount: gstAmt,
+      final_total: finalTotal,
+      per_person_cost: Math.round(finalTotal / pax),
+    };
+  }, [form.cost, form.adults, form.children, canOverridePrice]);
+
+  const calcTierTotals = (c: {
+    package_cost: string;
+    gst_percentage: string;
+    other_charges: string;
+    discount: string;
+    final_total: string;
+    manual_override: boolean;
+  }) => {
+    const pkg = Number(c.package_cost || 0);
+    const other = Number(c.other_charges || 0);
+    const disc = Number(c.discount || 0);
+    const gstPct = Number(c.gst_percentage || 0);
+
+    const taxable = Math.max(0, pkg + other - disc);
+    const gstAmt = Math.round(taxable * (gstPct / 100));
+    const finalTotal = c.manual_override && canOverridePrice ? Number(c.final_total || 0) : taxable + gstAmt;
+    const pax = Math.max(1, (form.adults || 0) + (form.children || 0));
+    return {
+      gst_amount: gstAmt,
+      final_total: finalTotal,
+      per_person_cost: Math.round(finalTotal / pax),
+    };
+  };
+
+  const calculatedDiscountTotals = useMemo(() => {
+    if (discountTiers.length === 0) return calculatedTotals;
+    return calcTierTotals(discountTiers[discountTiers.length - 1]);
+  }, [discountTiers, form.adults, form.children, canOverridePrice, calculatedTotals]);
+
+  const activeTotals = discountMode && discountTiers.length > 0 ? calculatedDiscountTotals : calculatedTotals;
+
+  // Debounced Auto-save when editing existing itinerary
+  useEffect(() => {
+    if (isInitialLoad.current || !form.id || !form.customer || !form.title) return;
+    const timer = setTimeout(async () => {
+      try {
+        setAutoSaveStatus("Auto-saving...");
+        await api.patch(`/itineraries/${form.id}/`, buildPayload(form));
+        setAutoSaveStatus("Saved");
+        setTimeout(() => setAutoSaveStatus(""), 2000);
+      } catch {
+        setAutoSaveStatus("");
+      }
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [form]);
+
+  const buildPayload = (data: Itinerary) => {
+    const { cover_image: _ci, ...rest } = data;
+    return {
+      ...rest,
+      start_date: data.start_date || null,
+      end_date: data.end_date || null,
+      days: (data.days || []).map((d) => ({ ...d, date: d.date || null })),
+      customer: Number(data.customer),
+      cost: {
+        ...data.cost,
+        package_cost: Number(data.cost?.package_cost || 0),
+        gst_percentage: Number(data.cost?.gst_percentage || 0),
+        other_charges: Number(data.cost?.other_charges || 0),
+        discount: Number(data.cost?.discount || 0),
+        accommodation_cost: Number(data.cost?.accommodation_cost || 0),
+        transportation_cost: Number(data.cost?.transportation_cost || 0),
+        food_cost: Number(data.cost?.food_cost || 0),
+        additional_activities_cost: Number(data.cost?.additional_activities_cost || 0),
+        gst_amount: activeTotals.gst_amount,
+        final_total: activeTotals.final_total,
+        per_person_cost: activeTotals.per_person_cost,
+      },
+    };
+  };
+
+  const saveDraft = async (): Promise<number | null> => {
+    if (!form.customer) {
+      setError("Please select or create a customer in Step 1.");
+      setStep(0);
+      return null;
+    }
+    if (!form.title.trim()) {
+      setError("Please enter a trip title in Step 2.");
+      setStep(1);
+      return null;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      const payload = buildPayload(form);
+      if (form.id) {
+        const res = await api.put(`/itineraries/${form.id}/`, payload);
+        setForm(res.data);
+        setWarnings(res.data.consistency_warnings || []);
+        return res.data.id;
+      } else {
+        const res = await api.post("/itineraries/", payload);
+        setForm(res.data);
+        setWarnings(res.data.consistency_warnings || []);
+        navigate(`/itineraries/${res.data.id}/edit`, { replace: true });
+        return res.data.id;
+      }
+    } catch (err: any) {
+      setError(JSON.stringify(err.response?.data || "Failed to save itinerary."));
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const loadPreview = async () => {
+    const savedId = await saveDraft();
+    if (!savedId) return;
+    const res = await api.get(`/itineraries/${savedId}/preview/`);
+    setPreviewData(res.data.snapshot);
+    setWarnings(res.data.consistency_warnings || []);
+  };
+
+  const handleNext = async () => {
+    if (step === 0 && !form.customer) {
+      setError("Please select or create a customer first.");
+      return;
+    }
+    if (step === 1 && !form.title.trim()) {
+      setError("Please enter a Trip Title.");
+      return;
+    }
+    setError("");
+    const nextStep = Math.min(STEPS.length - 1, step + 1);
+    setStep(nextStep);
+    if (nextStep === 7) {
+      await loadPreview();
+    }
+  };
+
+  const handleQuickCustomer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await api.post("/customers/", quickCust);
+    setCustomers([res.data, ...customers]);
+    setForm({ ...form, customer: res.data.id });
+    setShowQuickCust(false);
+    setQuickCust({ name: "", mobile: "", email: "", address: "" });
+  };
+
+  const handleDateChange = (field: "start_date" | "end_date", val: string) => {
+    const nextStart = field === "start_date" ? val || null : form.start_date;
+    const nextEnd = field === "end_date" ? val || null : form.end_date;
+
+    if (nextStart && nextEnd) {
+      const s = new Date(nextStart);
+      const e = new Date(nextEnd);
+      const diff = Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
+      if (diff >= 1 && diff <= 30) {
+        const nextDays: ItineraryDay[] = [];
+        for (let i = 0; i < diff; i++) {
+          const dDate = new Date(s.getTime() + i * 86400000).toISOString().slice(0, 10);
+          const existing = form.days[i];
+          if (existing) {
+            nextDays.push({ ...existing, day_number: i + 1, date: dDate });
+          } else {
+            nextDays.push({
+              day_number: i + 1,
+              date: dDate,
+              title: i === diff - 1 ? "Departure" : `Day ${i + 1}`,
+              starting_location: "",
+              pickup_details: "",
+              transfer_details: "",
+              activities_summary: "",
+              breakfast_details: i > 0 ? "Breakfast" : "",
+              lunch_details: "",
+              dinner_details: "",
+              hotel_checkin: i === 0 ? "Check in hotel" : "",
+              hotel_checkout: i === diff - 1 ? "Check out hotel" : "",
+              night_stay: "",
+              notes: "",
+              places: [],
+            });
+          }
+        }
+        setForm({
+          ...form,
+          start_date: nextStart,
+          end_date: nextEnd,
+          number_of_days: diff,
+          number_of_nights: Math.max(0, diff - 1),
+          days: nextDays,
+        });
+        return;
+      }
+    }
+    setForm({ ...form, [field]: val || null });
+  };
+
+  const handleCoverUpload = async (file: File) => {
+    if (!form.id) {
+      const savedId = await saveDraft();
+      if (!savedId) return;
+    }
+    const targetId = form.id;
+    if (!targetId) return;
+    const fd = new FormData();
+    fd.append("cover_image", file);
+    const res = await api.patch(`/itineraries/${targetId}/`, fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    setForm({ ...form, cover_image: res.data.cover_image });
+  };
+
+  // Day-wise helpers
+  const addDay = () => {
+    const nextNum = form.days.length + 1;
+    const newDay: ItineraryDay = {
+      day_number: nextNum,
+      date: null,
+      title: `Day ${nextNum}`,
+      starting_location: "",
+      pickup_details: "",
+      transfer_details: "",
+      activities_summary: "",
+      breakfast_details: "Breakfast",
+      lunch_details: "",
+      dinner_details: "",
+      hotel_checkin: "",
+      hotel_checkout: "",
+      night_stay: "Night Stay in Hotel",
+      notes: "",
+      places: [],
+    };
+    setForm({ ...form, days: [...form.days, newDay], number_of_days: nextNum, number_of_nights: Math.max(0, nextNum - 1) });
+  };
+
+  const duplicateDay = (idx: number) => {
+    const src = form.days[idx];
+    const copy: ItineraryDay = {
+      ...JSON.parse(JSON.stringify(src)),
+      day_number: form.days.length + 1,
+      title: `${src.title} (Copy)`,
+    };
+    const nextDays = [...form.days, copy];
+    setForm({ ...form, days: nextDays, number_of_days: nextDays.length, number_of_nights: Math.max(0, nextDays.length - 1) });
+  };
+
+  const removeDay = (idx: number) => {
+    const nextDays = form.days
+      .filter((_, i) => i !== idx)
+      .map((d, i) => ({ ...d, day_number: d.day_number === 0 ? 0 : i + (form.days.some((x) => x.day_number === 0) ? 0 : 1) }));
+    setForm({ ...form, days: nextDays });
+  };
+
+  const updateDay = (idx: number, patch: Partial<ItineraryDay>) => {
+    const next = [...form.days];
+    next[idx] = { ...next[idx], ...patch };
+    setForm({ ...form, days: next });
+  };
+
+  const addMasterPlaceToDay = (dayIdx: number, tp: TouristPlace) => {
+    const next = [...form.days];
+    const places = [...next[dayIdx].places];
+    places.push({
+      tourist_place: tp.id,
+      name: tp.name,
+      description: tp.description,
+      location: tp.location,
+      duration: tp.approximate_duration,
+      notes: tp.notes,
+      images: (tp.images || []).map((im) => im.image),
+      sort_order: places.length,
+    });
+    next[dayIdx] = { ...next[dayIdx], places };
+    setForm({ ...form, days: next });
+  };
+
+  const addCustomPlaceToDay = (dayIdx: number) => {
+    const next = [...form.days];
+    const places = [...next[dayIdx].places];
+    places.push({
+      tourist_place: null,
+      name: "New Sightseeing Place",
+      description: "",
+      location: "",
+      duration: "",
+      notes: "",
+      images: [],
+      sort_order: places.length,
+    });
+    next[dayIdx] = { ...next[dayIdx], places };
+    setForm({ ...form, days: next });
+  };
+
+  const uploadPlaceImage = async (dayIdx: number, placeIdx: number, file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await api.post("/itineraries/upload-media/", fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    const next = [...form.days];
+    const places = [...next[dayIdx].places];
+    places[placeIdx] = { ...places[placeIdx], images: [...(places[placeIdx].images || []), res.data.url] };
+    next[dayIdx] = { ...next[dayIdx], places };
+    setForm({ ...form, days: next });
+  };
+
+  const handlePlaceDrop = (dayIdx: number, targetPlaceIdx: number) => {
+    if (!dragState || dragState.dayIdx !== dayIdx || dragState.placeIdx === targetPlaceIdx) return;
+    const next = [...form.days];
+    const places = [...next[dayIdx].places];
+    const [moved] = places.splice(dragState.placeIdx, 1);
+    places.splice(targetPlaceIdx, 0, moved);
+    next[dayIdx] = {
+      ...next[dayIdx],
+      places: places.map((p, i) => ({ ...p, sort_order: i })),
+    };
+    setForm({ ...form, days: next });
+    setDragState(null);
+  };
+
+  const handlePublish = async () => {
+    const savedId = await saveDraft();
+    if (!savedId) return;
+    setPublishing(true);
+    setError("");
+    try {
+      const res = await api.post(`/itineraries/${savedId}/publish/`, {
+        confirm_warnings: form.consistency_confirmed,
+      });
+      setPublishResult({ share_token: res.data.share_token, version: res.data.version });
+      setForm((prev) => ({
+        ...prev,
+        status: "PUBLISHED",
+        current_version: res.data.version,
+        active_share_token: res.data.share_token,
+      }));
+    } catch (err: any) {
+      if (err.response?.status === 409) {
+        setWarnings(err.response.data.consistency_warnings || []);
+        setError("Please review the consistency warnings below and check the confirmation box before publishing.");
+      } else {
+        setError(err.response?.data?.detail || "Publish failed.");
+      }
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const handlePreviewPDF = async () => {
+    const savedId = await saveDraft();
+    if (!savedId) return;
+    setPdfPreviewLoading(true);
+    try {
+      const res = await api.get(`/pdf/internal/${savedId}/`, {
+        params: { pages: pdfPages },
+        responseType: "blob",
+      });
+      const blob = new Blob([res.data], { type: "application/pdf" });
+      if (pdfPreviewUrl) URL.revokeObjectURL(pdfPreviewUrl);
+      setPdfPreviewUrl(URL.createObjectURL(blob));
+    } finally {
+      setPdfPreviewLoading(false);
+    }
+  };
+
+  const closePdfPreview = () => {
+    if (pdfPreviewUrl) URL.revokeObjectURL(pdfPreviewUrl);
+    setPdfPreviewUrl(null);
+  };
+
+  const handleDownloadPDF = async () => {
+    const savedId = await saveDraft();
+    if (!savedId) return;
+    const res = await api.get(`/pdf/internal/${savedId}/`, {
+      params: { pages: pdfPages },
+      responseType: "blob",
+    });
+    const suffix = pdfPages === "auto" ? "" : `_${pdfPages}page`;
+    downloadBlob(res.data, `${form.itinerary_code || "itinerary"}${suffix}.pdf`);
+  };
+
+  if (loading) {
+    return <div className="text-center py-5"><div className="spinner-border text-navy" /></div>;
+  }
+
+  const filteredPlaces = touristPlaces.filter((p) =>
+    !placeSearch ||
+    p.name.toLowerCase().includes(placeSearch.toLowerCase()) ||
+    p.destination_name.toLowerCase().includes(placeSearch.toLowerCase())
+  );
+
+  return (
+    <div>
+      <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+          <h4 className="fw-bold text-navy mb-0">
+            {form.id ? `Edit Itinerary (${form.itinerary_code})` : "New Itinerary Builder"}
+          </h4>
+          <small className="text-muted">
+            {autoSaveStatus && <span className="text-teal me-2"><i className="bi bi-cloud-check me-1" />{autoSaveStatus}</span>}
+            Step {step + 1} of {STEPS.length}: {STEPS[step]}
+          </small>
+        </div>
+        <div className="d-flex flex-wrap gap-2">
+          <button className="btn btn-outline-secondary btn-sm" onClick={saveDraft} disabled={saving}>
+            <i className="bi bi-save me-1" /> {saving ? "Saving..." : "Save Draft"}
+          </button>
+          <div className="d-flex align-items-center gap-2">
+            <CustomSelect
+              style={{ minWidth: 165 }}
+              value={pdfPages}
+              options={[
+                { value: "auto", label: "Auto Pages" },
+                { value: "1", label: "Single Page PDF" },
+                { value: "2", label: "Double Page PDF" },
+                { value: "3", label: "Triple Page PDF" },
+              ]}
+              onChange={(val) => setPdfPages(val as any)}
+            />
+            <button className="btn btn-outline-dark btn-sm" onClick={handlePreviewPDF} disabled={pdfPreviewLoading}>
+              <i className="bi bi-file-earmark-pdf me-1" /> {pdfPreviewLoading ? "Loading PDF..." : "Preview PDF"}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Stepper */}
+      <div className="saas-card p-2 mb-4 overflow-auto">
+        <div className="d-flex gap-1 flex-nowrap">
+          {STEPS.map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              onClick={async () => {
+                if (idx === 7) loadPreview();
+                setStep(idx);
+                if (idx === 6) await loadPreview();
+              }}
+              className={`btn btn-sm text-nowrap flex-fill ${
+                step === idx ? "btn-navy" : idx < step ? "btn-light text-teal fw-medium" : "btn-light text-muted"
+              }`}
+            >
+              {idx + 1}. {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {error && <div className="alert alert-danger small py-2">{error}</div>}
+
+      {/* STEP 1: Customer Details */}
+      {step === 0 && (
+        <div className="saas-card p-4">
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <h6 className="fw-bold text-navy mb-0">Step 1: Customer Details</h6>
+            <button type="button" className="btn btn-sm btn-outline-teal border" onClick={() => setShowQuickCust(!showQuickCust)}>
+              + Quick Add Customer
+            </button>
+          </div>
+
+          {showQuickCust && (
+            <form onSubmit={handleQuickCustomer} className="bg-light border rounded p-3 mb-3">
+              <div className="row g-2">
+                <div className="col-md-3">
+                  <input className="form-control form-control-sm" placeholder="Customer Name *" value={quickCust.name} onChange={(e) => setQuickCust({ ...quickCust, name: e.target.value })} required />
+                </div>
+                <div className="col-md-3">
+                  <input className="form-control form-control-sm" placeholder="Mobile *" value={quickCust.mobile} onChange={(e) => setQuickCust({ ...quickCust, mobile: e.target.value })} required />
+                </div>
+                <div className="col-md-3">
+                  <input type="email" className="form-control form-control-sm" placeholder="Email" value={quickCust.email} onChange={(e) => setQuickCust({ ...quickCust, email: e.target.value })} />
+                </div>
+                <div className="col-md-3">
+                  <button type="submit" className="btn btn-navy btn-sm w-100">Create &amp; Select</button>
+                </div>
+              </div>
+            </form>
+          )}
+
+          <div className="row g-3">
+            <div className="col-md-6">
+              <label className="form-label small fw-medium">Select Customer *</label>
+              <CustomSelect
+                value={form.customer ? String(form.customer) : ""}
+                placeholder="Choose Customer"
+                options={[
+                  { value: "", label: "Choose Customer" },
+                  ...customers.map((c) => ({ value: String(c.id), label: `${c.name} (${c.mobile})` })),
+                ]}
+                onChange={(val) => setForm({ ...form, customer: val ? Number(val) : "" })}
+              />
+            </div>
+            <div className="col-md-6">
+              <label className="form-label small fw-medium">Follow-up Employee</label>
+              <CustomSelect
+                value={form.followup_employee ? String(form.followup_employee) : ""}
+                placeholder="Choose Advisor"
+                options={[
+                  { value: "", label: "Choose Advisor" },
+                  ...employees.map((emp) => ({ value: String(emp.id), label: `${emp.full_name} (${emp.employee_code})` })),
+                ]}
+                onChange={(val) => setForm({ ...form, followup_employee: val ? Number(val) : null })}
+              />
+            </div>
+            <div className="col-12">
+              <label className="form-label small fw-medium">Customer Welcome Message</label>
+              <textarea
+                rows={2}
+                className="form-control form-control-sm"
+                value={form.welcome_message}
+                onChange={(e) => setForm({ ...form, welcome_message: e.target.value })}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 2: Trip Details */}
+      {step === 1 && (
+        <div className="saas-card p-4">
+          <h6 className="fw-bold text-navy mb-3">Step 2: Trip Details</h6>
+          <div className="row g-3">
+            <div className="col-md-6">
+              <label className="form-label small fw-medium">Trip Title *</label>
+              <input className="form-control form-control-sm" placeholder="e.g. Munnar - Alleppey 3N/4D Tour" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-medium">Starting Location</label>
+              <input className="form-control form-control-sm" placeholder="e.g. Coimbatore / Ernakulam" value={form.starting_location} onChange={(e) => setForm({ ...form, starting_location: e.target.value })} />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-medium">Primary Destination</label>
+              <CustomSelect
+                value={form.destination ? String(form.destination) : ""}
+                placeholder="Custom / Multiple"
+                options={[
+                  { value: "", label: "Custom / Multiple" },
+                  ...destinations.map((d) => ({ value: String(d.id), label: d.name })),
+                ]}
+                onChange={(val) => {
+                  const destId = val ? Number(val) : null;
+                  const d = destinations.find((x) => x.id === destId);
+                  setForm({ ...form, destination: destId, destination_name: d ? d.name : form.destination_name });
+                }}
+              />
+            </div>
+            <div className="col-md-6">
+              <label className="form-label small fw-medium">Destination Display Name</label>
+              <input className="form-control form-control-sm" placeholder="e.g. Valparai - Athirappilly" value={form.destination_name} onChange={(e) => setForm({ ...form, destination_name: e.target.value })} />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-medium">Travel Start Date</label>
+              <CustomDatePicker value={form.start_date || ""} onChange={(val) => handleDateChange("start_date", val)} />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-medium">Travel End Date</label>
+              <CustomDatePicker value={form.end_date || ""} min={form.start_date || undefined} onChange={(val) => handleDateChange("end_date", val)} />
+            </div>
+            <div className="col-md-2">
+              <label className="form-label small fw-medium">Days</label>
+              <input type="number" min={1} className="form-control form-control-sm" value={form.number_of_days} onChange={(e) => setForm({ ...form, number_of_days: Number(e.target.value) })} />
+            </div>
+            <div className="col-md-2">
+              <label className="form-label small fw-medium">Nights</label>
+              <input type="number" min={0} className="form-control form-control-sm" value={form.number_of_nights} onChange={(e) => setForm({ ...form, number_of_nights: Number(e.target.value) })} />
+            </div>
+            <div className="col-md-8 d-flex align-items-end">
+              <button
+                type="button"
+                className={`btn btn-sm ${form.number_of_nights === 0 && form.number_of_days === 1 ? "btn-teal" : "btn-outline-secondary"}`}
+                onClick={() => {
+                  const firstDay = form.days[0] || {
+                    day_number: 1,
+                    date: form.start_date,
+                    title: "One-Day Sightseeing Tour",
+                    starting_location: form.starting_location,
+                    pickup_details: form.starting_location,
+                    transfer_details: "",
+                    activities_summary: "",
+                    breakfast_details: "",
+                    lunch_details: "",
+                    dinner_details: "",
+                    hotel_checkin: "",
+                    hotel_checkout: "",
+                    night_stay: "",
+                    notes: "",
+                    places: [],
+                  };
+                  setForm({
+                    ...form,
+                    number_of_days: 1,
+                    number_of_nights: 0,
+                    end_date: form.start_date || form.end_date,
+                    hotels: [],
+                    days: [{ ...firstDay, day_number: 1, hotel_checkin: "", hotel_checkout: "", night_stay: "" }],
+                  });
+                }}
+              >
+                <i className="bi bi-sun me-1" /> One-Day Tour (Same-Day Return)
+              </button>
+            </div>
+            <div className="col-md-2">
+              <label className="form-label small fw-medium">
+                {form.travel_type === "School/College Tour"
+                  ? "Students"
+                  : form.travel_type === "Corporate Tour"
+                  ? "Employees"
+                  : form.travel_type === "Honeymoon Tour"
+                  ? "Couple / Adults"
+                  : form.travel_type === "Group Tour"
+                  ? "Group Members"
+                  : form.travel_type === "Adventure Trip"
+                  ? "Participants"
+                  : "Adults"}
+              </label>
+              <input type="number" min={1} className="form-control form-control-sm" value={form.adults} onChange={(e) => setForm({ ...form, adults: Number(e.target.value) })} />
+            </div>
+            {!["Honeymoon Tour", "Corporate Tour"].includes(form.travel_type) && (
+              <div className="col-md-2">
+                <label className="form-label small fw-medium">
+                  {form.travel_type === "School/College Tour" ? "Teachers / Staffs" : "Children"}
+                </label>
+                <input type="number" min={0} className="form-control form-control-sm" value={form.children} onChange={(e) => setForm({ ...form, children: Number(e.target.value) })} />
+              </div>
+            )}
+            {form.travel_type === "Family Tour" && (
+              <div className="col-md-2">
+                <label className="form-label small fw-medium">Infants</label>
+                <input type="number" min={0} className="form-control form-control-sm" value={form.infants} onChange={(e) => setForm({ ...form, infants: Number(e.target.value) })} />
+              </div>
+            )}
+            <div className="col-md-3">
+              <label className="form-label small fw-medium">Travel Type</label>
+              <CustomSelect
+                value={form.travel_type}
+                options={[
+                  { value: "Family Tour", label: "Family Tour" },
+                  { value: "Honeymoon Tour", label: "Honeymoon Tour" },
+                  { value: "Group Tour", label: "Group Tour" },
+                  { value: "Corporate Tour", label: "Corporate Tour" },
+                  { value: "Adventure Trip", label: "Adventure Trip" },
+                  { value: "School/College Tour", label: "School/College Tour" },
+                ]}
+                onChange={(val) => setForm({ ...form, travel_type: val })}
+              />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Short Description</label>
+              <input className="form-control form-control-sm" value={form.short_description} onChange={(e) => setForm({ ...form, short_description: e.target.value })} />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Presentation Template</label>
+              <CustomSelect
+                value={form.template ? String(form.template) : ""}
+                placeholder="Default Template"
+                options={[
+                  { value: "", label: "Default Template" },
+                  ...templates.map((t) => ({ value: String(t.id), label: `${t.name}${t.is_default ? " (Default)" : ""}` })),
+                ]}
+                onChange={(val) => setForm({ ...form, template: val ? Number(val) : null })}
+              />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Cover Image</label>
+              <input type="file" accept="image/*" className="form-control form-control-sm" onChange={(e) => e.target.files?.[0] && handleCoverUpload(e.target.files[0])} />
+              {form.cover_image && (
+                <div className="mt-2">
+                  <img
+                    src={form.cover_image}
+                    alt="Cover Preview"
+                    className="rounded border"
+                    style={{ width: 120, height: 72, objectFit: "cover" }}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 3: Day-wise Itinerary Builder */}
+      {step === 2 && (
+        <div className="d-flex flex-column gap-3">
+          <div className="saas-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <h6 className="fw-bold text-navy mb-0">Step 3: Day-wise Itinerary Builder</h6>
+              <small className="text-muted">Drag &amp; drop sightseeing places to reorder</small>
+            </div>
+            <div className="d-flex flex-wrap gap-2">
+              <input
+                type="text"
+                className="form-control form-control-sm"
+                placeholder="Search tourist places..."
+                value={placeSearch}
+                onChange={(e) => setPlaceSearch(e.target.value)}
+                style={{ minWidth: 180, maxWidth: "100%" }}
+              />
+              <button
+                type="button"
+                className="btn btn-outline-primary btn-sm text-nowrap"
+                onClick={() => {
+                  const day0 = {
+                    day_number: 0,
+                    date: null,
+                    title: "Departure Transit",
+                    starting_location: form.starting_location,
+                    pickup_details: "",
+                    transfer_details: "",
+                    activities_summary: "",
+                    breakfast_details: "",
+                    lunch_details: "",
+                    dinner_details: "",
+                    hotel_checkin: "",
+                    hotel_checkout: "",
+                    night_stay: "",
+                    notes: "",
+                    places: [],
+                  };
+                  setForm({ ...form, days: [day0, ...form.days] });
+                }}
+              >
+                + Departure Transit (Day 00)
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline-secondary btn-sm text-nowrap"
+                onClick={() => {
+                  const maxDay = form.days.reduce((m, d) => Math.max(m, d.day_number), 0);
+                  const returnDay = {
+                    day_number: maxDay + 1,
+                    date: null,
+                    title: "Return Transit",
+                    starting_location: "",
+                    pickup_details: "",
+                    transfer_details: "",
+                    activities_summary: "",
+                    breakfast_details: "",
+                    lunch_details: "",
+                    dinner_details: "",
+                    hotel_checkin: "",
+                    hotel_checkout: "",
+                    night_stay: "",
+                    notes: "",
+                    places: [],
+                  };
+                  setForm({ ...form, days: [...form.days, returnDay] });
+                }}
+              >
+                + Return Transit
+              </button>
+              <button type="button" className="btn btn-navy btn-sm text-nowrap" onClick={addDay}>
+                + Add Day
+              </button>
+            </div>
+          </div>
+
+          {form.days.map((day, dIdx) => (
+            <div key={dIdx} className="saas-card p-4">
+              <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <span className="badge bg-navy px-3 py-2">Day {String(day.day_number).padStart(2, "0")}</span>
+                <div className="d-flex gap-2">
+                  <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => duplicateDay(dIdx)}>
+                    <i className="bi bi-copy me-1" /> Duplicate
+                  </button>
+                  {form.days.length > 1 && (
+                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => removeDay(dIdx)}>
+                      <i className="bi bi-trash" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="row g-3 mb-4">
+                <div className="col-md-5">
+                  <label className="form-label small mb-0">Day Title</label>
+                  <input className="form-control form-control-sm" value={day.title} onChange={(e) => updateDay(dIdx, { title: e.target.value })} />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label small mb-0">Date</label>
+                  <CustomDatePicker value={day.date || ""} onChange={(val) => updateDay(dIdx, { date: val || null })} />
+                </div>
+                {(day.day_number === 0 || day.title === "Return Transit") && (
+                  <div className="col-12">
+                    <div className="border rounded p-2 bg-light">
+                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                      <span className="small fw-semibold text-navy">Transit / Travel Legs</span>
+                      <div className="d-flex flex-wrap gap-1">
+                        {dIdx === form.days.length - 1 && (
+                          <>
+                            {["Full Day Train Travel", "Arrival", "Return"].map((preset) => (
+                              <button
+                                key={preset}
+                                type="button"
+                                className="btn btn-outline-secondary btn-sm py-0 px-2"
+                                style={{ fontSize: "0.72rem" }}
+                                onClick={() => {
+                                  const current = transitLegsByDay[dIdx] || [];
+                                  syncTransitLegsToDay(dIdx, [
+                                    ...current,
+                                    { date: day.date || "", description: preset, vehicle_type: "Train", travel_mode: "Train" },
+                                  ]);
+                                }}
+                              >
+                                + {preset}
+                              </button>
+                            ))}
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn-outline-primary btn-sm py-0 px-2"
+                          style={{ fontSize: "0.72rem" }}
+                          onClick={() => {
+                            const current = transitLegsByDay[dIdx] || [];
+                            syncTransitLegsToDay(dIdx, [
+                              ...current,
+                              { date: day.date || "", description: "", vehicle_type: "", travel_mode: "Train" },
+                            ]);
+                          }}
+                        >
+                          + Add Transit Leg
+                        </button>
+                      </div>
+                    </div>
+                    {(transitLegsByDay[dIdx] || []).map((leg, lIdx) => {
+                      const legs = transitLegsByDay[dIdx] || [];
+                      const updateLeg = (patch: Partial<typeof leg>) => {
+                        const next = [...legs];
+                        next[lIdx] = { ...next[lIdx], ...patch };
+                        syncTransitLegsToDay(dIdx, next);
+                      };
+                      return (
+                        <div key={lIdx} className="row g-2 align-items-end mb-2">
+                          <div className="col-md-2">
+                            <label className="form-label small mb-0">Date *</label>
+                            <CustomDatePicker value={leg.date} onChange={(val) => updateLeg({ date: val })} />
+                          </div>
+                          <div className="col-md-4">
+                            <label className="form-label small mb-0">Description *</label>
+                            <input
+                              type="text"
+                              required
+                              className="form-control form-control-sm"
+                              placeholder="e.g. Departure from Coimbatore to Chennai"
+                              value={leg.description}
+                              onChange={(e) => updateLeg({ description: e.target.value })}
+                            />
+                          </div>
+                          <div className="col-md-3">
+                            <label className="form-label small mb-0">Vehicle Type *</label>
+                            <input
+                              type="text"
+                              required
+                              className="form-control form-control-sm"
+                              placeholder="e.g. Sleeper / AC Sedan"
+                              value={leg.vehicle_type}
+                              onChange={(e) => updateLeg({ vehicle_type: e.target.value })}
+                            />
+                          </div>
+                          <div className="col-md-2">
+                            <label className="form-label small mb-0">Travel Mode *</label>
+                            <CustomSelect
+                              value={leg.travel_mode}
+                              options={[
+                                { value: "Train", label: "Train" },
+                                { value: "Flight", label: "Flight" },
+                                { value: "Bus", label: "Bus" },
+                                { value: "Cab", label: "Cab" },
+                              ]}
+                              onChange={(val) => updateLeg({ travel_mode: val })}
+                            />
+                          </div>
+                          <div className="col-md-1">
+                            <button
+                              type="button"
+                              className="btn btn-outline-danger btn-sm w-100"
+                              onClick={() => syncTransitLegsToDay(dIdx, legs.filter((_, i) => i !== lIdx))}
+                            >
+                              &times;
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                )}
+                <div className="col-12">
+                  <div className="d-flex justify-content-between align-items-center mb-1">
+                    <label className="form-label small fw-medium mb-0">Day Schedule / Bullet Points (Optional Timing + Activity)</label>
+                    <button
+                      type="button"
+                      className="btn btn-xs btn-outline-primary"
+                      onClick={() => {
+                        const current = day.activities_summary || "";
+                        updateDay(dIdx, { activities_summary: current ? `${current}\n` : "" });
+                      }}
+                    >
+                      + Add Line
+                    </button>
+                  </div>
+                  <div className="d-flex flex-column gap-2">
+                    {(day.activities_summary ? day.activities_summary.split("\n") : [""]).map((line, lIdx, arr) => {
+                      const pipeIdx = line.indexOf("|");
+                      const timeVal = pipeIdx !== -1 ? line.slice(0, pipeIdx).trim() : "";
+                      const textVal = pipeIdx !== -1 ? line.slice(pipeIdx + 1).trimStart() : line;
+                      const updateLine = (newTime: string, newText: string) => {
+                        const nextArr = [...arr];
+                        nextArr[lIdx] = newTime.trim() ? `${newTime.trim()} | ${newText}` : newText;
+                        updateDay(dIdx, { activities_summary: nextArr.join("\n") });
+                      };
+                      return (
+                        <div key={lIdx} className="row g-2 align-items-center">
+                          <div className="col-md-2">
+                            <input
+                              className="form-control form-control-sm"
+                              placeholder="08:45 am"
+                              value={timeVal}
+                              onChange={(e) => updateLine(e.target.value, textVal)}
+                            />
+                          </div>
+                          <div className="col-md-9">
+                            <input
+                              className="form-control form-control-sm"
+                              placeholder="e.g. Departure from Coimbatore to Delhi by Flight"
+                              value={textVal}
+                              onChange={(e) => updateLine(timeVal, e.target.value)}
+                            />
+                          </div>
+                          <div className="col-md-1 text-end">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-danger"
+                              title="Remove line"
+                              onClick={() => {
+                                const nextArr = arr.filter((_, i) => i !== lIdx);
+                                updateDay(dIdx, { activities_summary: nextArr.join("\n") });
+                              }}
+                            >
+                              &times;
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                  <label className="form-label small mb-1 d-block">Meals Included</label>
+                  <div className="d-flex flex-wrap gap-3 pt-1">
+                    {[
+                      { key: "breakfast_details", label: "Breakfast", val: "Breakfast" },
+                      { key: "lunch_details", label: "Lunch", val: "Lunch" },
+                      { key: "dinner_details", label: "Dinner", val: "Dinner" },
+                    ].map((m) => {
+                      const checked = Boolean((day as any)[m.key]);
+                      return (
+                        <div key={m.key} className="form-check form-check-inline mb-0">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            id={`meal-${dIdx}-${m.key}`}
+                            checked={checked}
+                            onChange={(e) =>
+                              updateDay(dIdx, { [m.key]: e.target.checked ? m.val : "" } as any)
+                            }
+                          />
+                          <label className="form-check-label small" htmlFor={`meal-${dIdx}-${m.key}`}>
+                            {m.label}
+                          </label>
+                        </div>
+                      );
+                    })}
+                    <div className="form-check form-check-inline mb-0">
+                      <input
+                        className="form-check-input"
+                        type="checkbox"
+                        id={`meal-${dIdx}-none`}
+                        checked={!day.breakfast_details && !day.lunch_details && !day.dinner_details}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            updateDay(dIdx, {
+                              breakfast_details: "",
+                              lunch_details: "",
+                              dinner_details: "",
+                            });
+                          }
+                        }}
+                      />
+                      <label className="form-check-label small text-muted" htmlFor={`meal-${dIdx}-none`}>
+                        Without Food
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-md-4 mb-2">
+                  <label className="form-label small mb-1">Night Stay</label>
+                  <input className="form-control form-control-sm" value={day.night_stay} onChange={(e) => updateDay(dIdx, { night_stay: e.target.value })} />
+                </div>
+                <div className="col-md-8 mt-2">
+                  <label className="form-label small mb-2 d-block">Night Stay Hotel (Master or Custom)</label>
+                  <div className="d-flex flex-wrap gap-2 align-items-center">
+                    <CustomSelect
+                      style={{ minWidth: 210, maxWidth: "100%", flex: "1 1 210px" }}
+                      value=""
+                      placeholder="Pick Master Hotel"
+                      options={[
+                        { value: "", label: "Pick Master Hotel" },
+                        ...hotels.map((h) => ({ value: String(h.id), label: `${h.name} (${h.destination_name})` })),
+                      ]}
+                      onChange={(val) => {
+                        const h = hotels.find((x) => x.id === Number(val));
+                        if (!h) return;
+                        const rt = h.room_types?.[0];
+                        updateDay(dIdx, {
+                          hotel_checkin: `Check in ${h.name}`,
+                          night_stay: `Night Stay at ${h.name}`,
+                        });
+                        setForm((prev) => {
+                          const exists = prev.hotels.some((fh) => fh.hotel === h.id);
+                          if (exists) return prev;
+                          return {
+                            ...prev,
+                            hotels: [
+                              ...prev.hotels,
+                              {
+                                hotel: h.id,
+                                hotel_name: h.name,
+                                destination_name: h.destination_name,
+                                room_category: rt?.room_category || "Deluxe",
+                                sharing_basis: rt?.sharing_type || "2 Sharing Basis",
+                                number_of_rooms: 1,
+                                number_of_nights: 1,
+                                check_in_date: prev.start_date,
+                                check_out_date: prev.end_date,
+                                meal_plan: rt?.meal_plan || "Breakfast only",
+                                facilities: h.facilities || [],
+                                description: h.description || "",
+                                images: (h.images || []).map((i) => i.image),
+                                additional_details: "",
+                                sort_order: prev.hotels.length,
+                              },
+                            ],
+                          };
+                        });
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-primary text-nowrap"
+                      onClick={() => {
+                        setCustomHotelDay(customHotelDay === dIdx ? null : dIdx);
+                        setCustomHotelForm({
+                          hotel_name: "",
+                          destination_name: "",
+                          room_category: "Deluxe",
+                          sharing_basis: "2 Sharing Basis",
+                          meal_plan: "Breakfast only",
+                          or_similar: false,
+                        });
+                      }}
+                    >
+                      + Custom Hotel
+                    </button>
+                    <div className="form-check form-check-inline mb-0 ms-1">
+                      <input
+                        className="form-check-input"
+                        type="checkbox"
+                        id={`similar-${dIdx}`}
+                        checked={day.night_stay.includes("/ Similar")}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          const stripSimilar = (s: string) => s.replace(/\s*\/\s*Similar/gi, "").trim();
+                          const baseStay = stripSimilar(day.night_stay);
+                          const baseCheckin = stripSimilar(day.hotel_checkin);
+                          updateDay(dIdx, {
+                            night_stay: baseStay ? (checked ? `${baseStay} / Similar` : baseStay) : "",
+                            hotel_checkin: baseCheckin ? (checked ? `${baseCheckin} / Similar` : baseCheckin) : "",
+                          });
+                          setForm((prev) => ({
+                            ...prev,
+                            hotels: prev.hotels.map((fh) => {
+                              const clean = stripSimilar(fh.hotel_name);
+                              if (baseStay.includes(clean)) {
+                                return { ...fh, hotel_name: checked ? `${clean} / Similar` : clean };
+                              }
+                              return fh;
+                            }),
+                          }));
+                        }}
+                      />
+                      <label className="form-check-label small" htmlFor={`similar-${dIdx}`}>
+                        / Similar
+                      </label>
+                    </div>
+                  </div>
+
+                  {customHotelDay === dIdx && (
+                    <div className="border rounded p-3 mt-3 bg-light">
+                      <div className="row g-3 align-items-end">
+                        <div className="col-md-5">
+                          <label className="form-label small mb-1">Custom Hotel Name *</label>
+                          <input
+                            className="form-control form-control-sm"
+                            placeholder="e.g. Green Valley Resort"
+                            value={customHotelForm.hotel_name}
+                            onChange={(e) => setCustomHotelForm({ ...customHotelForm, hotel_name: e.target.value })}
+                          />
+                        </div>
+                        <div className="col-md-5">
+                          <label className="form-label small mb-1">City / Place</label>
+                          <input
+                            className="form-control form-control-sm"
+                            placeholder="e.g. Kochi / Munnar"
+                            value={customHotelForm.destination_name}
+                            onChange={(e) => setCustomHotelForm({ ...customHotelForm, destination_name: e.target.value })}
+                          />
+                        </div>
+                        <div className="col-md-2">
+                          <button
+                            type="button"
+                            className="btn btn-navy btn-sm w-100"
+                            onClick={() => {
+                              const rawName = customHotelForm.hotel_name.trim();
+                              if (!rawName) return;
+                              const finalName = customHotelForm.or_similar ? `${rawName} / Similar` : rawName;
+                              updateDay(dIdx, {
+                                hotel_checkin: `Check in ${finalName}`,
+                                night_stay: `Night Stay at ${finalName}`,
+                              });
+                              setForm((prev) => ({
+                                ...prev,
+                                hotels: [
+                                  ...prev.hotels,
+                                  {
+                                    hotel: null,
+                                    hotel_name: finalName,
+                                    destination_name: prev.destination_name,
+                                    room_category: customHotelForm.room_category,
+                                    sharing_basis: customHotelForm.sharing_basis,
+                                    number_of_rooms: 1,
+                                    number_of_nights: 1,
+                                    check_in_date: prev.start_date,
+                                    check_out_date: prev.end_date,
+                                    meal_plan: customHotelForm.meal_plan,
+                                    facilities: [],
+                                    description: "",
+                                    images: [],
+                                    additional_details: "",
+                                    sort_order: prev.hotels.length,
+                                  },
+                                ],
+                              }));
+                              setCustomHotelDay(null);
+                            }}
+                          >
+                            Apply
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+              </div>
+
+              {!(day.day_number === 0 || day.title === "Return Transit") && (
+              <div className="bg-light rounded p-3 mt-3 mb-2">
+                <div className="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                  <span className="small fw-bold text-navy">Sightseeing Places ({day.places.length})</span>
+                  <div className="d-flex flex-wrap gap-2">
+                    <CustomSelect
+                      style={{ minWidth: 210, maxWidth: "100%" }}
+                      value=""
+                      placeholder="+ Add from Master Places..."
+                      options={[
+                        { value: "", label: "+ Add from Master Places..." },
+                        ...filteredPlaces.map((tp) => ({ value: String(tp.id), label: `${tp.name} (${tp.destination_name})` })),
+                      ]}
+                      onChange={(val) => {
+                        const tp = touristPlaces.find((x) => x.id === Number(val));
+                        if (tp) addMasterPlaceToDay(dIdx, tp);
+                      }}
+                    />
+                    <button type="button" className="btn btn-sm btn-outline-primary text-nowrap" onClick={() => addCustomPlaceToDay(dIdx)}>
+                      + Custom Place
+                    </button>
+                  </div>
+                </div>
+
+                {day.places.map((p: ItineraryPlace, pIdx: number) => (
+                  <div
+                    key={pIdx}
+                    draggable
+                    onDragStart={() => setDragState({ dayIdx: dIdx, placeIdx: pIdx })}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => handlePlaceDrop(dIdx, pIdx)}
+                    className="bg-white border rounded p-2 mb-2"
+                  >
+                    <div className="row g-2 align-items-center">
+                      <div className="col-auto text-muted cursor-pointer" title="Drag to reorder">
+                        <i className="bi bi-grip-vertical fs-5" />
+                      </div>
+                      <div className="col-md-3">
+                        <input
+                          className="form-control form-control-sm fw-medium"
+                          value={p.name}
+                          onChange={(e) => {
+                            const nextPlaces = [...day.places];
+                            nextPlaces[pIdx] = { ...p, name: e.target.value };
+                            updateDay(dIdx, { places: nextPlaces });
+                          }}
+                        />
+                      </div>
+                      <div className="col-md-2">
+                        <CustomSelect
+                          value={p.notes || ""}
+                          placeholder="Time Slot"
+                          options={[
+                            { value: "", label: "Time Slot" },
+                            { value: "Morning", label: "Morning" },
+                            { value: "Afternoon", label: "Afternoon" },
+                            { value: "Evening", label: "Evening" },
+                            { value: "Night", label: "Night" },
+                          ]}
+                          onChange={(val) => {
+                            const nextPlaces = [...day.places];
+                            nextPlaces[pIdx] = { ...p, notes: val };
+                            updateDay(dIdx, { places: nextPlaces });
+                          }}
+                        />
+                      </div>
+                      <div className="col-md-2">
+                        <input
+                          className="form-control form-control-sm"
+                          placeholder="Duration"
+                          value={p.duration}
+                          onChange={(e) => {
+                            const nextPlaces = [...day.places];
+                            nextPlaces[pIdx] = { ...p, duration: e.target.value };
+                            updateDay(dIdx, { places: nextPlaces });
+                          }}
+                        />
+                      </div>
+                      <div className="col-md-3">
+                        <input
+                          className="form-control form-control-sm"
+                          placeholder="Description"
+                          value={p.description}
+                          onChange={(e) => {
+                            const nextPlaces = [...day.places];
+                            nextPlaces[pIdx] = { ...p, description: e.target.value };
+                            updateDay(dIdx, { places: nextPlaces });
+                          }}
+                        />
+                      </div>
+                      <div className="col-auto d-flex gap-1 ms-auto">
+                        <label className="btn btn-sm btn-outline-secondary mb-0" title="Upload Place Image">
+                          <i className="bi bi-image" />
+                          <input
+                            type="file"
+                            accept="image/*"
+                            hidden
+                            onChange={(e) => e.target.files?.[0] && uploadPlaceImage(dIdx, pIdx, e.target.files[0])}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-danger"
+                          onClick={() => updateDay(dIdx, { places: day.places.filter((_, i) => i !== pIdx) })}
+                        >
+                          <i className="bi bi-x-lg" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* STEP 4: Transportation */}
+      {step === 3 && (
+        <div className="saas-card p-4">
+          <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <h6 className="fw-bold text-navy mb-0">Step 4: Transportation</h6>
+            <div className="d-flex flex-wrap gap-2">
+              <CustomSelect
+                style={{ minWidth: 220, maxWidth: "100%" }}
+                value=""
+                placeholder="+ Add from Master Vehicles..."
+                options={[
+                  { value: "", label: "+ Add from Master Vehicles..." },
+                  ...vehicles.map((v) => ({ value: String(v.id), label: `${v.name} (${v.vehicle_type})` })),
+                ]}
+                onChange={(val) => {
+                  const v = vehicles.find((x) => x.id === Number(val));
+                  if (!v) return;
+                  setForm({
+                    ...form,
+                    vehicles: [
+                      ...form.vehicles,
+                      {
+                        vehicle: v.id,
+                        vehicle_type: v.vehicle_type,
+                        vehicle_name: v.name,
+                        seating_capacity: v.seating_capacity,
+                        pickup_location: form.starting_location,
+                        drop_location: form.starting_location,
+                        transportation_details: v.description || v.pricing_details,
+                        transport_price: v.base_price,
+                        additional_notes: "",
+                      },
+                    ],
+                  });
+                }}
+              />
+              <CustomSelect
+                style={{ minWidth: 190 }}
+                value=""
+                placeholder="+ Add Transport Mode..."
+                options={[
+                  { value: "", label: "+ Add Transport Mode..." },
+                  { value: "Cab / Van", label: "Cab / Van" },
+                  { value: "Bus", label: "Bus" },
+                  { value: "Train", label: "Train" },
+                  { value: "Flight", label: "Flight" },
+                  { value: "Cruise", label: "Cruise" },
+                ]}
+                onChange={(mode) => {
+                  if (!mode) return;
+                  setForm({
+                    ...form,
+                    vehicles: [
+                      ...form.vehicles,
+                      {
+                        vehicle: null,
+                        vehicle_type: mode,
+                        vehicle_name: "",
+                        seating_capacity: mode === "Bus" ? 40 : mode === "Cab / Van" ? 4 : 1,
+                        pickup_location: form.starting_location,
+                        drop_location: form.destination_name,
+                        transportation_details: "",
+                        transport_price: 0,
+                        additional_notes: "",
+                      },
+                    ],
+                  });
+                }}
+              />
+            </div>
+          </div>
+
+          {form.vehicles.map((v, idx) => {
+            const mode = ["Bus", "Train", "Flight", "Cruise"].includes(v.vehicle_type)
+              ? v.vehicle_type
+              : "Cab / Van";
+            const nameLabel =
+              mode === "Flight"
+                ? "Airline & Flight No."
+                : mode === "Train"
+                ? "Train Name & No."
+                : mode === "Bus"
+                ? "Bus Operator / Service"
+                : mode === "Cruise"
+                ? "Cruise Line / Ship Name"
+                : "Vehicle Name";
+            const pickupLabel =
+              mode === "Flight"
+                ? "Departure Airport"
+                : mode === "Train"
+                ? "Boarding Station"
+                : mode === "Bus"
+                ? "Boarding Point"
+                : mode === "Cruise"
+                ? "Embarkation Port"
+                : "Pickup Location";
+            const dropLabel =
+              mode === "Flight"
+                ? "Arrival Airport"
+                : mode === "Train"
+                ? "Destination Station"
+                : mode === "Bus"
+                ? "Dropping Point"
+                : mode === "Cruise"
+                ? "Disembarkation Port"
+                : "Drop Location";
+            const detailsLabel =
+              mode === "Flight"
+                ? "Cabin Class, Timing & Baggage"
+                : mode === "Train"
+                ? "Coach Class (e.g. 3A/2A/SL) & Timing"
+                : mode === "Bus"
+                ? "Seat/Sleeper Type & Timing"
+                : mode === "Cruise"
+                ? "Cabin/Deck Type & Sailing Time"
+                : "Transportation Details";
+
+            return (
+              <div key={idx} className="border rounded p-3 mb-3 bg-light">
+                <div className="row g-2">
+                  <div className="col-md-3">
+                    <label className="form-label small mb-0">Mode / Type</label>
+                    <CustomSelect
+                      value={v.vehicle_type}
+                      options={[
+                        { value: "Cab / Van", label: "Cab / Van" },
+                        { value: "Sedan", label: "Sedan" },
+                        { value: "SUV", label: "SUV" },
+                        { value: "Tempo traveller", label: "Tempo traveller" },
+                        { value: "Bus", label: "Bus" },
+                        { value: "Train", label: "Train" },
+                        { value: "Flight", label: "Flight" },
+                        { value: "Cruise", label: "Cruise" },
+                      ]}
+                      onChange={(val) => {
+                        const next = [...form.vehicles];
+                        next[idx].vehicle_type = val;
+                        setForm({ ...form, vehicles: next });
+                      }}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label small mb-0">{nameLabel}</label>
+                    <input
+                      className="form-control form-control-sm"
+                      value={v.vehicle_name}
+                      onChange={(e) => {
+                        const next = [...form.vehicles];
+                        next[idx].vehicle_name = e.target.value;
+                        setForm({ ...form, vehicles: next });
+                      }}
+                    />
+                  </div>
+                  {mode === "Cab / Van" && (
+                    <div className="col-md-2">
+                      <label className="form-label small mb-0">Seating</label>
+                      <input
+                        type="number"
+                        className="form-control form-control-sm"
+                        value={v.seating_capacity}
+                        onChange={(e) => {
+                          const next = [...form.vehicles];
+                          next[idx].seating_capacity = Number(e.target.value);
+                          setForm({ ...form, vehicles: next });
+                        }}
+                      />
+                    </div>
+                  )}
+                  <div className="col-md-2">
+                    <label className="form-label small mb-0">Price (₹)</label>
+                    <input
+                      type="number"
+                      className="form-control form-control-sm"
+                      value={v.transport_price}
+                      onChange={(e) => {
+                        const next = [...form.vehicles];
+                        next[idx].transport_price = e.target.value;
+                        setForm({ ...form, vehicles: next });
+                      }}
+                    />
+                  </div>
+                  <div className="col-md-2 d-flex align-items-end justify-content-end ms-auto">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-danger"
+                      onClick={() =>
+                        setForm({ ...form, vehicles: form.vehicles.filter((_, i) => i !== idx) })
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label small mb-0">{pickupLabel}</label>
+                    <input
+                      className="form-control form-control-sm"
+                      value={v.pickup_location}
+                      onChange={(e) => {
+                        const next = [...form.vehicles];
+                        next[idx].pickup_location = e.target.value;
+                        setForm({ ...form, vehicles: next });
+                      }}
+                    />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label small mb-0">{dropLabel}</label>
+                    <input
+                      className="form-control form-control-sm"
+                      value={v.drop_location}
+                      onChange={(e) => {
+                        const next = [...form.vehicles];
+                        next[idx].drop_location = e.target.value;
+                        setForm({ ...form, vehicles: next });
+                      }}
+                    />
+                  </div>
+                  {mode !== "Train" && (
+                    <div className="col-md-4">
+                      <label className="form-label small mb-0">{detailsLabel}</label>
+                      <input
+                        className="form-control form-control-sm"
+                        value={v.transportation_details}
+                        onChange={(e) => {
+                          const next = [...form.vehicles];
+                          next[idx].transportation_details = e.target.value;
+                          setForm({ ...form, vehicles: next });
+                        }}
+                      />
+                    </div>
+                  )}
+                  {(mode === "Train" || mode === "Flight") && (
+                    <>
+                      <div className="col-md-2">
+                        <label className="form-label small mb-0">Dep Time</label>
+                        <input
+                          className="form-control form-control-sm"
+                          placeholder={mode === "Flight" ? "08:45" : "06:20"}
+                          value={(v as any).dep_time || ""}
+                          onChange={(e) => {
+                            const next = [...form.vehicles];
+                            (next[idx] as any).dep_time = e.target.value;
+                            setForm({ ...form, vehicles: next });
+                          }}
+                        />
+                      </div>
+                      <div className="col-md-2">
+                        <label className="form-label small mb-0">Arr Time</label>
+                        <input
+                          className="form-control form-control-sm"
+                          placeholder={mode === "Flight" ? "11:50" : "13:50"}
+                          value={(v as any).arr_time || ""}
+                          onChange={(e) => {
+                            const next = [...form.vehicles];
+                            (next[idx] as any).arr_time = e.target.value;
+                            setForm({ ...form, vehicles: next });
+                          }}
+                        />
+                      </div>
+                      {mode === "Flight" && (
+                        <div className="col-12 mt-1">
+                          <label className="form-label small mb-0">Baggage Info &amp; Flight Rate Note</label>
+                          <textarea
+                            rows={2}
+                            className="form-control form-control-sm"
+                            placeholder={"Baggage Information: 15 Kg Check in (1 Piece) & 07 Kg Hand Baggage\nNote: Flight Rate as on Today Date, It may vary at the time of booking"}
+                            value={v.additional_notes || ""}
+                            onChange={(e) => {
+                              const next = [...form.vehicles];
+                              next[idx] = { ...next[idx], additional_notes: e.target.value };
+                              setForm({ ...form, vehicles: next });
+                            }}
+                          />
+                        </div>
+                      )}
+                    </>
+                  )}
+                  {["Train", "Flight", "Bus", "Cruise"].includes(mode) && (
+                    <div className="col-12 mt-2">
+                      <div className="border rounded p-2 bg-white">
+                        <div className="d-flex justify-content-between align-items-center mb-2">
+                          <span className="small fw-semibold text-navy">Schedule Legs (Onward / Return)</span>
+                          <button
+                            type="button"
+                            className="btn btn-outline-primary btn-sm py-0 px-2"
+                            style={{ fontSize: "0.72rem" }}
+                            onClick={() => {
+                              const next = [...form.vehicles];
+                              const legs = [...((next[idx] as any).schedule_legs || [])];
+                              legs.push({ direction: "Onward", trip: "", name: "", number: "", dep_time: "", arr_time: "" });
+                              (next[idx] as any).schedule_legs = legs;
+                              setForm({ ...form, vehicles: next });
+                            }}
+                          >
+                            + Add Leg
+                          </button>
+                        </div>
+                        {((v as any).schedule_legs || []).map((leg: any, lIdx: number) => {
+                          const updateLeg = (patch: Record<string, string>) => {
+                            const next = [...form.vehicles];
+                            const legs = [...((next[idx] as any).schedule_legs || [])];
+                            legs[lIdx] = { ...legs[lIdx], ...patch };
+                            (next[idx] as any).schedule_legs = legs;
+                            setForm({ ...form, vehicles: next });
+                          };
+                          return (
+                            <div key={lIdx} className="row g-2 align-items-end mb-2">
+                              <div className="col-md-2">
+                                <label className="form-label small mb-0">Direction</label>
+                                <CustomSelect
+                                  size="sm"
+                                  value={leg.direction}
+                                  options={[
+                                    { value: "Onward", label: "Onward" },
+                                    { value: "Return", label: "Return" },
+                                  ]}
+                                  onChange={(val) => updateLeg({ direction: String(val) })}
+                                />
+                              </div>
+                              <div className="col-md-7">
+                                <label className="form-label small mb-0">Trip / Route</label>
+                                <input className="form-control form-control-sm" placeholder="e.g. Coimbatore - Chennai" value={leg.trip} onChange={(e) => updateLeg({ trip: e.target.value })} />
+                              </div>
+                              {mode === "Train" && null}
+                              <div className="col-md-1">
+                                <button
+                                  type="button"
+                                  className="btn btn-outline-danger btn-sm w-100"
+                                  onClick={() => {
+                                    const next = [...form.vehicles];
+                                    const legs = [...((next[idx] as any).schedule_legs || [])].filter((_: any, i: number) => i !== lIdx);
+                                    (next[idx] as any).schedule_legs = legs;
+                                    setForm({ ...form, vehicles: next });
+                                  }}
+                                >
+                                  &times;
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* STEP 5: Tariff and Pricing */}
+      {step === 4 && (
+        <div className="saas-card p-4">
+          <h6 className="fw-bold text-navy mb-3">Step 5: Tariff &amp; Pricing Snapshot</h6>
+          <div className="row g-3">
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Pricing Mode</label>
+              <CustomSelect
+                value={form.cost.pricing_mode}
+                options={[
+                  { value: "GROUP", label: "Group Package" },
+                  { value: "PER_PERSON", label: "Per Person" },
+                  { value: "CUSTOM", label: "Custom" },
+                ]}
+                onChange={(val) => setForm({ ...form, cost: { ...form.cost, pricing_mode: val as any } })}
+              />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Passengers Summary</label>
+              <input className="form-control form-control-sm" value={form.cost.passengers_summary} onChange={(e) => setForm({ ...form, cost: { ...form.cost, passengers_summary: e.target.value } })} />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Accommodation Label</label>
+              <input className="form-control form-control-sm" value={form.cost.accommodation_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, accommodation_label: e.target.value } })} />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Transportation Label</label>
+              <input className="form-control form-control-sm" value={form.cost.transportation_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, transportation_label: e.target.value } })} />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Food</label>
+              <input
+                className="form-control form-control-sm"
+                placeholder="e.g. All Meals / Food (09 Times) / Breakfast & Dinner"
+                value={form.cost.food_label || ""}
+                onChange={(e) => setForm({ ...form, cost: { ...form.cost, food_label: e.target.value } })}
+              />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Additional Activities</label>
+              <input className="form-control form-control-sm" placeholder="e.g. Jeep Safari, Boat House" value={form.cost.additional_activities_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, additional_activities_label: e.target.value } })} />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Additional Services</label>
+              <input className="form-control form-control-sm" placeholder="e.g. Tour Guide, Airport Assistance" value={form.cost.override_reason} onChange={(e) => setForm({ ...form, cost: { ...form.cost, override_reason: e.target.value } })} />
+            </div>
+
+            <div className="col-12"><hr className="my-1" /></div>
+
+            <div className="col-md-2">
+              <label className="form-label small fw-medium">Total Pax</label>
+              <input
+                type="number"
+                min={1}
+                className="form-control form-control-sm"
+                value={(form.adults || 0) + (form.children || 0)}
+                onChange={(e) => {
+                  const oldPax = Math.max(1, (form.adults || 0) + (form.children || 0));
+                  const val = Math.max(1, Number(e.target.value) || 1);
+                  const currentPP = oldPax > 0 ? Number(form.cost.package_cost || 0) / oldPax : 0;
+                  const nextPackageCost = currentPP > 0 ? String(Math.round(currentPP * val * 100) / 100) : form.cost.package_cost;
+                  setForm({ ...form, adults: val, children: 0, cost: { ...form.cost, package_cost: nextPackageCost } });
+                }}
+              />
+            </div>
+            <div className="col-md-2">
+              <label className="form-label small fw-medium">Per Person (₹)</label>
+              <input
+                type="number"
+                className="form-control form-control-sm"
+                placeholder="0"
+                value={(() => {
+                  const pax = Math.max(1, (form.adults || 0) + (form.children || 0));
+                  const pkg = Number(form.cost.package_cost || 0);
+                  return pkg > 0 ? String(Math.round((pkg / pax) * 100) / 100) : "";
+                })()}
+                onChange={(e) => {
+                  const pax = Math.max(1, (form.adults || 0) + (form.children || 0));
+                  const pp = Number(e.target.value) || 0;
+                  setForm({ ...form, cost: { ...form.cost, package_cost: String(Math.round(pp * pax * 100) / 100) } });
+                }}
+              />
+            </div>
+            <div className="col-md-2">
+              <label className="form-label small fw-medium">GST %</label>
+              <input type="number" className="form-control form-control-sm" value={form.cost.gst_percentage} onChange={(e) => setForm({ ...form, cost: { ...form.cost, gst_percentage: e.target.value } })} />
+            </div>
+            <div className="col-md-2">
+              <label className="form-label small fw-medium">Other Charges</label>
+              <input type="number" className="form-control form-control-sm" value={form.cost.other_charges} onChange={(e) => setForm({ ...form, cost: { ...form.cost, other_charges: e.target.value } })} />
+            </div>
+            <div className="col-md-2">
+              <label className="form-label small fw-medium">Discount (₹)</label>
+              <input type="number" className="form-control form-control-sm" value={form.cost.discount} onChange={(e) => setForm({ ...form, cost: { ...form.cost, discount: e.target.value } })} />
+            </div>
+            <div className="col-md-2">
+              <label className="form-label small fw-medium">Final Total (₹)</label>
+              <input
+                type="number"
+                className="form-control form-control-sm fw-bold"
+                value={form.cost.manual_override && canOverridePrice ? form.cost.final_total : calculatedTotals.final_total}
+                disabled={!(form.cost.manual_override && canOverridePrice)}
+                onChange={(e) => setForm({ ...form, cost: { ...form.cost, final_total: e.target.value } })}
+              />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-medium text-primary">Total Cost (₹)</label>
+              <input
+                type="text"
+                className="form-control form-control-sm fw-bold text-primary bg-light"
+                value={formatINR(Number(form.cost.package_cost || 0))}
+                readOnly
+              />
+            </div>
+
+            {canOverridePrice && (
+              <div className="col-12">
+                <div className="form-check form-switch">
+                  <input
+                    className="form-check-input"
+                    type="checkbox"
+                    checked={form.cost.manual_override}
+                    onChange={(e) => setForm({ ...form, cost: { ...form.cost, manual_override: e.target.checked } })}
+                  />
+                  <label className="form-check-label small">Manual Price Override (Authorized)</label>
+                </div>
+              </div>
+            )}
+
+            <div className="col-12">
+              <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div className="form-check form-switch">
+                  <input
+                    className="form-check-input"
+                    type="checkbox"
+                    id="discountModeToggle"
+                    checked={discountMode}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setDiscountMode(checked);
+                      if (checked && discountTiers.length === 0) {
+                        setDiscountTiers([createEmptyDiscountTier()]);
+                      }
+                    }}
+                  />
+                  <label className="form-check-label small fw-semibold text-primary" htmlFor="discountModeToggle">
+                    Discount (Use separate discounted rates for PDF &amp; Website)
+                  </label>
+                </div>
+                {discountMode && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-primary"
+                    onClick={() => setDiscountTiers([...discountTiers, createEmptyDiscountTier()])}
+                  >
+                    + Add Discount
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {discountMode && discountTiers.map((tier, tIdx) => {
+              const tierTotals = calcTierTotals(tier);
+              const isLatest = tIdx === discountTiers.length - 1;
+              const updateTier = (patch: Partial<typeof tier>) => {
+                const next = [...discountTiers];
+                next[tIdx] = { ...next[tIdx], ...patch };
+                setDiscountTiers(next);
+              };
+              return (
+                <div key={tIdx} className="col-12">
+                  <div className={`border rounded p-3 ${isLatest ? "border-primary bg-light" : "border-secondary-subtle bg-white opacity-75"}`}>
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <div className="small fw-bold text-primary">
+                        Discount #{tIdx + 1}{" "}
+                        {isLatest && <span className="badge bg-primary ms-1">Active (Sent to PDF &amp; Website)</span>}
+                      </div>
+                      {discountTiers.length > 1 && (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-danger py-0 px-2"
+                          onClick={() => setDiscountTiers(discountTiers.filter((_, idx) => idx !== tIdx))}
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    <div className="row g-3">
+                      <div className="col-md-2">
+                        <label className="form-label small fw-medium">Total Pax</label>
+                        <input
+                          type="number"
+                          className="form-control form-control-sm"
+                          min={1}
+                          value={(form.adults || 0) + (form.children || 0)}
+                          onChange={(e) => {
+                            const total = Math.max(1, Number(e.target.value || 1));
+                            const children = Math.min(form.children || 0, total - 1);
+                            setForm({ ...form, adults: total - children, children });
+                          }}
+                        />
+                      </div>
+                      <div className="col-md-2">
+                        <label className="form-label small fw-medium">Total Cost (₹)</label>
+                        <input type="number" className="form-control form-control-sm" value={tier.package_cost} onChange={(e) => updateTier({ package_cost: e.target.value })} />
+                      </div>
+                      <div className="col-md-2">
+                        <label className="form-label small fw-medium">GST %</label>
+                        <input type="number" className="form-control form-control-sm" value={tier.gst_percentage} onChange={(e) => updateTier({ gst_percentage: e.target.value })} />
+                      </div>
+                      <div className="col-md-2">
+                        <label className="form-label small fw-medium">Other Charges</label>
+                        <input type="number" className="form-control form-control-sm" value={tier.other_charges} onChange={(e) => updateTier({ other_charges: e.target.value })} />
+                      </div>
+                      <div className="col-md-2">
+                        <label className="form-label small fw-medium">Discount (₹)</label>
+                        <input type="number" className="form-control form-control-sm" value={tier.discount} onChange={(e) => updateTier({ discount: e.target.value })} />
+                      </div>
+                      <div className="col-md-2">
+                        <label className="form-label small fw-medium">Final Total (₹)</label>
+                        <input
+                          type="number"
+                          className="form-control form-control-sm fw-bold"
+                          value={tier.manual_override && canOverridePrice ? tier.final_total : tierTotals.final_total}
+                          disabled={!(tier.manual_override && canOverridePrice)}
+                          onChange={(e) => updateTier({ final_total: e.target.value })}
+                        />
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label small fw-medium text-primary">Per Person Amount (₹)</label>
+                        <input
+                          type="text"
+                          className="form-control form-control-sm fw-bold text-primary bg-white"
+                          value={formatINR(tierTotals.per_person_cost)}
+                          readOnly
+                        />
+                      </div>
+                      {canOverridePrice && (
+                        <div className="col-12">
+                          <div className="form-check form-switch">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              checked={tier.manual_override}
+                              onChange={(e) => updateTier({ manual_override: e.target.checked })}
+                            />
+                            <label className="form-check-label small">Manual Price Override (Authorized)</label>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            <div className="col-12">
+              <div className="bg-warm border rounded p-3 d-flex justify-content-between align-items-center">
+                <span className="small text-muted">
+                  GST: <strong>{formatINR(activeTotals.gst_amount)}</strong> &bull; Per Person: <strong>{formatINR(activeTotals.per_person_cost)}</strong>
+                </span>
+                <span className="fs-5 fw-bold text-navy">Grand Total: {formatINR(activeTotals.final_total)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 6: Package Information */}
+      {step === 5 && (
+        <div className="d-flex flex-column gap-3">
+          <div className="saas-card p-4">
+            <h6 className="fw-bold text-navy mb-3">Step 6: Inclusions &amp; Exclusions</h6>
+            <div className="row g-4">
+              <div className="col-md-6">
+                <div className="d-flex justify-content-between mb-2">
+                  <strong className="small">Package Inclusions</strong>
+                  <button type="button" className="btn btn-sm btn-outline-primary py-0" onClick={() => setForm({ ...form, inclusions: [...form.inclusions, { text: "", sort_order: form.inclusions.length }] })}>+ Add</button>
+                </div>
+                {form.inclusions.map((inc, i) => (
+                  <div key={i} className="input-group input-group-sm mb-2">
+                    <input className="form-control" value={inc.text} onChange={(e) => { const next = [...form.inclusions]; next[i].text = e.target.value; setForm({ ...form, inclusions: next }); }} />
+                    <button type="button" className="btn btn-outline-danger" onClick={() => setForm({ ...form, inclusions: form.inclusions.filter((_, idx) => idx !== i) })}>&times;</button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="col-md-6">
+                <div className="d-flex justify-content-between mb-2">
+                  <strong className="small">Package Exclusions</strong>
+                  <button type="button" className="btn btn-sm btn-outline-primary py-0" onClick={() => setForm({ ...form, exclusions: [...form.exclusions, { text: "", sort_order: form.exclusions.length }] })}>+ Add</button>
+                </div>
+                {form.exclusions.map((exc, i) => (
+                  <div key={i} className="input-group input-group-sm mb-2">
+                    <input className="form-control" value={exc.text} onChange={(e) => { const next = [...form.exclusions]; next[i].text = e.target.value; setForm({ ...form, exclusions: next }); }} />
+                    <button type="button" className="btn btn-outline-danger" onClick={() => setForm({ ...form, exclusions: form.exclusions.filter((_, idx) => idx !== i) })}>&times;</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 7: Terms & Cancellation */}
+      {step === 6 && (
+        <div className="d-flex flex-column gap-3">
+          <div className="saas-card p-4">
+            <h6 className="fw-bold text-navy mb-3">Step 7: Payment Terms &amp; Cancellation Policy</h6>
+
+            <div className="mb-4">
+              <div className="d-flex justify-content-between mb-2">
+                <strong className="small">Payment Terms (Tour Payment by Guest)</strong>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-primary py-0"
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      terms: [
+                        ...form.terms,
+                        { category: "PAYMENT_TERM", title: "", content: "", days_prior: "", charge_percentage: "", sort_order: form.terms.length },
+                      ],
+                    })
+                  }
+                >
+                  + Add
+                </button>
+              </div>
+              {form.terms
+                .map((t, idx) => ({ t, idx }))
+                .filter(({ t }) => t.category === "PAYMENT_TERM")
+                .map(({ t, idx }) => (
+                  <div key={idx} className="d-flex gap-2 align-items-center mb-2">
+                    <input
+                      className="form-control form-control-sm"
+                      placeholder="e.g. The guest will have to make the 50% payment for confirming the services."
+                      value={t.content}
+                      onChange={(e) => {
+                        const next = [...form.terms];
+                        next[idx] = { ...next[idx], content: e.target.value };
+                        setForm({ ...form, terms: next });
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-danger"
+                      onClick={() => setForm({ ...form, terms: form.terms.filter((_, i) => i !== idx) })}
+                    >
+                      &times;
+                    </button>
+                  </div>
+                ))}
+            </div>
+
+            <div className="mb-4">
+              <div className="d-flex justify-content-between mb-2">
+                <strong className="small">Cancellation Policy Notes</strong>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-primary py-0"
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      terms: [
+                        ...form.terms,
+                        { category: "CANCELLATION_NOTE", title: "", content: "", days_prior: "", charge_percentage: "", sort_order: form.terms.length },
+                      ],
+                    })
+                  }
+                >
+                  + Add
+                </button>
+              </div>
+              {form.terms
+                .map((t, idx) => ({ t, idx }))
+                .filter(({ t }) => t.category === "CANCELLATION_NOTE")
+                .map(({ t, idx }) => (
+                  <div key={idx} className="d-flex gap-2 align-items-center mb-2">
+                    <input
+                      className="form-control form-control-sm"
+                      placeholder="e.g. Cancellation charges will be calculated on Gross Tour cost..."
+                      value={t.content}
+                      onChange={(e) => {
+                        const next = [...form.terms];
+                        next[idx] = { ...next[idx], content: e.target.value };
+                        setForm({ ...form, terms: next });
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-danger"
+                      onClick={() => setForm({ ...form, terms: form.terms.filter((_, i) => i !== idx) })}
+                    >
+                      &times;
+                    </button>
+                  </div>
+                ))}
+            </div>
+
+            <div>
+              <div className="d-flex justify-content-between mb-2">
+                <strong className="small">Cancellation Rules (Slab Table)</strong>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-primary py-0"
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      terms: [
+                        ...form.terms,
+                        { category: "CANCELLATION_RULE", title: "", content: "", days_prior: "", charge_percentage: "", sort_order: form.terms.length },
+                      ],
+                    })
+                  }
+                >
+                  + Add
+                </button>
+              </div>
+              {form.terms
+                .map((t, idx) => ({ t, idx }))
+                .filter(({ t }) => t.category === "CANCELLATION_RULE")
+                .map(({ t, idx }) => (
+                  <div key={idx} className="row g-2 align-items-center mb-2">
+                    <div className="col-md-6">
+                      <input
+                        className="form-control form-control-sm"
+                        placeholder="e.g. 10 Days Before"
+                        value={t.days_prior}
+                        onChange={(e) => {
+                          const next = [...form.terms];
+                          next[idx] = { ...next[idx], days_prior: e.target.value };
+                          setForm({ ...form, terms: next });
+                        }}
+                      />
+                    </div>
+                    <div className="col-md-5">
+                      <input
+                        className="form-control form-control-sm"
+                        placeholder="e.g. 25%"
+                        value={t.charge_percentage}
+                        onChange={(e) => {
+                          const next = [...form.terms];
+                          next[idx] = { ...next[idx], charge_percentage: e.target.value };
+                          setForm({ ...form, terms: next });
+                        }}
+                      />
+                    </div>
+                    <div className="col-md-1">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-danger w-100"
+                        onClick={() => setForm({ ...form, terms: form.terms.filter((_, i) => i !== idx) })}
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+
+          <div className="saas-card p-4 mb-3">
+            <label className="form-label small fw-bold text-navy mb-2">Closing Note / Footer Message</label>
+            <textarea
+              rows={2}
+              className="form-control form-control-sm"
+              value={(form as any).closing_note ?? "*** Expecting your esteemed presence with us ***\nTHANK YOU"}
+              onChange={(e) => setForm({ ...form, closing_note: e.target.value } as any)}
+            />
+          </div>
+
+          <div className="saas-card p-4">
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h6 className="fw-bold text-navy mb-0">Bank Details Visibility &amp; Payment Account</h6>
+              <div className="form-check form-switch">
+                <input
+                  className="form-check-input"
+                  type="checkbox"
+                  checked={form.show_bank_details}
+                  onChange={(e) => setForm({ ...form, show_bank_details: e.target.checked })}
+                />
+                <label className="form-check-label small fw-medium">Show Bank Details to Customer</label>
+              </div>
+            </div>
+            {form.show_bank_details && company?.bank_accounts && (
+              <div className="row g-3">
+                <div className="col-md-6">
+                  <label className="form-label small">Select Bank Account</label>
+                  <select
+                    className="form-select form-select-sm"
+                    value={(form.selected_bank_account as any)?.id || ""}
+                    onChange={(e) => {
+                      const bank = company.bank_accounts.find((b) => b.id === e.target.value);
+                      if (bank) setForm({ ...form, selected_bank_account: bank });
+                    }}
+                  >
+                    {company.bank_accounts.map((b) => (
+                      <option key={b.id} value={b.id}>{b.label} — {b.bank_name} ({b.account_no})</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="col-md-6">
+                  <label className="form-label small">Payment Methods Note</label>
+                  <input className="form-control form-control-sm" value={form.payment_methods_text} onChange={(e) => setForm({ ...form, payment_methods_text: e.target.value })} />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* STEP 8: Preview & Publish */}
+      {step === 7 && (
+        <div className="d-flex flex-column gap-3">
+          {warnings.length > 0 && (
+            <div className="alert alert-warning border-warning">
+              <h6 className="fw-bold mb-2">
+                <i className="bi bi-exclamation-triangle-fill me-2" />
+                Consistency Check — Employee Confirmation Required
+              </h6>
+              <ul className="small mb-2">
+                {warnings.map((w, idx) => (
+                  <li key={idx}>{w.message}</li>
+                ))}
+              </ul>
+              <div className="form-check">
+                <input
+                  className="form-check-input"
+                  type="checkbox"
+                  id="confirmWarnings"
+                  checked={form.consistency_confirmed || false}
+                  onChange={(e) => setForm({ ...form, consistency_confirmed: e.target.checked })}
+                />
+                <label className="form-check-label small fw-semibold" htmlFor="confirmWarnings">
+                  I have reviewed these details and confirm they are intentional.
+                </label>
+              </div>
+            </div>
+          )}
+
+          {(publishResult || form.active_share_token) && (
+            <div className="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <strong>Published (v{publishResult?.version || form.current_version})!</strong> Public Link:{" "}
+                <code>{window.location.origin}/t/{publishResult?.share_token || form.active_share_token}</code>
+              </div>
+              <div className="d-flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-success"
+                  onClick={() => navigator.clipboard.writeText(`${window.location.origin}/t/${publishResult?.share_token || form.active_share_token}`)}
+                >
+                  Copy Link
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-success"
+                  onClick={() => window.open(`/t/${publishResult?.share_token || form.active_share_token}`, "_blank")}
+                >
+                  Open Customer Website
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="saas-card p-3 d-flex justify-content-between align-items-center">
+            <span className="small fw-semibold text-navy">Live Customer Website Preview</span>
+            <div className="d-flex flex-wrap gap-2">
+              <CustomSelect
+                style={{ minWidth: 165 }}
+                value={pdfPages}
+                options={[
+                  { value: "auto", label: "Auto Pages" },
+                  { value: "1", label: "Single Page PDF" },
+                  { value: "2", label: "Double Page PDF" },
+                  { value: "3", label: "Triple Page PDF" },
+                ]}
+                onChange={(val) => setPdfPages(val as any)}
+              />
+              <button type="button" className="btn btn-outline-dark btn-sm" onClick={handleDownloadPDF}>
+                <i className="bi bi-file-earmark-pdf me-1" /> Download PDF
+              </button>
+              <button type="button" className="btn btn-teal btn-sm px-3" onClick={handlePublish} disabled={publishing}>
+                <i className="bi bi-send-check me-1" /> {publishing ? "Publishing..." : form.status === "PUBLISHED" ? "Republish & Update Link" : "Publish & Generate Share Link"}
+              </button>
+            </div>
+          </div>
+
+          {previewData && (
+            <div className="border rounded-4 overflow-hidden shadow-sm">
+              <CustomerItineraryView data={previewData} isPreview />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Navigation Footer */}
+      <div className="d-flex justify-content-between mt-4">
+        <button
+          type="button"
+          className="btn btn-outline-secondary"
+          disabled={step === 0}
+          onClick={() => setStep(Math.max(0, step - 1))}
+        >
+          <i className="bi bi-arrow-left me-1" /> Previous
+        </button>
+        {step < STEPS.length - 1 && (
+          <button type="button" className="btn btn-navy px-4" onClick={handleNext}>
+            Next <i className="bi bi-arrow-right ms-1" />
+          </button>
+        )}
+      </div>
+      {pdfPreviewUrl && (
+        <div className="modal d-block bg-dark bg-opacity-50" tabIndex={-1} style={{ zIndex: 1070 }}>
+          <div className="modal-dialog modal-xl modal-dialog-centered" style={{ height: "90vh" }}>
+            <div className="modal-content h-100">
+              <div className="modal-header">
+                <h6 className="modal-title fw-bold text-navy">
+                  <i className="bi bi-file-earmark-pdf text-danger me-2" />
+                  PDF Preview ({pdfPages === "auto" ? "Auto Pages" : `${pdfPages} Page`})
+                </h6>
+                <div className="d-flex gap-2 ms-auto">
+                  <button type="button" className="btn btn-navy btn-sm" onClick={handleDownloadPDF}>
+                    <i className="bi bi-download me-1" /> Download PDF
+                  </button>
+                  <button type="button" className="btn-close" onClick={closePdfPreview} />
+                </div>
+              </div>
+              <div className="modal-body p-0 flex-grow-1">
+                <iframe
+                  src={pdfPreviewUrl}
+                  title="PDF Preview"
+                  className="w-100 h-100 border-0"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
