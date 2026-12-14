@@ -51,25 +51,20 @@ class DashboardStatsView(APIView):
 
         recent = ItineraryListSerializer(itineraries[:6], many=True, context={"request": request}).data
 
-        monthly = list(
-            itineraries.annotate(month=TruncMonth("created_at"))
-            .values("month")
-            .annotate(
-                total=Count("id"),
-                published=Count("id", filter=Q(status=Itinerary.Status.PUBLISHED)),
-                draft=Count("id", filter=Q(status=Itinerary.Status.DRAFT)),
-            )
-            .order_by("month")
-        )
-        monthly_formatted = [
-            {
-                "month": m["month"].strftime("%b %Y") if m["month"] else "",
-                "total": m["total"],
-                "published": m["published"],
-                "draft": m["draft"],
-            }
-            for m in monthly
-        ]
+        from collections import OrderedDict
+        month_buckets: OrderedDict = OrderedDict()
+        for dt, st in itineraries.order_by("created_at").values_list("created_at", "status"):
+            if not dt:
+                continue
+            key = dt.strftime("%b %Y")
+            if key not in month_buckets:
+                month_buckets[key] = {"month": key, "total": 0, "published": 0, "draft": 0}
+            month_buckets[key]["total"] += 1
+            if st == Itinerary.Status.PUBLISHED:
+                month_buckets[key]["published"] += 1
+            elif st == Itinerary.Status.DRAFT:
+                month_buckets[key]["draft"] += 1
+        monthly_formatted = list(month_buckets.values())
 
         employee_activity = []
         if request.user.role == User.Role.SUPER_ADMIN:
