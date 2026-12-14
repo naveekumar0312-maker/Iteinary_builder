@@ -825,7 +825,7 @@ export const ItineraryBuilderPage: React.FC = () => {
               <input className="form-control form-control-sm" placeholder="e.g. Coimbatore / Ernakulam" value={form.starting_location} onChange={(e) => setForm({ ...form, starting_location: e.target.value })} />
             </div>
             <div className="col-md-3 position-relative">
-              <label className="form-label small fw-medium">Select Destinations</label>
+              <label className="form-label small fw-medium">Ending Locations</label>
               {(() => {
                 const selectedNames = (form.destination_name || "")
                   .split(/\s*[-–,]\s*/)
