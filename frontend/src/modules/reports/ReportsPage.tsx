@@ -128,7 +128,20 @@ export const ReportsPage: React.FC = () => {
                         <td>{lv.destination_name}</td>
                         <td>{lv.total_views}</td>
                         <td>{lv.unique_views}</td>
-                        <td>{lv.last_viewed_at ? new Date(lv.last_viewed_at).toLocaleString() : "-"}</td>
+                        <td>
+                          {lv.last_viewed_at ? (
+                            <div>
+                              <div className="fw-medium text-dark" style={{ fontSize: "0.85rem" }}>
+                                {new Date(lv.last_viewed_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                              </div>
+                              <div className="text-muted" style={{ fontSize: "0.75rem" }}>
+                                {new Date(lv.last_viewed_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-muted">-</span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
