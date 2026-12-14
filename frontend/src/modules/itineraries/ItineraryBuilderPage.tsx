@@ -1267,6 +1267,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                   </div>
                 </div>
                 )}
+                {day.day_number !== 0 && (
+                  <>
                 <div className="col-12">
                   <div className="d-flex justify-content-between align-items-center mb-1">
                     <label className="form-label small fw-medium mb-0">Day Schedule / Bullet Points (Optional Timing + Activity)</label>
@@ -1541,6 +1543,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                       </div>
                     </div>
                   )}
+                  </>
+                )}
               </div>
 
               {!(day.day_number === 0 || day.title === "Return Transit") && (
