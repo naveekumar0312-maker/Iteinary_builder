@@ -824,6 +824,22 @@ export const ItineraryBuilderPage: React.FC = () => {
               <label className="form-label small fw-medium">Starting Location</label>
               <input className="form-control form-control-sm" placeholder="e.g. Coimbatore / Ernakulam" value={form.starting_location} onChange={(e) => setForm({ ...form, starting_location: e.target.value })} />
             </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-medium">Primary Destination (State)</label>
+              <CustomSelect
+                value={(form as any).primary_state || ""}
+                placeholder="Select State"
+                options={[
+                  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
+                  "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
+                  "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram",
+                  "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
+                  "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
+                  "Andaman & Nicobar", "Delhi", "Jammu & Kashmir", "Ladakh", "Puducherry",
+                ].map((st) => ({ value: st, label: st }))}
+                onChange={(val) => setForm({ ...form, primary_state: String(val) } as any)}
+              />
+            </div>
             <div className="col-md-3 position-relative">
               <label className="form-label small fw-medium">Ending Locations</label>
               {(() => {
