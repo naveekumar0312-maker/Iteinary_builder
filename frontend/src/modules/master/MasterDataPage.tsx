@@ -412,21 +412,45 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                           <label className="form-label small fw-medium">Facilities (comma separated)</label>
                           <input className="form-control form-control-sm" value={form.facilities_text || ""} onChange={(e) => setForm({ ...form, facilities_text: e.target.value })} />
                         </div>
-                        <div className="col-md-3">
+                        <div className="col-md-4">
+                          <label className="form-label small fw-medium">Star Rating / Type</label>
+                          <CustomSelect
+                            value={form.star_rating || "3 Star"}
+                            options={["3 Star", "4 Star", "5 Star", "Heritage", "Houseboat", "Camp / Tent"].map((v) => ({ value: v, label: v }))}
+                            onChange={(val) => setForm({ ...form, star_rating: String(val) })}
+                          />
+                        </div>
+                        <div className="col-md-4">
                           <label className="form-label small fw-medium">Room Category</label>
-                          <input className="form-control form-control-sm" value={form.room_category || ""} onChange={(e) => setForm({ ...form, room_category: e.target.value })} />
+                          <CustomSelect
+                            value={form.room_category || "Deluxe"}
+                            options={["Standard", "Deluxe", "Super Deluxe", "Suite", "Club Room"].map((v) => ({ value: v, label: v }))}
+                            onChange={(val) => setForm({ ...form, room_category: String(val) })}
+                          />
                         </div>
-                        <div className="col-md-3">
+                        <div className="col-md-4">
                           <label className="form-label small fw-medium">Sharing Basis</label>
-                          <input className="form-control form-control-sm" value={form.sharing_type || ""} onChange={(e) => setForm({ ...form, sharing_type: e.target.value })} />
+                          <CustomSelect
+                            value={form.sharing_type || "2 Sharing"}
+                            options={["Single", "2 Sharing", "3 Sharing", "4 Sharing", "Extra Bed"].map((v) => ({ value: v, label: v }))}
+                            onChange={(val) => setForm({ ...form, sharing_type: String(val) })}
+                          />
                         </div>
-                        <div className="col-md-3">
-                          <label className="form-label small fw-medium">Room Price (₹)</label>
-                          <input type="number" className="form-control form-control-sm" value={form.room_price || 0} onChange={(e) => setForm({ ...form, room_price: e.target.value })} />
-                        </div>
-                        <div className="col-md-3">
+                        <div className="col-md-4">
                           <label className="form-label small fw-medium">Meal Plan</label>
-                          <input className="form-control form-control-sm" value={form.meal_plan || ""} onChange={(e) => setForm({ ...form, meal_plan: e.target.value })} />
+                          <CustomSelect
+                            value={form.meal_plan || "CP - Breakfast"}
+                            options={["EP - Room Only", "CP - Breakfast", "MAP - Breakfast & Dinner", "AP - All Meals"].map((v) => ({ value: v, label: v }))}
+                            onChange={(val) => setForm({ ...form, meal_plan: String(val) })}
+                          />
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label small fw-medium">Seasonable Rate (₹)</label>
+                          <input type="number" className="form-control form-control-sm" value={form.season_price ?? form.room_price ?? 0} onChange={(e) => setForm({ ...form, season_price: e.target.value, room_price: e.target.value })} />
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label small fw-medium">Non-Seasonable Rate (₹)</label>
+                          <input type="number" className="form-control form-control-sm" value={form.off_season_price ?? 0} onChange={(e) => setForm({ ...form, off_season_price: e.target.value })} />
                         </div>
                       </>
                     )}
