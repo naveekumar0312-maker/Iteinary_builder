@@ -415,6 +415,10 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                     {type === "hotels" && (
                       <>
                         <div className="col-md-6">
+                          <label className="form-label small fw-medium">City / Place</label>
+                          <input className="form-control form-control-sm" placeholder="e.g. Alleppey, Munnar, Ooty" value={form.city || ""} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+                        </div>
+                        <div className="col-md-6">
                           <label className="form-label small fw-medium">Address</label>
                           <input className="form-control form-control-sm" value={form.address || ""} onChange={(e) => setForm({ ...form, address: e.target.value })} />
                         </div>
