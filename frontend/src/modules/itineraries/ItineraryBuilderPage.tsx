@@ -24,8 +24,8 @@ import { CustomerItineraryView } from "../public_site/CustomerItineraryView";
 const STEPS = [
   "Customer",
   "Trip Details",
-  "Day-wise Plan",
   "Transport",
+  "Day-wise Plan",
   "Tariff & Pricing",
   "Package Info",
   "Terms & Cancellation",
@@ -1061,7 +1061,7 @@ export const ItineraryBuilderPage: React.FC = () => {
       )}
 
       {/* STEP 3: Day-wise Itinerary Builder */}
-      {step === 2 && (
+      {step === 3 && (
         <div className="d-flex flex-column gap-3">
           <div className="saas-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
@@ -1662,7 +1662,7 @@ export const ItineraryBuilderPage: React.FC = () => {
       )}
 
       {/* STEP 4: Transportation */}
-      {step === 3 && (
+      {step === 2 && (
         <div className="saas-card p-4">
           <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
             <h6 className="fw-bold text-navy mb-0">Step 4: Transportation</h6>
