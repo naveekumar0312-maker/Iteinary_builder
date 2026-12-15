@@ -117,10 +117,15 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
       ...item,
       facilities_text: (item.facilities || []).join(", "),
       included_services_text: (item.included_services || []).join(", "),
-      room_category: firstRoom?.room_category || "",
-      sharing_type: firstRoom?.sharing_type || "2 Sharing Basis",
-      room_price: firstRoom?.price || 0,
-      meal_plan: firstRoom?.meal_plan || "Breakfast only",
+      room_category: firstRoom?.room_category || "Deluxe",
+      sharing_type: firstRoom?.sharing_type || "2 Sharing",
+      room_price: firstRoom?.season_price ?? firstRoom?.price ?? 0,
+      season_price: firstRoom?.season_price ?? firstRoom?.price ?? 0,
+      off_season_price: firstRoom?.off_season_price ?? 0,
+      star_rating: firstRoom?.star_rating || "3 Star",
+      extra_bed: Boolean(firstRoom?.extra_bed),
+      mattress: Boolean(firstRoom?.mattress),
+      meal_plan: firstRoom?.meal_plan || "CP - Breakfast",
     });
     setShowModal(true);
   };
@@ -139,9 +144,14 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
           payload.room_types = [
             {
               room_category: form.room_category,
-              sharing_type: form.sharing_type || "2 Sharing Basis",
-              price: Number(form.room_price || 0),
-              meal_plan: form.meal_plan || "Breakfast only",
+              sharing_type: form.sharing_type || "2 Sharing",
+              price: Number(form.season_price ?? form.room_price ?? 0),
+              season_price: Number(form.season_price ?? form.room_price ?? 0),
+              off_season_price: Number(form.off_season_price ?? 0),
+              star_rating: form.star_rating || "3 Star",
+              extra_bed: Boolean(form.extra_bed),
+              mattress: Boolean(form.mattress),
+              meal_plan: form.meal_plan || "CP - Breakfast",
             },
           ];
         }
@@ -586,8 +596,19 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                   )}
                   {viewing.room_types?.length > 0 && (
                     <div className="col-12">
-                      <strong>Room Categories:</strong>{" "}
-                      {viewing.room_types.map((rt: any) => `${rt.room_category} (${rt.sharing_type}, ${formatINR(rt.price)}, ${rt.meal_plan})`).join(" | ")}
+                      <strong>Room Categories:</strong>
+                      <div className="mt-1 d-flex flex-column gap-1">
+                        {viewing.room_types.map((rt: any, idx: number) => (
+                          <div key={idx} className="small text-dark">
+                            &bull; <strong>{rt.star_rating || "3 Star"}</strong> &mdash; {rt.room_category} ({rt.sharing_type}, {rt.meal_plan}) |{" "}
+                            <span className="text-success fw-semibold">Season: {formatINR(rt.season_price ?? rt.price ?? 0)}</span> |{" "}
+                            <span className="text-primary fw-semibold">Non-Season: {formatINR(rt.off_season_price ?? 0)}</span>
+                            {(rt.extra_bed || rt.mattress) && (
+                              <span className="text-muted"> [{[rt.extra_bed && "Extra Bed", rt.mattress && "Mattress"].filter(Boolean).join(", ")}]</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                   {viewing.description && <div className="col-12 mt-2"><strong>Description:</strong><p className="text-muted mb-0">{viewing.description}</p></div>}
