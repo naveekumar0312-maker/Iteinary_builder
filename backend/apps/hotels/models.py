@@ -6,6 +6,7 @@ class Hotel(models.Model):
         "destinations.Destination", on_delete=models.CASCADE, related_name="hotels"
     )
     name = models.CharField(max_length=200, db_index=True)
+    city = models.CharField(max_length=120, blank=True, default="")
     address = models.TextField(blank=True)
     facilities = models.JSONField(default=list, blank=True)
     description = models.TextField(blank=True)

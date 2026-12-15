@@ -28,6 +28,7 @@ class HotelSerializer(serializers.ModelSerializer):
             "destination",
             "destination_name",
             "name",
+            "city",
             "address",
             "facilities",
             "description",
