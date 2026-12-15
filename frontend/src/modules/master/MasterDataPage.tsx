@@ -493,6 +493,22 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                           <label className="form-label small fw-medium">Base Price (₹)</label>
                           <input type="number" className="form-control form-control-sm" value={form.base_price || 0} onChange={(e) => setForm({ ...form, base_price: e.target.value })} />
                         </div>
+                        <div className="col-md-3">
+                          <label className="form-label small fw-medium">Day Rent (₹)</label>
+                          <input type="number" className="form-control form-control-sm" value={form.day_rent ?? 0} onChange={(e) => setForm({ ...form, day_rent: e.target.value })} />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label small fw-medium">Per KM (&le;400)</label>
+                          <input type="number" className="form-control form-control-sm" value={form.per_km_rate ?? 0} onChange={(e) => setForm({ ...form, per_km_rate: e.target.value })} />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label small fw-medium">Per KM (&gt;400)</label>
+                          <input type="number" className="form-control form-control-sm" value={form.above_400_per_km ?? 0} onChange={(e) => setForm({ ...form, above_400_per_km: e.target.value })} />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label small fw-medium">Driver Bata (₹)</label>
+                          <input type="number" className="form-control form-control-sm" value={form.driver_bata ?? 0} onChange={(e) => setForm({ ...form, driver_bata: e.target.value })} />
+                        </div>
                         <div className="col-12">
                           <label className="form-label small fw-medium">Pricing Details</label>
                           <input className="form-control form-control-sm" value={form.pricing_details || ""} onChange={(e) => setForm({ ...form, pricing_details: e.target.value })} />
