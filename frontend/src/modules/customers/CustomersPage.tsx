@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { CustomSelect } from "../../components/CustomSelect";
 import { api } from "../../services/api";
@@ -10,6 +11,7 @@ export const CustomersPage: React.FC = () => {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const navigate = useNavigate();
   const [viewing, setViewing] = useState<Customer | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [editing, setEditing] = useState<Customer | null>(null);
@@ -112,6 +114,9 @@ export const CustomersPage: React.FC = () => {
                     <td className="text-end" onClick={(e) => e.stopPropagation()}>
                       <button className="btn btn-sm btn-outline-secondary me-1" title="View Details" onClick={() => setViewing(c)}>
                         <i className="bi bi-eye" />
+                      </button>
+                      <button className="btn btn-sm btn-outline-success me-1" title="New Itinerary" onClick={() => navigate(`/itineraries/new?customer=${c.id}`)}>
+                        <i className="bi bi-plus-circle" />
                       </button>
                       <button className="btn btn-sm btn-outline-primary me-1" title="Edit" onClick={() => openModal(c)}>
                         <i className="bi bi-pencil" />
