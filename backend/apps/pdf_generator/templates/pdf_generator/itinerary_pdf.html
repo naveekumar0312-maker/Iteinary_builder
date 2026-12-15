@@ -357,7 +357,10 @@
 
   <!-- Trip Overview -->
   <div class="section">
-    <div class="section-header"><span class="section-bar"></span><span class="section-title">Trip Overview</span></div>
+    <div class="section-header" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:8px;"><span class="section-bar"></span><span class="section-title">Trip Overview</span></div>
+      {% if data.trip.itinerary_code %}<span style="font-size:9px;font-weight:700;color:var(--primary);background:#F1F5F9;padding:2px 8px;border-radius:4px;">Ref: {{ data.trip.itinerary_code }}</span>{% endif %}
+    </div>
     <div class="overview-grid">
       <div class="overview-item"><div class="overview-label">Starting Location</div><div class="overview-val">{{ data.trip.starting_location|default:"-" }}</div></div>
       <div class="overview-item"><div class="overview-label">Destination</div><div class="overview-val">{{ data.trip.destination_name|default:"-" }}</div></div>
