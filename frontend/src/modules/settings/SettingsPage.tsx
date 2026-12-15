@@ -115,10 +115,6 @@ export const SettingsPage: React.FC = () => {
               </div>
             </div>
             <div className="col-md-3">
-              <label className="form-label small fw-medium">Phone</label>
-              <input className="form-control form-control-sm" value={settings.phone} onChange={(e) => setSettings({ ...settings, phone: e.target.value })} />
-            </div>
-            <div className="col-md-3">
               <label className="form-label small fw-medium">Mobile</label>
               <input className="form-control form-control-sm" value={settings.mobile} onChange={(e) => setSettings({ ...settings, mobile: e.target.value })} />
             </div>
