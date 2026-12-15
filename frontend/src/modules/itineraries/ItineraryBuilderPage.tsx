@@ -1829,6 +1829,34 @@ export const ItineraryBuilderPage: React.FC = () => {
                       />
                     </div>
                   )}
+                  {mode !== "Train" && mode !== "Flight" && (
+                    <div className="col-md-2">
+                      <label className="form-label small mb-0">Total KM</label>
+                      <input
+                        type="number"
+                        className="form-control form-control-sm"
+                        placeholder="e.g. 350"
+                        value={(v as any).total_km || ""}
+                        onChange={(e) => {
+                          const km = Number(e.target.value) || 0;
+                          const next = [...form.vehicles];
+                          (next[idx] as any).total_km = e.target.value;
+                          const mv: any = vehicles.find((x: any) => x.id === v.vehicle);
+                          if (mv && (Number(mv.day_rent) > 0 || Number(mv.per_km_rate) > 0)) {
+                            const days = Math.max(1, Number(form.number_of_days || 1));
+                            const kmPerDay = km / days;
+                            const aboveRate = Number(mv.above_400_per_km || 0);
+                            const calc =
+                              kmPerDay <= 400 || aboveRate === 0
+                                ? Number(mv.day_rent) * days + km * Number(mv.per_km_rate)
+                                : km * aboveRate + Number(mv.driver_bata || 0) * days;
+                            next[idx].transport_price = String(Math.round(calc));
+                          }
+                          setForm({ ...form, vehicles: next });
+                        }}
+                      />
+                    </div>
+                  )}
                   <div className="col-md-2">
                     <label className="form-label small mb-0">Price (₹)</label>
                     <input
