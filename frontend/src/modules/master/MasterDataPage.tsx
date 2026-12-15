@@ -432,7 +432,7 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                           <label className="form-label small fw-medium">Sharing Basis</label>
                           <CustomSelect
                             value={form.sharing_type || "2 Sharing"}
-                            options={["Single", "2 Sharing", "3 Sharing", "4 Sharing", "Extra Bed"].map((v) => ({ value: v, label: v }))}
+                            options={["Single", "2 Sharing", "3 Sharing", "4 Sharing"].map((v) => ({ value: v, label: v }))}
                             onChange={(val) => setForm({ ...form, sharing_type: String(val) })}
                           />
                         </div>
@@ -451,6 +451,16 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                         <div className="col-md-4">
                           <label className="form-label small fw-medium">Non-Seasonable Rate (₹)</label>
                           <input type="number" className="form-control form-control-sm" value={form.off_season_price ?? 0} onChange={(e) => setForm({ ...form, off_season_price: e.target.value })} />
+                        </div>
+                        <div className="col-12 d-flex gap-4 pt-1">
+                          <label className="form-check-label d-inline-flex align-items-center gap-2 small fw-medium" style={{ cursor: "pointer" }}>
+                            <input type="checkbox" className="form-check-input m-0" checked={Boolean(form.extra_bed)} onChange={(e) => setForm({ ...form, extra_bed: e.target.checked })} />
+                            Extra Bed
+                          </label>
+                          <label className="form-check-label d-inline-flex align-items-center gap-2 small fw-medium" style={{ cursor: "pointer" }}>
+                            <input type="checkbox" className="form-check-input m-0" checked={Boolean(form.mattress)} onChange={(e) => setForm({ ...form, mattress: e.target.checked })} />
+                            Mattress
+                          </label>
                         </div>
                       </>
                     )}

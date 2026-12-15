@@ -13,7 +13,7 @@ class HotelImageSerializer(serializers.ModelSerializer):
 class HotelRoomTypeSerializer(serializers.ModelSerializer):
     class Meta:
         model = HotelRoomType
-        fields = ["id", "room_category", "sharing_type", "price", "meal_plan", "is_active"]
+        fields = ["id", "room_category", "sharing_type", "price", "meal_plan", "star_rating", "season_price", "off_season_price", "extra_bed", "mattress", "is_active"]
 
 
 class HotelSerializer(serializers.ModelSerializer):
