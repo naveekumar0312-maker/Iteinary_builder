@@ -355,7 +355,7 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                 <button type="button" className="btn-close" onClick={() => setShowModal(false)} />
               </div>
               <form onSubmit={handleSave}>
-                <div className="modal-body">
+                <div className="modal-body" style={{ maxHeight: "70vh", overflowY: "auto" }}>
                   {error && <div className="alert alert-danger small py-2">{error}</div>}
                   <div className="row g-3">
                     {type !== "destinations" && type !== "vehicles" && (
