@@ -30,6 +30,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLoading(false);
       return;
     }
+    try {
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      if (payload?.exp && payload.exp * 1000 < Date.now()) {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+        localStorage.removeItem("user");
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+    } catch {
+      // ignore malformed token
+    }
     api
       .get("/auth/me/")
       .then((res) => {
