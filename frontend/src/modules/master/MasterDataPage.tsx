@@ -308,7 +308,7 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                       {type === "destinations" && `${item.state}${item.state ? ", " : ""}${item.country}`}
                       {type === "tourist_places" && `${item.location || "-"} (${item.approximate_duration || "-"})`}
                       {type === "hotels" && `${item.address || "-"} • ${item.room_types?.[0]?.room_category || "Standard"}`}
-                      {type === "vehicles" && `${item.vehicle_type} • ${item.seating_capacity} Seater • ${formatINR(item.base_price)}`}
+                      {type === "vehicles" && `${item.vehicle_type} • ${item.seating_capacity} Seater • ${formatINR(item.day_rent || item.base_price || 0)}/day + ₹${item.per_km_rate || 0}/km`}
                       {type === "restaurants" && (item.food_category || "-")}
                       {type === "activities" && formatINR(item.price)}
                       {type === "packages" && `${item.duration} • ${formatINR(item.package_price)}`}
@@ -489,10 +489,6 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                           <label className="form-label small fw-medium">Seating Capacity</label>
                           <input type="number" className="form-control form-control-sm" value={form.seating_capacity || 4} onChange={(e) => setForm({ ...form, seating_capacity: Number(e.target.value) })} />
                         </div>
-                        <div className="col-md-4">
-                          <label className="form-label small fw-medium">Base Price (₹)</label>
-                          <input type="number" className="form-control form-control-sm" value={form.base_price || 0} onChange={(e) => setForm({ ...form, base_price: e.target.value })} />
-                        </div>
                         <div className="col-md-3">
                           <label className="form-label small fw-medium">Day Rent (₹)</label>
                           <input type="number" className="form-control form-control-sm" value={form.day_rent ?? 0} onChange={(e) => setForm({ ...form, day_rent: e.target.value })} />
@@ -508,10 +504,6 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                         <div className="col-md-3">
                           <label className="form-label small fw-medium">Driver Bata (₹)</label>
                           <input type="number" className="form-control form-control-sm" value={form.driver_bata ?? 0} onChange={(e) => setForm({ ...form, driver_bata: e.target.value })} />
-                        </div>
-                        <div className="col-12">
-                          <label className="form-label small fw-medium">Pricing Details</label>
-                          <input className="form-control form-control-sm" value={form.pricing_details || ""} onChange={(e) => setForm({ ...form, pricing_details: e.target.value })} />
                         </div>
                       </>
                     )}
