@@ -22034,6 +22034,106 @@
   }
 },
 {
+  "model": "templates.template",
+  "pk": 1,
+  "fields": {
+    "name": "Aspire Editorial Navy",
+    "slug": "editorial-navy",
+    "description": "Premium editorial travel proposal with deep navy headers, warm off-white cards, and teal/gold accents.",
+    "preview_image": "",
+    "is_default": false,
+    "is_active": true,
+    "config": {
+      "primary": "#0F2342",
+      "accent": "#0D9488",
+      "highlight": "#C9A24D",
+      "bg": "#FAF9F6"
+    },
+    "created_at": "2026-12-07T09:21:36.478Z",
+    "updated_at": "2026-12-07T12:17:54.459Z"
+  }
+},
+{
+  "model": "templates.template",
+  "pk": 2,
+  "fields": {
+    "name": "Coastal Teal Retreat",
+    "slug": "coastal-teal",
+    "description": "Breezy ocean-teal and sand-gold layout tailored for backwaters, beaches, and island getaways.",
+    "preview_image": "",
+    "is_default": false,
+    "is_active": true,
+    "config": {
+      "primary": "#0B4F6C",
+      "accent": "#0D9488",
+      "highlight": "#D4A373",
+      "bg": "#F4FAFC"
+    },
+    "created_at": "2026-12-07T11:56:37.636Z",
+    "updated_at": "2026-12-07T12:22:21.446Z"
+  }
+},
+{
+  "model": "templates.template",
+  "pk": 3,
+  "fields": {
+    "name": "Emerald Hill Escape",
+    "slug": "emerald-forest",
+    "description": "Lush forest-emerald and warm-amber palette crafted for hill stations, tea estates, and nature trails.",
+    "preview_image": "",
+    "is_default": false,
+    "is_active": true,
+    "config": {
+      "primary": "#133A2A",
+      "accent": "#15803D",
+      "highlight": "#D97706",
+      "bg": "#F6FAF7"
+    },
+    "created_at": "2026-12-07T11:56:37.639Z",
+    "updated_at": "2026-12-07T11:56:37.639Z"
+  }
+},
+{
+  "model": "templates.template",
+  "pk": 4,
+  "fields": {
+    "name": "Royal Heritage Gold",
+    "slug": "royal-heritage",
+    "description": "Regal plum-charcoal and antique-gold styling designed for honeymooners and luxury heritage tours.",
+    "preview_image": "",
+    "is_default": true,
+    "is_active": true,
+    "config": {
+      "primary": "#2D1B33",
+      "accent": "#9333EA",
+      "highlight": "#C59B27",
+      "bg": "#FDFBF7"
+    },
+    "created_at": "2026-12-07T11:56:37.641Z",
+    "updated_at": "2026-12-07T13:15:16.938Z"
+  }
+},
+{
+  "model": "templates.template",
+  "pk": 5,
+  "fields": {
+    "name": "Modern Corporate Slate",
+    "slug": "modern-slate",
+    "description": "Clean slate-charcoal and cobalt-blue layout ideal for corporate retreats and group expeditions.",
+    "preview_image": "",
+    "is_default": false,
+    "is_active": true,
+    "config": {
+      "primary": "#1E293B",
+      "accent": "#2563EB",
+      "highlight": "#F59E0B",
+      "bg": "#F8FAFC"
+    },
+    "created_at": "2026-12-07T11:56:37.642Z",
+    "updated_at": "2026-12-07T11:56:37.642Z"
+  }
+},
+{
   "model": "itineraries.companysetting",
   "pk": 1,
   "fields": {
