@@ -82,7 +82,7 @@ export const DashboardLayout: React.FC = () => {
           )}
         </nav>
 
-        <div className="p-3 border-top bg-light">
+        <div className="p-3">
           {collapsed ? (
             <div className="text-center">
               <button
