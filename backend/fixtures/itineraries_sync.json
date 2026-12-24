@@ -1,5 +1,41 @@
 [
 {
+  "model": "customers.customer",
+  "pk": 6,
+  "fields": {
+    "name": "Mrs Divya & Family",
+    "mobile": "9842233445",
+    "email": "divya.r@example.com",
+    "address": "",
+    "followup_employee": 3,
+    "notes": "",
+    "created_by": 4,
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-09T08:52:26.410Z",
+    "updated_at": "2026-12-09T08:52:26.410Z"
+  }
+},
+{
+  "model": "customers.customer",
+  "pk": 7,
+  "fields": {
+    "name": "Mr Arjun & Friends",
+    "mobile": "9843099887",
+    "email": "arjun.group@example.com",
+    "address": "",
+    "followup_employee": 3,
+    "notes": "",
+    "created_by": 4,
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-09T08:52:26.448Z",
+    "updated_at": "2026-12-09T08:52:26.448Z"
+  }
+},
+{
   "model": "itineraries.companysetting",
   "pk": 1,
   "fields": {
