@@ -634,7 +634,7 @@
   <div class="section">
     <div class="section-header"><span class="section-bar"></span><span class="section-title">Terms, Payment &amp; Cancellation Policy</span></div>
     {% if data.payment_terms %}
-      <div class="list-box" style="margin-bottom:10px;">
+      <div class="list-box" style="margin-bottom:10px; page-break-inside: avoid; break-inside: avoid;">
         <strong>Tour Payment by Guest:</strong>
         <ul style="margin-top:4px;">{% for pt in data.payment_terms %}<li><span>&bull;</span><span>{{ pt }}</span></li>{% endfor %}</ul>
         {% if data.show_bank_details and data.payment_methods_text %}<p style="margin-top:6px;font-size:9px;color:var(--primary);">{{ data.payment_methods_text }}</p>{% endif %}
@@ -653,7 +653,7 @@
       </table>
     {% endif %}
     {% if data.cancellation_notes %}
-      <div class="list-box" style="margin-bottom:8px;">
+      <div class="list-box" style="margin-bottom:8px; page-break-inside: avoid; break-inside: avoid;">
         <strong>Cancellation Policy:</strong>
         <ul style="margin-top:4px;">{% for cn in data.cancellation_notes %}<li><span>&bull;</span><span>{{ cn }}</span></li>{% endfor %}</ul>
       </div>
