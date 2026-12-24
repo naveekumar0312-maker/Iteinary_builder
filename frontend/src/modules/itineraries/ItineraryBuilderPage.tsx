@@ -201,14 +201,14 @@ export const ItineraryBuilderPage: React.FC = () => {
         match = destinations.find((d: any) => names.includes((d.name || "").trim().toLowerCase()))
           || destinations.find((d: any) => form.destination_name!.toLowerCase().includes((d.name || "").trim().toLowerCase()));
       }
-      if (!match && form.trip_title) {
-        match = destinations.find((d: any) => form.trip_title.toLowerCase().includes((d.name || "").trim().toLowerCase()));
+      if (!match && form.title) {
+        match = destinations.find((d: any) => form.title.toLowerCase().includes((d.name || "").trim().toLowerCase()));
       }
       if (match?.state) {
         setForm((prev) => ({ ...prev, primary_state: match.state } as any));
       }
     }
-  }, [form.destination, form.destination_name, form.trip_title, destinations]);
+  }, [form.destination, form.destination_name, form.title, destinations]);
 
   useEffect(() => {
     if (!selectedAutoVehicleId && form.vehicles.length > 0 && vehicles.length > 0) {
@@ -962,7 +962,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                     breakfast_details: dayNum > 1 ? "Breakfast" : "",
                     lunch_details: "Lunch",
                     dinner_details: isLast ? "" : "Dinner",
-                    night_stay: dayHotel ? `${dayHotel.name}${dayHotel.city ? ` (${dayHotel.city})` : ""}` : "",
+                    night_stay: dayHotel ? `${dayHotel.name}${(dayHotel as any).city ? ` (${(dayHotel as any).city})` : ""}` : "",
                     hotel_checkin: dayHotel ? `Check-in: ${dayHotel.name}` : "",
                     pickup_details: "",
                     transfer_details: "",
@@ -1096,7 +1096,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                     (form.destination_name || "").toLowerCase().includes((d.name || "").trim().toLowerCase())
                   )?.state ||
                   destinations.find((d: any) =>
-                    (form.trip_title || "").toLowerCase().includes((d.name || "").trim().toLowerCase())
+                    (form.title || "").toLowerCase().includes((d.name || "").trim().toLowerCase())
                   )?.state ||
                   ""
                 }
@@ -2198,7 +2198,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                           type="number"
                           className="form-control form-control-sm"
                           placeholder="e.g. 25"
-                          value={(v as any).per_km_rate ?? vehicles.find((x: any) => x.id === v.vehicle)?.per_km_rate ?? ""}
+                          value={(v as any).per_km_rate ?? (vehicles.find((x: any) => x.id === v.vehicle) as any)?.per_km_rate ?? ""}
                           onChange={(e) => {
                             const rate = Number(e.target.value) || 0;
                             const next = [...form.vehicles];
