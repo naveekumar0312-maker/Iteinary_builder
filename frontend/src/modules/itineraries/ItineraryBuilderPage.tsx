@@ -36,7 +36,15 @@ const emptyItinerary = (company?: CompanySetting | null): Itinerary => {
   const defaultBank =
     company?.bank_accounts?.find((b) => b.is_default) || company?.bank_accounts?.[0] || {};
   const terms: any[] = [];
-  (company?.default_important_notes || []).forEach((c, i) =>
+  const defaultNotes = company?.default_important_notes?.length
+    ? company.default_important_notes
+    : [
+        "Under unavoidable circumstances itineraries may be changed or reversed, however, all inclusions in the itinerary will remain the same.",
+        "Tour manager will meet as per the above-designated points. Kindly reconfirm the details with our travel advisor 1 week prior to departure.",
+        "Normal Check in (02:00 pm) & Check out (12:00 pm).",
+        "If the total count varies, there will be changes in the total value Accordingly.",
+      ];
+  defaultNotes.forEach((c, i) =>
     terms.push({ category: "NOTE", title: "", content: c, days_prior: "", charge_percentage: "", sort_order: i })
   );
   const defaultPaymentTerms = company?.default_payment_terms?.length
@@ -58,7 +66,15 @@ const emptyItinerary = (company?: CompanySetting | null): Itinerary => {
   defaultCancelNotes.forEach((c, i) =>
     terms.push({ category: "CANCELLATION_NOTE", title: "", content: c, days_prior: "", charge_percentage: "", sort_order: i })
   );
-  (company?.default_cancellation_rules || []).forEach((r, i) =>
+  const defaultSlabs = company?.default_cancellation_rules?.length
+    ? company.default_cancellation_rules
+    : [
+        { days_prior: "10 Days Before", charge_percentage: "25%" },
+        { days_prior: "5 Days Before", charge_percentage: "50%" },
+        { days_prior: "2 Days Before", charge_percentage: "75%" },
+        { days_prior: "24 hrs. / No Show", charge_percentage: "100%" },
+      ];
+  defaultSlabs.forEach((r, i) =>
     terms.push({
       category: "CANCELLATION_RULE",
       title: "",
@@ -153,6 +169,11 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [step, setStep] = useState(0);
   const [destDropdownOpen, setDestDropdownOpen] = useState(false);
   const [destSearch, setDestSearch] = useState("");
+  const [showTimingMode, setShowTimingMode] = useState(false);
+  const [selectedAutoVehicleId, setSelectedAutoVehicleId] = useState("");
+  const [hotelStarFilter, setHotelStarFilter] = useState("");
+  const [hotelSeasonMode, setHotelSeasonMode] = useState<"season" | "off_season">("season");
+  const [markupPct, setMarkupPct] = useState<string>("0");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState("");
@@ -168,6 +189,53 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [templates, setTemplates] = useState<TemplateItem[]>([]);
 
   const [form, setForm] = useState<Itinerary>(() => emptyItinerary(null));
+
+  useEffect(() => {
+    if (!(form as any).primary_state && destinations.length > 0) {
+      let match: any = null;
+      if (form.destination) {
+        match = destinations.find((d: any) => d.id === form.destination);
+      }
+      if (!match && form.destination_name) {
+        const names = form.destination_name.split(/\s*[-–,]\s*/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+        match = destinations.find((d: any) => names.includes((d.name || "").trim().toLowerCase()))
+          || destinations.find((d: any) => form.destination_name!.toLowerCase().includes((d.name || "").trim().toLowerCase()));
+      }
+      if (!match && form.trip_title) {
+        match = destinations.find((d: any) => form.trip_title.toLowerCase().includes((d.name || "").trim().toLowerCase()));
+      }
+      if (match?.state) {
+        setForm((prev) => ({ ...prev, primary_state: match.state } as any));
+      }
+    }
+  }, [form.destination, form.destination_name, form.trip_title, destinations]);
+
+  useEffect(() => {
+    if (!selectedAutoVehicleId && form.vehicles.length > 0 && vehicles.length > 0) {
+      const fv: any = form.vehicles[0];
+      const match: any = vehicles.find((v: any) => v.id === fv.vehicle || v.name === fv.vehicle_name);
+      if (match) {
+        setSelectedAutoVehicleId(String(match.id));
+      }
+    }
+  }, [form.vehicles, vehicles]);
+
+  useEffect(() => {
+    if (form.start_date && form.days.some((d) => !d.date)) {
+      const baseDate = new Date(form.start_date);
+      if (!isNaN(baseDate.getTime())) {
+        setForm((prev) => ({
+          ...prev,
+          days: prev.days.map((d, idx) => {
+            if (d.date) return d;
+            const dt = new Date(baseDate);
+            dt.setDate(dt.getDate() + idx);
+            return { ...d, date: dt.toISOString().split("T")[0] };
+          }),
+        }));
+      }
+    }
+  }, [form.start_date, form.days.length]);
   const [placeSearch, setPlaceSearch] = useState("");
   const [dragState, setDragState] = useState<{ dayIdx: number; placeIdx: number } | null>(null);
   const [customHotelDay, setCustomHotelDay] = useState<number | null>(null);
@@ -221,7 +289,15 @@ export const ItineraryBuilderPage: React.FC = () => {
 
         if (id) {
           const itRes = await api.get(`/itineraries/${id}/`);
-          setForm(itRes.data);
+          const loadedTerms = itRes.data.terms || [];
+          const defaults = emptyItinerary(compRes.data).terms;
+          const mergedTerms = [...loadedTerms];
+          (["NOTE", "PAYMENT_TERM", "CANCELLATION_NOTE", "CANCELLATION_RULE"] as const).forEach((cat) => {
+            if (!loadedTerms.some((t: any) => t.category === cat)) {
+              mergedTerms.push(...defaults.filter((d) => d.category === cat));
+            }
+          });
+          setForm({ ...itRes.data, terms: mergedTerms });
           setWarnings(itRes.data.consistency_warnings || []);
         } else {
           setForm(emptyItinerary(compRes.data));
@@ -742,7 +818,18 @@ export const ItineraryBuilderPage: React.FC = () => {
         </div>
       </div>
 
-      {error && <div className="alert alert-danger small py-2">{error}</div>}
+      {error && (
+        <div
+          className="d-flex align-items-center justify-content-between gap-2 px-3 py-2 mb-3 rounded-3 shadow-sm border-start border-4 border-danger"
+          style={{ backgroundColor: "#FEF2F2", color: "#991B1B", border: "1px solid #FECACA", fontSize: "0.88rem" }}
+        >
+          <div className="d-flex align-items-center gap-2">
+            <i className="bi bi-exclamation-triangle-fill text-danger" />
+            <span className="fw-medium">{error}</span>
+          </div>
+          <button type="button" className="btn-close btn-sm" style={{ fontSize: "0.7rem" }} onClick={() => setError("")} />
+        </div>
+      )}
 
       {/* STEP 1: Customer Details */}
       {step === 0 && (
@@ -814,7 +901,182 @@ export const ItineraryBuilderPage: React.FC = () => {
       {/* STEP 2: Trip Details */}
       {step === 1 && (
         <div className="saas-card p-4">
-          <h6 className="fw-bold text-navy mb-3">Step 2: Trip Details</h6>
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <h6 className="fw-bold text-navy mb-0">Step 2: Trip Details</h6>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-primary fw-semibold"
+              onClick={() => {
+                if (
+                  !(form.title || "").trim() ||
+                  !(form.starting_location || "").trim() ||
+                  (!selectedAutoVehicleId && (!form.vehicles || form.vehicles.length === 0)) ||
+                  !(form.destination_name || "").trim() ||
+                  !form.start_date ||
+                  !form.end_date
+                ) {
+                  setError("Please fill Trip Title, Starting Location, Vehicle, Ending Locations, and Start/End Dates before Auto-Generating.");
+                  return;
+                }
+                setError("");
+                const totalDays = Math.max(1, Number(form.number_of_days || 1));
+                const destTokens = (form.destination_name || "")
+                  .split(/\s*[-–,]\s*/)
+                  .map((s) => s.trim().toLowerCase())
+                  .filter(Boolean);
+                const matchingPlaces = touristPlaces.filter((p: any) =>
+                  destTokens.length === 0
+                    ? true
+                    : destTokens.some((t) => (p.destination_name || "").toLowerCase().includes(t) || (p.name || "").toLowerCase().includes(t))
+                );
+                const matchingHotels = hotels.filter((h: any) =>
+                  destTokens.length === 0
+                    ? true
+                    : destTokens.some((t) => (h.destination_name || "").toLowerCase().includes(t) || (h.city || "").toLowerCase().includes(t))
+                );
+                const perDay = Math.max(1, Math.ceil(matchingPlaces.length / Math.max(1, totalDays - 1)));
+                const generatedDays = Array.from({ length: totalDays }, (_, i) => {
+                  const dayNum = i + 1;
+                  const isLast = dayNum === totalDays && totalDays > 1;
+                  const dayPlaces = isLast ? [] : matchingPlaces.slice(i * perDay, (i + 1) * perDay);
+                  const dayHotel = !isLast && matchingHotels.length > 0 ? matchingHotels[i % matchingHotels.length] : null;
+                  const placeNames = dayPlaces.map((p: any) => p.name);
+                  const destLabel = dayPlaces[0]?.destination_name || form.destination_name || "your destination";
+                  const bullets: string[] = [];
+                  if (dayNum === 1) {
+                    bullets.push(`Morning departure from ${form.starting_location || "Origin"} to ${destLabel}, followed by hotel check-in and fresh-up.`);
+                    if (placeNames.length > 0) bullets.push(`Afternoon sightseeing covering ${placeNames.join(", ")}.`);
+                    if (dayHotel) bullets.push(`Evening leisure, dinner, and overnight stay at ${dayHotel.name}.`);
+                  } else if (isLast) {
+                    bullets.push(`After breakfast, check out from the hotel${placeNames.length > 0 ? ` and visit ${placeNames.join(", ")}` : ""}.`);
+                    bullets.push(`Proceed for your return journey to ${form.starting_location || "Home"} with wonderful memories.`);
+                  } else {
+                    bullets.push(`After breakfast, proceed for full-day sightseeing in ${destLabel}${placeNames.length > 0 ? ` covering ${placeNames.join(", ")}` : ""}.`);
+                    if (dayHotel) bullets.push(`Evening return to ${dayHotel.name} for dinner and overnight stay.`);
+                  }
+                  return {
+                    day_number: dayNum,
+                    title: isLast ? "Departure & Return" : dayPlaces[0]?.destination_name ? `${dayPlaces[0].destination_name} Sightseeing` : `Day ${dayNum}`,
+                    date: "",
+                    activities_summary: bullets.join("\n"),
+                    breakfast_details: dayNum > 1 ? "Breakfast" : "",
+                    lunch_details: "Lunch",
+                    dinner_details: isLast ? "" : "Dinner",
+                    night_stay: dayHotel ? `${dayHotel.name}${dayHotel.city ? ` (${dayHotel.city})` : ""}` : "",
+                    hotel_checkin: dayHotel ? `Check-in: ${dayHotel.name}` : "",
+                    pickup_details: "",
+                    transfer_details: "",
+                    places: dayPlaces.map((p: any, pIdx: number) => ({
+                      place: p.id,
+                      name: p.name,
+                      description: p.description || "",
+                      duration: p.default_duration || "1.5 hrs",
+                      notes: pIdx < Math.ceil(dayPlaces.length / 2) ? "Morning" : pIdx === dayPlaces.length - 1 ? "Evening" : "Afternoon",
+                      sort_order: pIdx,
+                    })),
+                    transit_legs: [],
+                  };
+                });
+                const totalPax = Math.max(1, Number(form.adults || 0) + Number(form.children || 0));
+                const generatedHotels = matchingHotels.slice(0, Math.max(1, totalDays - 1)).map((h: any, idx: number) => {
+                  const rt = h.room_types?.[0];
+                  const sharingStr = String(rt?.sharing_type || "2 Sharing");
+                  const shareMatch = sharingStr.match(/(\d+)/);
+                  const shareDiv = sharingStr.toLowerCase().includes("single") ? 1 : shareMatch ? Math.max(1, Number(shareMatch[1])) : 2;
+                  return {
+                    hotel: h.id,
+                    hotel_name: h.name,
+                    destination_name: h.city || h.destination_name || "",
+                    room_category: rt?.room_category || "Deluxe",
+                    sharing_basis: sharingStr,
+                    number_of_rooms: Math.max(1, Math.ceil(totalPax / shareDiv)),
+                    number_of_nights: 1,
+                    meal_plan: rt?.meal_plan || "CP - Breakfast",
+                    facilities: h.facilities || [],
+                    description: h.description || "",
+                    images: [],
+                    additional_details: "",
+                    sort_order: idx,
+                  };
+                });
+                const estimateRouteKm = (startStr: string, destStr: string, daysCount: number) => {
+                  const s = (startStr || "").toLowerCase();
+                  const d = (destStr || "").toLowerCase();
+                  let km = 0;
+                  if (s.includes("coimbatore")) {
+                    if (d.includes("munnar")) km += 320;
+                    if (d.includes("alleppey")) km += 380;
+                    if (d.includes("cochin") || d.includes("kochi")) km += 360;
+                    if (d.includes("thekkady")) km += 420;
+                    if (d.includes("vagamon")) km += 390;
+                    if (d.includes("ooty")) km += 220;
+                    if (d.includes("kodaikanal")) km += 350;
+                    if (d.includes("wayanad")) km += 440;
+                  } else if (s.includes("chennai")) {
+                    if (d.includes("pondicherry") || d.includes("puducherry")) km += 320;
+                    if (d.includes("ooty")) km += 1100;
+                    if (d.includes("kodaikanal")) km += 1050;
+                    if (d.includes("munnar")) km += 1150;
+                  } else if (s.includes("bangalore") || s.includes("bengaluru")) {
+                    if (d.includes("coorg")) km += 540;
+                    if (d.includes("ooty")) km += 560;
+                    if (d.includes("wayanad")) km += 580;
+                    if (d.includes("mysore")) km += 320;
+                  } else if (s.includes("ernakulam") || s.includes("kochi") || s.includes("cochin")) {
+                    if (d.includes("munnar")) km += 280;
+                    if (d.includes("alleppey")) km += 140;
+                    if (d.includes("thekkady")) km += 320;
+                    if (d.includes("vagamon")) km += 240;
+                  }
+                  if (km === 0) km = Math.max(150, daysCount * 150);
+                  return km;
+                };
+                const estimatedKm = estimateRouteKm(form.starting_location || "", form.destination_name || "", totalDays);
+                const mv: any = selectedAutoVehicleId ? vehicles.find((x: any) => String(x.id) === selectedAutoVehicleId) : null;
+                const mvPerKm = Number(mv?.per_km_rate || 0);
+                const autoVehicles = mv
+                  ? [
+                      {
+                        vehicle: mv.id,
+                        vehicle_type: mv.vehicle_type,
+                        vehicle_name: mv.name,
+                        seating_capacity: mv.seating_capacity,
+                        pickup_location: form.starting_location || "",
+                        drop_location: form.starting_location || "",
+                        transportation_details: mv.pricing_details || "",
+                        total_km: String(estimatedKm),
+                        per_km_rate: mvPerKm > 0 ? String(mvPerKm) : "",
+                        transport_price:
+                          mvPerKm > 0
+                            ? String(Math.round(estimatedKm * mvPerKm))
+                            : String(Number(mv.day_rent || mv.base_price || 0) * totalDays),
+                        additional_notes: mv.description || "",
+                      },
+                    ]
+                  : null;
+                setForm((prev) => ({
+                  ...prev,
+                  days: generatedDays as any,
+                  hotels: generatedHotels.length > 0 ? (generatedHotels as any) : prev.hotels,
+                  vehicles: autoVehicles
+                    ? (autoVehicles as any)
+                    : prev.vehicles.map((pv: any) => {
+                        const masterV: any = vehicles.find((x: any) => x.id === pv.vehicle || x.name === pv.vehicle_name);
+                        if (!masterV) return pv;
+                        const rent = Number(masterV.day_rent || masterV.base_price || 0);
+                        return {
+                          ...pv,
+                          vehicle_type: pv.vehicle_type === "Coach" ? "Bus" : (pv.vehicle_type || masterV.vehicle_type),
+                          transport_price: Number(pv.transport_price) > 0 ? pv.transport_price : String(rent * totalDays),
+                        };
+                      }),
+                }));
+                setStep(autoVehicles ? 2 : 3);
+              }}
+            >
+              <i className="bi bi-magic me-1" /> Auto-Generate Plan
+            </button>
+          </div>
           <div className="row g-3">
             <div className="col-md-6">
               <label className="form-label small fw-medium">Trip Title *</label>
@@ -827,7 +1089,17 @@ export const ItineraryBuilderPage: React.FC = () => {
             <div className="col-md-3">
               <label className="form-label small fw-medium">Primary Destination (State)</label>
               <CustomSelect
-                value={(form as any).primary_state || ""}
+                value={
+                  (form as any).primary_state ||
+                  destinations.find((d: any) => d.id === form.destination)?.state ||
+                  destinations.find((d: any) =>
+                    (form.destination_name || "").toLowerCase().includes((d.name || "").trim().toLowerCase())
+                  )?.state ||
+                  destinations.find((d: any) =>
+                    (form.trip_title || "").toLowerCase().includes((d.name || "").trim().toLowerCase())
+                  )?.state ||
+                  ""
+                }
                 placeholder="Select State"
                 options={[
                   "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
@@ -838,6 +1110,26 @@ export const ItineraryBuilderPage: React.FC = () => {
                   "Andaman & Nicobar", "Delhi", "Jammu & Kashmir", "Ladakh", "Puducherry",
                 ].map((st) => ({ value: st, label: st }))}
                 onChange={(val) => setForm({ ...form, primary_state: String(val) } as any)}
+              />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-medium">Select Vehicle (Auto-Fill)</label>
+              <CustomSelect
+                value={
+                  selectedAutoVehicleId ||
+                  (() => {
+                    const fv: any = form.vehicles?.[0];
+                    if (!fv) return "";
+                    const m = vehicles.find((v: any) => v.id === fv.vehicle || v.name === fv.vehicle_name);
+                    return m ? String(m.id) : "";
+                  })()
+                }
+                placeholder="Choose Vehicle"
+                options={vehicles.map((v: any) => ({
+                  value: String(v.id),
+                  label: `${v.name} (${v.seating_capacity} Seater)`,
+                }))}
+                onChange={(val) => setSelectedAutoVehicleId(String(val))}
               />
             </div>
             <div className="col-md-3 position-relative">
@@ -1269,18 +1561,38 @@ export const ItineraryBuilderPage: React.FC = () => {
                 )}
                 <div className={day.day_number === 0 || day.title === "Return Transit" ? "d-none" : "col-12"}>
                   <div className="d-flex justify-content-between align-items-center mb-1">
-                    <label className="form-label small fw-medium mb-0">Day Schedule / Bullet Points (Optional Timing + Activity)</label>
-                    <button
-                      type="button"
-                      className="btn btn-xs btn-outline-primary"
-                      onClick={() => {
-                        const current = day.activities_summary || "";
-                        updateDay(dIdx, { activities_summary: current ? `${current}\n` : "" });
-                      }}
-                    >
-                      + Add Line
-                    </button>
+                    <label className="form-label small fw-medium mb-0">Day Schedule / Bullet Points</label>
+                    <div className="d-flex gap-2">
+                      <button
+                        type="button"
+                        className={`btn btn-xs ${showTimingMode ? "btn-primary" : "btn-outline-secondary"}`}
+                        onClick={() => setShowTimingMode((s) => !s)}
+                      >
+                        <i className="bi bi-clock me-1" /> {showTimingMode ? "Paragraph Mode" : "Add Time"}
+                      </button>
+                      {showTimingMode && (
+                        <button
+                          type="button"
+                          className="btn btn-xs btn-outline-primary"
+                          onClick={() => {
+                            const current = day.activities_summary || "";
+                            updateDay(dIdx, { activities_summary: current ? `${current}\n` : "" });
+                          }}
+                        >
+                          + Add Line
+                        </button>
+                      )}
+                    </div>
                   </div>
+                  {!showTimingMode ? (
+                    <textarea
+                      rows={4}
+                      className="form-control form-control-sm"
+                      placeholder={"e.g.\nMorning arrival, hotel check-in, and fresh-up followed by Breakfast.\nSightseeing covering Pine Forest and Green Meadows."}
+                      value={day.activities_summary || ""}
+                      onChange={(e) => updateDay(dIdx, { activities_summary: e.target.value })}
+                    />
+                  ) : (
                   <div className="d-flex flex-column gap-2">
                     {(day.activities_summary ? day.activities_summary.split("\n") : [""]).map((line, lIdx, arr) => {
                       const pipeIdx = line.indexOf("|");
@@ -1326,6 +1638,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                       );
                     })}
                   </div>
+                  )}
                 </div>
                   <label className="form-label small mb-1 d-block">Meals Included</label>
                   <div className="d-flex flex-wrap gap-3 pt-1">
@@ -1382,12 +1695,40 @@ export const ItineraryBuilderPage: React.FC = () => {
                   <label className="form-label small mb-2 d-block">Night Stay Hotel (Master or Custom)</label>
                   <div className="d-flex flex-wrap gap-2 align-items-center">
                     <CustomSelect
+                      style={{ minWidth: 120 }}
+                      value={hotelStarFilter}
+                      placeholder="All Stars"
+                      options={[
+                        { value: "", label: "All Stars" },
+                        ...["2 Star", "3 Star", "4 Star", "5 Star", "Heritage", "Houseboat", "Camp / Tent"].map((s) => ({ value: s, label: s })),
+                      ]}
+                      onChange={(val) => setHotelStarFilter(String(val))}
+                    />
+                    <CustomSelect
+                      style={{ minWidth: 140 }}
+                      value={hotelSeasonMode}
+                      options={[
+                        { value: "season", label: "Season Rate" },
+                        { value: "off_season", label: "Non-Season Rate" },
+                      ]}
+                      onChange={(val) => setHotelSeasonMode(val as "season" | "off_season")}
+                    />
+                    <CustomSelect
                       style={{ minWidth: 210, maxWidth: "100%", flex: "1 1 210px" }}
                       value=""
                       placeholder="Pick Master Hotel"
                       options={[
                         { value: "", label: "Pick Master Hotel" },
-                        ...hotels.map((h) => ({ value: String(h.id), label: `${h.name} (${h.destination_name})` })),
+                        ...hotels
+                          .filter((h: any) => !hotelStarFilter || (h.room_types || []).some((rt: any) => rt.star_rating === hotelStarFilter))
+                          .map((h: any) => {
+                            const rt = h.room_types?.[0];
+                            const rate = hotelSeasonMode === "off_season" ? (rt?.off_season_price ?? rt?.price ?? 0) : (rt?.season_price ?? rt?.price ?? 0);
+                            return {
+                              value: String(h.id),
+                              label: `${h.name}${rt?.star_rating ? ` [${rt.star_rating}]` : ""} — ₹${Number(rate).toLocaleString("en-IN")} (${h.city || h.destination_name})`,
+                            };
+                          }),
                       ]}
                       onChange={(val) => {
                         const h = hotels.find((x) => x.id === Number(val));
@@ -1830,32 +2171,47 @@ export const ItineraryBuilderPage: React.FC = () => {
                     </div>
                   )}
                   {mode !== "Train" && mode !== "Flight" && (
-                    <div className="col-md-2">
-                      <label className="form-label small mb-0">Total KM</label>
-                      <input
-                        type="number"
-                        className="form-control form-control-sm"
-                        placeholder="e.g. 350"
-                        value={(v as any).total_km || ""}
-                        onChange={(e) => {
-                          const km = Number(e.target.value) || 0;
-                          const next = [...form.vehicles];
-                          (next[idx] as any).total_km = e.target.value;
-                          const mv: any = vehicles.find((x: any) => x.id === v.vehicle);
-                          if (mv && (Number(mv.day_rent) > 0 || Number(mv.per_km_rate) > 0)) {
-                            const days = Math.max(1, Number(form.number_of_days || 1));
-                            const kmPerDay = km / days;
-                            const aboveRate = Number(mv.above_400_per_km || 0);
-                            const calc =
-                              kmPerDay <= 400 || aboveRate === 0
-                                ? Number(mv.day_rent) * days + km * Number(mv.per_km_rate)
-                                : km * aboveRate + Number(mv.driver_bata || 0) * days;
-                            next[idx].transport_price = String(Math.round(calc));
-                          }
-                          setForm({ ...form, vehicles: next });
-                        }}
-                      />
-                    </div>
+                    <>
+                      <div className="col-md-2">
+                        <label className="form-label small mb-0">Total KM</label>
+                        <input
+                          type="number"
+                          className="form-control form-control-sm"
+                          placeholder="e.g. 350"
+                          value={(v as any).total_km || ""}
+                          onChange={(e) => {
+                            const km = Number(e.target.value) || 0;
+                            const next = [...form.vehicles];
+                            (next[idx] as any).total_km = e.target.value;
+                            const mv: any = vehicles.find((x: any) => x.id === v.vehicle);
+                            const rate = Number((next[idx] as any).per_km_rate ?? mv?.per_km_rate ?? 0);
+                            if (km > 0 && rate > 0) {
+                              next[idx].transport_price = String(Math.round(km * rate));
+                            }
+                            setForm({ ...form, vehicles: next });
+                          }}
+                        />
+                      </div>
+                      <div className="col-md-2">
+                        <label className="form-label small mb-0">Per KM (₹)</label>
+                        <input
+                          type="number"
+                          className="form-control form-control-sm"
+                          placeholder="e.g. 25"
+                          value={(v as any).per_km_rate ?? vehicles.find((x: any) => x.id === v.vehicle)?.per_km_rate ?? ""}
+                          onChange={(e) => {
+                            const rate = Number(e.target.value) || 0;
+                            const next = [...form.vehicles];
+                            (next[idx] as any).per_km_rate = e.target.value;
+                            const km = Number((next[idx] as any).total_km || 0);
+                            if (km > 0 && rate > 0) {
+                              next[idx].transport_price = String(Math.round(km * rate));
+                            }
+                            setForm({ ...form, vehicles: next });
+                          }}
+                        />
+                      </div>
+                    </>
                   )}
                   <div className="col-md-2">
                     <label className="form-label small mb-0">Price (₹)</label>
@@ -1870,18 +2226,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                       }}
                     />
                   </div>
-                  <div className="col-md-2 d-flex align-items-end justify-content-end ms-auto">
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-danger"
-                      onClick={() =>
-                        setForm({ ...form, vehicles: form.vehicles.filter((_, i) => i !== idx) })
-                      }
-                    >
-                      Remove
-                    </button>
-                  </div>
-                  <div className="col-md-4">
+                  <div className="col-md-3">
                     <label className="form-label small mb-0">{pickupLabel}</label>
                     <input
                       className="form-control form-control-sm"
@@ -1893,7 +2238,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                       }}
                     />
                   </div>
-                  <div className="col-md-4">
+                  <div className="col-md-3">
                     <label className="form-label small mb-0">{dropLabel}</label>
                     <input
                       className="form-control form-control-sm"
@@ -1919,6 +2264,17 @@ export const ItineraryBuilderPage: React.FC = () => {
                       />
                     </div>
                   )}
+                  <div className="col-md-2 d-flex align-items-end justify-content-end ms-auto">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-danger"
+                      onClick={() =>
+                        setForm({ ...form, vehicles: form.vehicles.filter((_, i) => i !== idx) })
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
                   {(mode === "Train" || mode === "Flight") && (
                     <>
                       <div className="col-md-2">
@@ -2041,7 +2397,9 @@ export const ItineraryBuilderPage: React.FC = () => {
       {/* STEP 5: Tariff and Pricing */}
       {step === 4 && (
         <div className="saas-card p-4">
-          <h6 className="fw-bold text-navy mb-3">Step 5: Tariff &amp; Pricing Snapshot</h6>
+          <div className="mb-3">
+            <h6 className="fw-bold text-navy mb-0">Step 5: Tariff &amp; Pricing Snapshot</h6>
+          </div>
           <div className="row g-3">
             <div className="col-md-4">
               <label className="form-label small fw-medium">Pricing Mode</label>
@@ -2126,14 +2484,6 @@ export const ItineraryBuilderPage: React.FC = () => {
               <input type="number" className="form-control form-control-sm" value={form.cost.gst_percentage} onChange={(e) => setForm({ ...form, cost: { ...form.cost, gst_percentage: e.target.value } })} />
             </div>
             <div className="col-md-2">
-              <label className="form-label small fw-medium">Other Charges</label>
-              <input type="number" className="form-control form-control-sm" value={form.cost.other_charges} onChange={(e) => setForm({ ...form, cost: { ...form.cost, other_charges: e.target.value } })} />
-            </div>
-            <div className="col-md-2">
-              <label className="form-label small fw-medium">Discount (₹)</label>
-              <input type="number" className="form-control form-control-sm" value={form.cost.discount} onChange={(e) => setForm({ ...form, cost: { ...form.cost, discount: e.target.value } })} />
-            </div>
-            <div className="col-md-2">
               <label className="form-label small fw-medium">Final Total (₹)</label>
               <input
                 type="number"
@@ -2152,6 +2502,50 @@ export const ItineraryBuilderPage: React.FC = () => {
                 readOnly
               />
             </div>
+            <div className="col-md-9 d-flex align-items-end flex-wrap gap-2">
+              <div className="d-flex align-items-center gap-1">
+                <span className="small text-muted text-nowrap">Margin / Person (₹)</span>
+                <input
+                  type="number"
+                  className="form-control form-control-sm"
+                  style={{ width: 90 }}
+                  placeholder="0"
+                  value={markupPct}
+                  onChange={(e) => setMarkupPct(e.target.value)}
+                />
+              </div>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-primary fw-semibold"
+                onClick={() => {
+                  const totalPax = Math.max(1, Number(form.adults || 0) + Number(form.children || 0));
+                  const transportTotal = form.vehicles.reduce((sum, v) => sum + (Number(v.transport_price) || 0), 0);
+                  const hotelTotal = form.hotels.reduce((sum, h: any) => {
+                    const masterH: any = hotels.find((x: any) => x.id === h.hotel);
+                    const rt = masterH?.room_types?.[0];
+                    const rate = Number(
+                      hotelSeasonMode === "off_season"
+                        ? (rt?.off_season_price ?? rt?.price ?? 0)
+                        : (rt?.season_price ?? rt?.price ?? 0)
+                    );
+                    const sharingStr = String(h.sharing_basis || rt?.sharing_type || "2 Sharing");
+                    const shareMatch = sharingStr.match(/(\d+)/);
+                    const shareDiv = sharingStr.toLowerCase().includes("single") ? 1 : shareMatch ? Math.max(1, Number(shareMatch[1])) : 2;
+                    const rooms = Number(h.number_of_rooms) > 1 ? Number(h.number_of_rooms) : Math.max(1, Math.ceil(totalPax / shareDiv));
+                    return sum + rate * Math.max(1, Number(h.number_of_nights || 1)) * rooms;
+                  }, 0);
+                  const extra = Number(form.cost.additional_activities_cost || 0) + Number(form.cost.food_cost || 0);
+                  const base = transportTotal + hotelTotal + extra;
+                  const margin = Math.max(0, Number(markupPct || 0));
+                  const total = Math.round(base + margin * totalPax);
+                  if (total > 0) {
+                    setForm({ ...form, cost: { ...form.cost, package_cost: String(total) } });
+                  }
+                }}
+              >
+                <i className="bi bi-calculator me-1" /> Auto-Calculate (Transport + Hotels + Margin)
+              </button>
+            </div>
 
             {canOverridePrice && (
               <div className="col-12">
@@ -2160,7 +2554,16 @@ export const ItineraryBuilderPage: React.FC = () => {
                     className="form-check-input"
                     type="checkbox"
                     checked={form.cost.manual_override}
-                    onChange={(e) => setForm({ ...form, cost: { ...form.cost, manual_override: e.target.checked } })}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        cost: {
+                          ...form.cost,
+                          manual_override: e.target.checked,
+                          ...(e.target.checked ? { final_total: String(calculatedTotals.final_total) } : {}),
+                        },
+                      })
+                    }
                   />
                   <label className="form-check-label small">Manual Price Override (Authorized)</label>
                 </div>
@@ -2282,7 +2685,12 @@ export const ItineraryBuilderPage: React.FC = () => {
                               className="form-check-input"
                               type="checkbox"
                               checked={tier.manual_override}
-                              onChange={(e) => updateTier({ manual_override: e.target.checked })}
+                              onChange={(e) =>
+                                updateTier({
+                                  manual_override: e.target.checked,
+                                  ...(e.target.checked ? { final_total: String(tierTotals.final_total) } : {}),
+                                })
+                              }
                             />
                             <label className="form-check-label small">Manual Price Override (Authorized)</label>
                           </div>

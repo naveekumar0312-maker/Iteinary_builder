@@ -116,9 +116,16 @@ export const ReportsPage: React.FC = () => {
             <div className="saas-card p-3">
               <h6 className="fw-bold text-navy mb-3">Customer Link Engagement</h6>
               <div className="table-responsive">
-                <table className="table table-sm small mb-0">
+                <table className="table table-sm small mb-0" style={{ minWidth: 680 }}>
                   <thead className="table-light">
-                    <tr><th>Itinerary</th><th>Customer</th><th>Destination</th><th>Total Views</th><th>Unique Views</th><th>Last Viewed</th></tr>
+                    <tr>
+                      <th className="text-nowrap">Itinerary</th>
+                      <th className="text-nowrap">Customer</th>
+                      <th className="text-nowrap">Destination</th>
+                      <th className="text-nowrap">Total Views</th>
+                      <th className="text-nowrap">Unique Views</th>
+                      <th className="text-nowrap">Last Viewed</th>
+                    </tr>
                   </thead>
                   <tbody>
                     {(data?.link_views || []).map((lv: any, idx: number) => (

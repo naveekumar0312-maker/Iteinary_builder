@@ -94,8 +94,8 @@ export const DashboardLayout: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div className="p-2 rounded-3 bg-white border shadow-sm">
-              <div className="d-flex align-items-center gap-2 mb-2">
+            <div className="p-2 rounded-3 bg-white border shadow-sm d-flex align-items-center justify-content-between gap-2">
+              <div className="d-flex align-items-center gap-2 overflow-hidden">
                 <div
                   className="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
                   style={{
@@ -108,36 +108,29 @@ export const DashboardLayout: React.FC = () => {
                   {(user?.full_name || "U").charAt(0).toUpperCase()}
                 </div>
                 <div className="overflow-hidden">
-                  <div className="fw-semibold text-navy text-truncate" style={{ fontSize: "0.88rem", lineHeight: 1.2 }}>
+                  <div className="fw-semibold text-navy text-truncate" style={{ fontSize: "0.85rem", lineHeight: 1.2 }}>
                     {user?.full_name}
                   </div>
-                  <span
-                    className="badge mt-1"
-                    style={{
-                      fontSize: "0.65rem",
-                      backgroundColor: "rgba(124, 58, 237, 0.1)",
-                      color: "#7C3AED",
-                      fontWeight: 600,
-                    }}
-                  >
+                  <div className="text-muted text-truncate" style={{ fontSize: "0.68rem", fontWeight: 600 }}>
                     {user?.role.replace("_", " ")}
-                  </span>
+                  </div>
                 </div>
               </div>
               <button
                 onClick={handleLogout}
-                className="btn btn-sm w-100 fw-semibold d-flex align-items-center justify-content-center gap-1"
+                title="Logout"
+                className="btn btn-sm flex-shrink-0 d-flex align-items-center justify-content-center"
                 style={{
+                  width: 32,
+                  height: 32,
                   backgroundColor: "#FEF2F2",
                   color: "#DC2626",
                   border: "1px solid #FECACA",
                   borderRadius: "8px",
-                  fontSize: "0.8rem",
-                  padding: "5px 10px",
+                  padding: 0,
                 }}
               >
                 <i className="bi bi-box-arrow-right" />
-                Logout
               </button>
             </div>
           )}

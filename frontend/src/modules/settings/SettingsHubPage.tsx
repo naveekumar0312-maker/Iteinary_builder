@@ -19,13 +19,13 @@ export const SettingsHubPage: React.FC = () => {
 
   return (
     <div>
-      <div className="saas-card p-2 mb-4 d-inline-flex flex-wrap gap-1">
+      <div className="saas-card p-2 mb-4 d-flex flex-nowrap overflow-auto gap-1" style={{ maxWidth: "100%" }}>
         {TABS.map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => setSearchParams({ tab: tab.key })}
-            className={`btn btn-sm d-flex align-items-center gap-2 ${
+            className={`btn btn-sm d-flex align-items-center gap-2 text-nowrap flex-shrink-0 ${
               activeTab === tab.key ? "btn-navy" : "btn-light text-muted"
             }`}
           >

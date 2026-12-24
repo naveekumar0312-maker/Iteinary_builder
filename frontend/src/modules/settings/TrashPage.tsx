@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ConfirmModal } from "../../components/ConfirmModal";
+import { CustomSelect } from "../../components/CustomSelect";
 import { api } from "../../services/api";
 
 interface TrashItem {
@@ -17,6 +18,7 @@ export const TrashPage: React.FC = () => {
   const [filterModel, setFilterModel] = useState("");
   const [loading, setLoading] = useState(true);
   const [permTarget, setPermTarget] = useState<TrashItem | null>(null);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const [msg, setMsg] = useState("");
 
   const fetchTrash = async () => {
@@ -58,24 +60,25 @@ export const TrashPage: React.FC = () => {
             Deleted items are kept for 10 days before automatic permanent removal.
           </p>
         </div>
-        <select
-          className="form-select form-select-sm"
-          style={{ width: "auto" }}
+        <CustomSelect
+          style={{ minWidth: 160 }}
           value={filterModel}
-          onChange={(e) => setFilterModel(e.target.value)}
-        >
-          <option value="">All Types</option>
-          <option value="itinerary">Itineraries</option>
-          <option value="customer">Customers</option>
-          <option value="employee">Employees</option>
-          <option value="destination">Destinations</option>
-          <option value="tourist_place">Tourist Places</option>
-          <option value="hotel">Hotels</option>
-          <option value="vehicle">Vehicles</option>
-          <option value="restaurant">Restaurants</option>
-          <option value="activity">Activities</option>
-          <option value="package">Packages</option>
-        </select>
+          placeholder="All Types"
+          options={[
+            { value: "", label: "All Types" },
+            { value: "itinerary", label: "Itineraries" },
+            { value: "customer", label: "Customers" },
+            { value: "employee", label: "Employees" },
+            { value: "destination", label: "Destinations" },
+            { value: "tourist_place", label: "Tourist Places" },
+            { value: "hotel", label: "Hotels" },
+            { value: "vehicle", label: "Vehicles" },
+            { value: "restaurant", label: "Restaurants" },
+            { value: "activity", label: "Activities" },
+            { value: "package", label: "Packages" },
+          ]}
+          onChange={(val) => setFilterModel(String(val))}
+        />
       </div>
 
       {msg && <div className="alert alert-success py-2 small">{msg}</div>}
@@ -85,22 +88,98 @@ export const TrashPage: React.FC = () => {
           <div className="text-center py-4"><div className="spinner-border spinner-border-sm text-navy" /></div>
         ) : (
           <div className="table-responsive">
-            <table className="table table-hover align-middle small mb-0">
+            {selectedKeys.length > 0 && (
+              <div className="d-flex align-items-center justify-content-between bg-light border rounded-3 px-3 py-2 mb-2">
+                <span className="small fw-semibold text-navy">{selectedKeys.length} item(s) selected</span>
+                <div className="d-flex gap-2">
+                  <button
+                    className="btn btn-sm btn-success"
+                    onClick={async () => {
+                      const chosen = filtered.filter((i) => selectedKeys.includes(`${i.model}-${i.id}`));
+                      let count = 0;
+                      for (const i of chosen) {
+                        try {
+                          await api.post("/auth/trash/restore/", { model: i.model, id: i.id });
+                          count++;
+                        } catch {
+                          // ignore already restored
+                        }
+                      }
+                      setMsg(`Restored ${count} item(s).`);
+                      setSelectedKeys([]);
+                      fetchTrash();
+                    }}
+                  >
+                    <i className="bi bi-arrow-counterclockwise me-1" /> Restore All ({selectedKeys.length})
+                  </button>
+                  <button
+                    className="btn btn-sm btn-danger"
+                    onClick={async () => {
+                      const chosen = filtered.filter((i) => selectedKeys.includes(`${i.model}-${i.id}`));
+                      let count = 0;
+                      for (const i of chosen) {
+                        try {
+                          await api.post("/auth/trash/permanent-delete/", { model: i.model, id: i.id });
+                          count++;
+                        } catch {
+                          // ignore cascade-deleted or missing items
+                        }
+                      }
+                      setMsg(`Permanently deleted ${count} item(s).`);
+                      setSelectedKeys([]);
+                      fetchTrash();
+                    }}
+                  >
+                    <i className="bi bi-trash me-1" /> Delete All ({selectedKeys.length})
+                  </button>
+                </div>
+              </div>
+            )}
+            <table className="table table-hover align-middle small mb-0" style={{ minWidth: 640 }}>
               <thead className="table-light">
                 <tr>
-                  <th>Type</th>
-                  <th>Item</th>
-                  <th>Deleted On</th>
-                  <th>Auto-Deletes In</th>
-                  <th className="text-end">Actions</th>
+                  <th style={{ width: 36 }}>
+                    <input
+                      type="checkbox"
+                      className="form-check-input"
+                      checked={filtered.length > 0 && filtered.every((i) => selectedKeys.includes(`${i.model}-${i.id}`))}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedKeys(filtered.map((i) => `${i.model}-${i.id}`));
+                        } else {
+                          setSelectedKeys([]);
+                        }
+                      }}
+                    />
+                  </th>
+                  <th className="text-nowrap">Type</th>
+                  <th className="text-nowrap">Item</th>
+                  <th className="text-nowrap d-none d-md-table-cell">Deleted On</th>
+                  <th className="text-nowrap">Auto-Deletes In</th>
+                  <th className="text-end text-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((item) => (
-                  <tr key={`${item.model}-${item.id}`}>
+                {filtered.map((item) => {
+                  const key = `${item.model}-${item.id}`;
+                  const isChecked = selectedKeys.includes(key);
+                  return (
+                  <tr key={key}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        className="form-check-input"
+                        checked={isChecked}
+                        onChange={(e) => {
+                          setSelectedKeys((prev) =>
+                            e.target.checked ? [...prev, key] : prev.filter((k) => k !== key)
+                          );
+                        }}
+                      />
+                    </td>
                     <td><span className="badge bg-light text-navy border">{item.model_label}</span></td>
                     <td className="fw-medium text-navy">{item.name}</td>
-                    <td className="text-muted">{new Date(item.deleted_at).toLocaleString()}</td>
+                    <td className="text-muted d-none d-md-table-cell">{new Date(item.deleted_at).toLocaleString()}</td>
                     <td>
                       <span className={`badge ${item.days_remaining <= 2 ? "bg-danger" : "bg-warning text-dark"}`}>
                         {item.days_remaining} day(s) left
@@ -123,7 +202,8 @@ export const TrashPage: React.FC = () => {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
                 {filtered.length === 0 && (
                   <tr>
                     <td colSpan={5} className="text-center text-muted py-4">Trash is empty.</td>

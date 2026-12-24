@@ -430,7 +430,7 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                           <label className="form-label small fw-medium">Star Rating / Type</label>
                           <CustomSelect
                             value={form.star_rating || "3 Star"}
-                            options={["3 Star", "4 Star", "5 Star", "Heritage", "Houseboat", "Camp / Tent"].map((v) => ({ value: v, label: v }))}
+                            options={["2 Star", "3 Star", "4 Star", "5 Star", "Heritage", "Houseboat", "Camp / Tent"].map((v) => ({ value: v, label: v }))}
                             onChange={(val) => setForm({ ...form, star_rating: String(val) })}
                           />
                         </div>

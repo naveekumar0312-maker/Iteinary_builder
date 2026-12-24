@@ -142,10 +142,12 @@
     .day-card {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 13px;
+      padding: 9px 11px;
       background: #FFFFFF;
       box-shadow: 0 2px 8px rgba(15, 35, 66, 0.04);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     .day-header {
       display: flex;
@@ -191,12 +193,13 @@
       gap: 12px;
     }
     .day-meta { font-size: 9.5px; color: #334155; margin-bottom: 6px; }
-    .places-grid { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .places-grid { display: flex; flex-direction: column; gap: 5px; margin-top: 5px; }
     .place-mini-card {
       background: var(--warm-bg);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 8px 10px;
+      padding: 6px 9px;
+      page-break-inside: avoid;
       break-inside: avoid;
     }
     .place-mini-title { font-size: 10px; font-weight: 600; color: var(--primary); }
@@ -373,7 +376,7 @@
 
   <!-- 2. Day-wise Itinerary -->
   {% if data.days %}
-  <div class="section">
+  <div class="section" style="page-break-before: always; break-before: page;">
     <div class="section-header"><span class="section-bar"></span><span class="section-title">Day-wise Itinerary</span></div>
     <div class="days-grid">
     {% for day in data.days %}
@@ -441,7 +444,7 @@
           {% if day.breakfast_details %}<span class="chip">{{ day.breakfast_details }}</span>{% endif %}
           {% if day.lunch_details %}<span class="chip">{{ day.lunch_details }}</span>{% endif %}
           {% if day.dinner_details %}<span class="chip">{{ day.dinner_details }}</span>{% endif %}
-          {% if day.hotel_checkin and day.hotel_checkin|lower != "check in hotel" %}<span class="chip">Check-in: {{ day.hotel_checkin }}</span>{% endif %}
+          {% if day.hotel_checkin and day.hotel_checkin|lower != "check in hotel" %}<span class="chip">{% if "check-in:" in day.hotel_checkin|lower %}{{ day.hotel_checkin }}{% else %}Check-in: {{ day.hotel_checkin }}{% endif %}</span>{% endif %}
           {% if day.hotel_checkout %}<span class="chip">Check-out: {{ day.hotel_checkout }}</span>{% endif %}
           {% if day.night_stay and day.night_stay|lower != "night stay in hotel" %}<span class="chip chip-stay">{{ day.night_stay }}</span>{% endif %}
         </div>
