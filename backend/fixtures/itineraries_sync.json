@@ -1,0 +1,2278 @@
+[
+{
+  "model": "itineraries.companysetting",
+  "pk": 1,
+  "fields": {
+    "company_name": "Neo Aspire",
+    "tagline": "Travel Beyond Boundaries",
+    "legal_entity_name": "",
+    "logo": "company/neo_aspire_logo.jpg",
+    "address": "10A, Munusamy Garden Street, Behind Audi Car Showroom, Coimbatore, Tamil Nadu 641018",
+    "phone": "",
+    "mobile": "9944778526",
+    "email": "neoaspirejourneys@gmail.com",
+    "website": "",
+    "gstin": "",
+    "support_contact": "+91 93622 66666",
+    "services_summary": [
+      "Domestic Group Tours",
+      "International Group Tours",
+      "College Group Tours",
+      "Corporate Group Tours",
+      "Family & Private Group Tours",
+      "Customized Group Tours"
+    ],
+    "bank_accounts": [],
+    "default_payment_methods": "Payments can be made by Cheque, Demand Draft, NEFT, RTGS or IMPS. Cheque/Demand Draft should be in favor of NEO ASPIRE",
+    "default_payment_terms": [
+      "The guest will have to make the 50% payment for confirming the services.",
+      "The guest will have to make the full payment before tour departure.",
+      "Any Hike in visa fee/VFS fees or increases in government tax are not under the company's control. Therefore, any such additional charges shall be paid by the guest."
+    ],
+    "default_cancellation_notes": [
+      "If the guest decides to cancel the tour for any reason whatsoever then she/he shall give a written application to the company within a specified time limit along with the original receipt issued by the Company. Such cancellation will attract the cancellation charges stated hereunder.",
+      "Cancellation charges will be calculated on Gross Tour cost and the cancellation charges shall depend on the date of departure & the date of cancellation."
+    ],
+    "default_cancellation_rules": [
+      {
+        "days_prior": "10 Days Before",
+        "charge_percentage": "25%"
+      },
+      {
+        "days_prior": "5 Days Before",
+        "charge_percentage": "50%"
+      },
+      {
+        "days_prior": "2 Days Before",
+        "charge_percentage": "75%"
+      },
+      {
+        "days_prior": "24 hrs. / No Show",
+        "charge_percentage": "100%"
+      }
+    ],
+    "default_inclusions": [
+      "GST",
+      "Accommodation in comfortable and convenient hotels.",
+      "Train Tickets",
+      "If Entrance fees of all sightseeing places as mentioned in the Tariff Chart.",
+      "Our Tour Manager Services from Day 1 Meeting point to till the dropping point on the last day.",
+      "If the Package includes food, we provide all meals – Breakfast, Lunch, and Dinner as per (Our Menu) mentioned in the Tariff Chart.",
+      "If the Package includes any additional activities.",
+      "If the package includes any, Bus or Train or Flight Tickets.",
+      "Toll, parking, fuel, drivers Bata, and all applicable taxes.",
+      "Travel by comfortable A/c or Non A/c coach / Vehicle as per the tour itinerary.",
+      "If any unavoidable circumstances alternative Hotels and vehicles will be provided."
+    ],
+    "default_exclusions": [
+      "Any extra expense such as route change, Personal expenses, laundry, telephone calls, tips, liquor, food or drink which is not part of a set group menu.",
+      "Additional sightseeing or usage of vehicle not mention in the itinerary.",
+      "Any up gradation in Hotel room category.",
+      "Any extra cost incurred on behalf of an individual due to illness, accident, hospitalization, or any personal emergency.",
+      "Any services or activity charges other than those included in the tour itinerary."
+    ],
+    "default_important_notes": [
+      "Under unavoidable circumstances itineraries may be changed or reversed, however all inclusions in the itinerary will remain same.",
+      "Tour manager will meet as per the above designated points. Kindly reconfirm the details with our travel advisor 1 week prior to departure.",
+      "Any delay due to natural calamities or any mechanical complaints company will not be responsible for delay. Your safety will be ensured and resolved accordingly."
+    ],
+    "updated_at": "2026-12-19T12:08:31.493Z"
+  }
+},
+{
+  "model": "itineraries.itinerary",
+  "pk": 27,
+  "fields": {
+    "itinerary_code": "ITN-63A740F2",
+    "title": "Ooty – Kodaikanal 3N/4D",
+    "short_description": "3 Nights / 4 Days Tamil Nadu Hill Station Tour covering Ooty and Kodaikanal.",
+    "cover_image": "",
+    "customer": 6,
+    "followup_employee": 4,
+    "created_by": 1,
+    "template": null,
+    "starting_location": "Coimbatore",
+    "destination": null,
+    "destination_name": "Ooty - Kodaikanal",
+    "start_date": null,
+    "end_date": null,
+    "number_of_days": 4,
+    "number_of_nights": 3,
+    "adults": 6,
+    "children": 2,
+    "infants": 0,
+    "travel_type": "Family Tour",
+    "special_requirements": "",
+    "welcome_message": "We are pleased to welcome you as a valuable customer of Neo Aspire Journeys. We hope your tour with us will be a memorable one.",
+    "status": "PUBLISHED",
+    "show_bank_details": true,
+    "selected_bank_account": {},
+    "payment_methods_text": "",
+    "closing_note": "*** Expecting your esteemed presence with us ***\nTHANK YOU",
+    "consistency_warnings": [],
+    "consistency_confirmed": true,
+    "current_version": 1,
+    "is_deleted": true,
+    "deleted_at": "2026-12-22T05:04:45.245Z",
+    "created_at": "2026-12-19T12:04:20.040Z",
+    "updated_at": "2026-12-21T10:55:00.319Z"
+  }
+},
+{
+  "model": "itineraries.itinerary",
+  "pk": 29,
+  "fields": {
+    "itinerary_code": "ITN-94ACA626",
+    "title": "Munnar - Allepy 3 N / 2 D",
+    "short_description": "Welcome to Neo Aspire journeys",
+    "cover_image": "itineraries/covers/photo-1663597675745-96a3f784369e_MupzBGU.avif",
+    "customer": 6,
+    "followup_employee": 4,
+    "created_by": 1,
+    "template": 1,
+    "starting_location": "Coimbatore",
+    "destination": 21,
+    "destination_name": "Munnar - Alleppey",
+    "start_date": "2026-12-23",
+    "end_date": "2026-12-25",
+    "number_of_days": 3,
+    "number_of_nights": 2,
+    "adults": 50,
+    "children": 0,
+    "infants": 0,
+    "travel_type": "School/College Tour",
+    "special_requirements": "",
+    "welcome_message": "We are pleased to welcome you as a valuable customer of Neo Aspire Journeys. We hope your tour with us will be a memorable one.",
+    "status": "PUBLISHED",
+    "show_bank_details": false,
+    "selected_bank_account": {},
+    "payment_methods_text": "Payments can be made by Cheque, Demand Draft, NEFT, RTGS or IMPS. Cheque/Demand Draft should be in favor of NEO ASPIRE",
+    "closing_note": "*** Expecting your esteemed presence with us ***\nTHANK YOU",
+    "consistency_warnings": [],
+    "consistency_confirmed": true,
+    "current_version": 1,
+    "is_deleted": true,
+    "deleted_at": "2026-12-22T05:04:43.089Z",
+    "created_at": "2026-12-22T04:27:35.204Z",
+    "updated_at": "2026-12-22T05:00:52.668Z"
+  }
+},
+{
+  "model": "itineraries.itinerary",
+  "pk": 30,
+  "fields": {
+    "itinerary_code": "ITN-B738AF86",
+    "title": "Munnar - Allepy 3 D / 2 D",
+    "short_description": "Welcome all",
+    "cover_image": "itineraries/covers/photo-1663597675745-96a3f784369e_wlOT5Oa.avif",
+    "customer": 7,
+    "followup_employee": 3,
+    "created_by": 1,
+    "template": 1,
+    "starting_location": "Coimbatore",
+    "destination": 21,
+    "destination_name": "Munnar - Alleppey",
+    "start_date": "2026-12-24",
+    "end_date": "2026-12-24",
+    "number_of_days": 1,
+    "number_of_nights": 0,
+    "adults": 50,
+    "children": 5,
+    "infants": 0,
+    "travel_type": "School/College Tour",
+    "special_requirements": "",
+    "welcome_message": "We are pleased to welcome you as a valuable customer of Neo Aspire Journeys. We hope your tour with us will be a memorable one.",
+    "status": "PUBLISHED",
+    "show_bank_details": false,
+    "selected_bank_account": {},
+    "payment_methods_text": "Payments can be made by Cheque, Demand Draft, NEFT, RTGS or IMPS. Cheque/Demand Draft should be in favor of NEO ASPIRE",
+    "closing_note": "*** Expecting your esteemed presence with us ***\nTHANK YOU",
+    "consistency_warnings": [],
+    "consistency_confirmed": false,
+    "current_version": 1,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-22T05:08:20.905Z",
+    "updated_at": "2026-12-24T11:52:46.725Z"
+  }
+},
+{
+  "model": "itineraries.itinerary",
+  "pk": 31,
+  "fields": {
+    "itinerary_code": "ITN-02507E1C",
+    "title": "Munnar - Allepy 3 D / 2 D (Copy)",
+    "short_description": "Welcome all",
+    "cover_image": "itineraries/covers/photo-1663597675745-96a3f784369e_wlOT5Oa.avif",
+    "customer": 7,
+    "followup_employee": 3,
+    "created_by": 1,
+    "template": 1,
+    "starting_location": "Coimbatore",
+    "destination": 21,
+    "destination_name": "Munnar - Alleppey",
+    "start_date": "2026-12-24",
+    "end_date": "2026-12-26",
+    "number_of_days": 3,
+    "number_of_nights": 2,
+    "adults": 50,
+    "children": 5,
+    "infants": 0,
+    "travel_type": "School/College Tour",
+    "special_requirements": "",
+    "welcome_message": "We are pleased to welcome you as a valuable customer of Neo Aspire Journeys. We hope your tour with us will be a memorable one.",
+    "status": "DRAFT",
+    "show_bank_details": false,
+    "selected_bank_account": {},
+    "payment_methods_text": "Payments can be made by Cheque, Demand Draft, NEFT, RTGS or IMPS. Cheque/Demand Draft should be in favor of NEO ASPIRE",
+    "closing_note": "*** Expecting your esteemed presence with us ***\nTHANK YOU",
+    "consistency_warnings": [],
+    "consistency_confirmed": false,
+    "current_version": 0,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-24T11:52:59.321Z",
+    "updated_at": "2026-12-24T12:00:32.160Z"
+  }
+},
+{
+  "model": "itineraries.itineraryday",
+  "pk": 6068,
+  "fields": {
+    "itinerary": 27,
+    "day_number": 1,
+    "date": null,
+    "title": "Kodaikanal Sightseeing",
+    "starting_location": "",
+    "pickup_details": "",
+    "transfer_details": "",
+    "activities_summary": "Departure from Coimbatore\nCoaker's Walk\nDoddabetta Peak\nGuna Caves (Devil's Kitchen)",
+    "breakfast_details": "",
+    "lunch_details": "Lunch",
+    "dinner_details": "Dinner",
+    "hotel_checkin": "Check-in: Savoy IHCL SeleQtions Ooty",
+    "hotel_checkout": "",
+    "night_stay": "Savoy IHCL SeleQtions Ooty (Ooty)",
+    "notes": ""
+  }
+},
+{
+  "model": "itineraries.itineraryday",
+  "pk": 6069,
+  "fields": {
+    "itinerary": 27,
+    "day_number": 2,
+    "date": null,
+    "title": "Kodaikanal Sightseeing",
+    "starting_location": "",
+    "pickup_details": "",
+    "transfer_details": "",
+    "activities_summary": "Kodaikanal Lake\nOoty Botanical Gardens\nOoty Lake & Boathouse",
+    "breakfast_details": "Breakfast",
+    "lunch_details": "Lunch",
+    "dinner_details": "Dinner",
+    "hotel_checkin": "Check-in: Sterling Kodai Lake",
+    "hotel_checkout": "",
+    "night_stay": "Sterling Kodai Lake (Kodaikanal)",
+    "notes": ""
+  }
+},
+{
+  "model": "itineraries.itineraryday",
+  "pk": 6070,
+  "fields": {
+    "itinerary": 27,
+    "day_number": 3,
+    "date": null,
+    "title": "Kodaikanal Sightseeing",
+    "starting_location": "",
+    "pickup_details": "",
+    "transfer_details": "",
+    "activities_summary": "Pillar Rocks\nPykara Falls & Lake",
+    "breakfast_details": "Breakfast",
+    "lunch_details": "Lunch",
+    "dinner_details": "Dinner",
+    "hotel_checkin": "Check-in: Sterling Ooty Elk Hill",
+    "hotel_checkout": "",
+    "night_stay": "Sterling Ooty Elk Hill (Ooty)",
+    "notes": ""
+  }
+},
+{
+  "model": "itineraries.itineraryday",
+  "pk": 6071,
+  "fields": {
+    "itinerary": 27,
+    "day_number": 4,
+    "date": null,
+    "title": "Departure & Return",
+    "starting_location": "",
+    "pickup_details": "",
+    "transfer_details": "",
+    "activities_summary": "Check-out & Return to Coimbatore",
+    "breakfast_details": "Breakfast",
+    "lunch_details": "Lunch",
+    "dinner_details": "",
+    "hotel_checkin": "",
+    "hotel_checkout": "",
+    "night_stay": "",
+    "notes": ""
+  }
+},
+{
+  "model": "itineraries.itineraryday",
+  "pk": 6180,
+  "fields": {
+    "itinerary": 29,
+    "day_number": 1,
+    "date": null,
+    "title": "Munnar Sightseeing",
+    "starting_location": "",
+    "pickup_details": "",
+    "transfer_details": "",
+    "activities_summary": "Morning departure from Coimbatore to Munnar, followed by hotel check-in and fresh-up.\nAfternoon sightseeing covering Echo Point, Eravikulam National Park, Kundala Lake.\nEvening leisure, dinner, and overnight stay at Blanket Hotel & Spa Munnar.",
+    "breakfast_details": "",
+    "lunch_details": "Lunch",
+    "dinner_details": "Dinner",
+    "hotel_checkin": "Check-in: Blanket Hotel & Spa Munnar",
+    "hotel_checkout": "",
+    "night_stay": "Blanket Hotel & Spa Munnar (Munnar)",
+    "notes": ""
+  }
+},
+{
+  "model": "itineraries.itineraryday",
+  "pk": 6181,
+  "fields": {
+    "itinerary": 29,
+    "day_number": 2,
+    "date": null,
+    "title": "Munnar Sightseeing",
+    "starting_location": "",
+    "pickup_details": "",
+    "transfer_details": "",
+    "activities_summary": "After breakfast, proceed for full-day sightseeing in Munnar covering Mattupetty Dam, Tea Museum (Tata Tea).\nEvening return to Munnar Tea Valley Resort for dinner and overnight stay.",
+    "breakfast_details": "Breakfast",
+    "lunch_details": "Lunch",
+    "dinner_details": "Dinner",
+    "hotel_checkin": "Check-in: Munnar Tea Valley Resort",
+    "hotel_checkout": "",
+    "night_stay": "Munnar Tea Valley Resort (Munnar)",
+    "notes": ""
+  }
+},
+{
+  "model": "itineraries.itineraryday",
+  "pk": 6182,
+  "fields": {
+    "itinerary": 29,
+    "day_number": 3,
+    "date": null,
+    "title": "Departure & Return",
+    "starting_location": "",
+    "pickup_details": "",
+    "transfer_details": "",
+    "activities_summary": "After breakfast, check out from the hotel.\nProceed for your return journey to Coimbatore with wonderful memories.",
+    "breakfast_details": "Breakfast",
+    "lunch_details": "Lunch",
+    "dinner_details": "",
+    "hotel_checkin": "",
+    "hotel_checkout": "",
+    "night_stay": "",
+    "notes": ""
+  }
+},
+{
+  "model": "itineraries.itineraryday",
+  "pk": 6294,
+  "fields": {
+    "itinerary": 30,
+    "day_number": 1,
+    "date": "2026-12-24",
+    "title": "Munnar Sightseeing",
+    "starting_location": "",
+    "pickup_details": "",
+    "transfer_details": "",
+    "activities_summary": "Morning departure from Coimbatore to Munnar, followed by hotel check-in and fresh-up.\nAfternoon sightseeing covering Echo Point, Eravikulam National Park, Kundala Lake.\nEvening leisure, dinner, and overnight stay at Blanket Hotel & Spa Munnar.",
+    "breakfast_details": "",
+    "lunch_details": "Lunch",
+    "dinner_details": "Dinner",
+    "hotel_checkin": "",
+    "hotel_checkout": "",
+    "night_stay": "",
+    "notes": ""
+  }
+},
+{
+  "model": "itineraries.itineraryday",
+  "pk": 6313,
+  "fields": {
+    "itinerary": 31,
+    "day_number": 1,
+    "date": null,
+    "title": "Munnar Sightseeing",
+    "starting_location": "",
+    "pickup_details": "",
+    "transfer_details": "",
+    "activities_summary": "Morning departure from Coimbatore to Munnar, followed by hotel check-in and fresh-up.\nAfternoon sightseeing covering Echo Point, Eravikulam National Park, Kundala Lake.\nEvening leisure, dinner, and overnight stay at Blanket Hotel & Spa Munnar.",
+    "breakfast_details": "",
+    "lunch_details": "Lunch",
+    "dinner_details": "Dinner",
+    "hotel_checkin": "Check-in: Blanket Hotel & Spa Munnar",
+    "hotel_checkout": "",
+    "night_stay": "Blanket Hotel & Spa Munnar (Munnar)",
+    "notes": ""
+  }
+},
+{
+  "model": "itineraries.itineraryday",
+  "pk": 6314,
+  "fields": {
+    "itinerary": 31,
+    "day_number": 2,
+    "date": null,
+    "title": "Munnar Sightseeing",
+    "starting_location": "",
+    "pickup_details": "",
+    "transfer_details": "",
+    "activities_summary": "After breakfast, proceed for full-day sightseeing in Munnar covering Mattupetty Dam, Tea Museum (Tata Tea).\nEvening return to Munnar Tea Valley Resort for dinner and overnight stay.",
+    "breakfast_details": "Breakfast",
+    "lunch_details": "Lunch",
+    "dinner_details": "Dinner",
+    "hotel_checkin": "Check-in: Munnar Tea Valley Resort",
+    "hotel_checkout": "",
+    "night_stay": "Munnar Tea Valley Resort (Munnar)",
+    "notes": ""
+  }
+},
+{
+  "model": "itineraries.itineraryday",
+  "pk": 6315,
+  "fields": {
+    "itinerary": 31,
+    "day_number": 3,
+    "date": null,
+    "title": "Departure & Return",
+    "starting_location": "",
+    "pickup_details": "",
+    "transfer_details": "",
+    "activities_summary": "After breakfast, check out from the hotel.\nProceed for your return journey to Coimbatore with wonderful memories.",
+    "breakfast_details": "Breakfast",
+    "lunch_details": "Lunch",
+    "dinner_details": "",
+    "hotel_checkin": "",
+    "hotel_checkout": "",
+    "night_stay": "",
+    "notes": ""
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6780,
+  "fields": {
+    "day": 6068,
+    "tourist_place": null,
+    "name": "Coaker's Walk",
+    "description": "1-km paved pedestrian path with valley views.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6781,
+  "fields": {
+    "day": 6068,
+    "tourist_place": null,
+    "name": "Doddabetta Peak",
+    "description": "Highest peak in the Nilgiris with panoramic views.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6782,
+  "fields": {
+    "day": 6068,
+    "tourist_place": null,
+    "name": "Guna Caves (Devil's Kitchen)",
+    "description": "Famous mystical rock formations.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Evening",
+    "images": [],
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6783,
+  "fields": {
+    "day": 6069,
+    "tourist_place": null,
+    "name": "Kodaikanal Lake",
+    "description": "Star-shaped man-made lake for boating & cycling.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6784,
+  "fields": {
+    "day": 6069,
+    "tourist_place": null,
+    "name": "Ooty Botanical Gardens",
+    "description": "Lush 55-acre garden with rare flora.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6785,
+  "fields": {
+    "day": 6069,
+    "tourist_place": null,
+    "name": "Ooty Lake & Boathouse",
+    "description": "Popular boating lake surrounded by Eucalyptus trees.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Evening",
+    "images": [],
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6786,
+  "fields": {
+    "day": 6070,
+    "tourist_place": null,
+    "name": "Pillar Rocks",
+    "description": "Three giant vertical granite boulders.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6787,
+  "fields": {
+    "day": 6070,
+    "tourist_place": null,
+    "name": "Pykara Falls & Lake",
+    "description": "Scenic waterfall and serene boathouse.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Evening",
+    "images": [],
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6948,
+  "fields": {
+    "day": 6180,
+    "tourist_place": null,
+    "name": "Echo Point",
+    "description": "Natural echo phenomenon amidst misty hills.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6949,
+  "fields": {
+    "day": 6180,
+    "tourist_place": null,
+    "name": "Eravikulam National Park",
+    "description": "Home to the endangered Nilgiri Tahr.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6950,
+  "fields": {
+    "day": 6180,
+    "tourist_place": null,
+    "name": "Kundala Lake",
+    "description": "Picturesque lake surrounded by green valleys.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Evening",
+    "images": [],
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6951,
+  "fields": {
+    "day": 6181,
+    "tourist_place": null,
+    "name": "Mattupetty Dam",
+    "description": "Scenic concrete gravity dam with boating.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 6952,
+  "fields": {
+    "day": 6181,
+    "tourist_place": null,
+    "name": "Tea Museum (Tata Tea)",
+    "description": "Showcases Munnar's tea plantation history.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Evening",
+    "images": [],
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 7118,
+  "fields": {
+    "day": 6294,
+    "tourist_place": null,
+    "name": "Echo Point",
+    "description": "Natural echo phenomenon amidst misty hills.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 7119,
+  "fields": {
+    "day": 6294,
+    "tourist_place": null,
+    "name": "Eravikulam National Park",
+    "description": "Home to the endangered Nilgiri Tahr.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 7120,
+  "fields": {
+    "day": 6294,
+    "tourist_place": null,
+    "name": "Kundala Lake",
+    "description": "Picturesque lake surrounded by green valleys.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Evening",
+    "images": [],
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 7145,
+  "fields": {
+    "day": 6313,
+    "tourist_place": null,
+    "name": "Echo Point",
+    "description": "Natural echo phenomenon amidst misty hills.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 7146,
+  "fields": {
+    "day": 6313,
+    "tourist_place": null,
+    "name": "Eravikulam National Park",
+    "description": "Home to the endangered Nilgiri Tahr.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 7147,
+  "fields": {
+    "day": 6313,
+    "tourist_place": null,
+    "name": "Kundala Lake",
+    "description": "Picturesque lake surrounded by green valleys.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Evening",
+    "images": [],
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 7148,
+  "fields": {
+    "day": 6314,
+    "tourist_place": null,
+    "name": "Mattupetty Dam",
+    "description": "Scenic concrete gravity dam with boating.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Morning",
+    "images": [],
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryplace",
+  "pk": 7149,
+  "fields": {
+    "day": 6314,
+    "tourist_place": null,
+    "name": "Tea Museum (Tata Tea)",
+    "description": "Showcases Munnar's tea plantation history.",
+    "location": "",
+    "duration": "1.5 hrs",
+    "notes": "Evening",
+    "images": [],
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryhotel",
+  "pk": 2948,
+  "fields": {
+    "itinerary": 27,
+    "hotel": null,
+    "hotel_name": "Savoy IHCL SeleQtions Ooty",
+    "destination_name": "Ooty",
+    "room_category": "Deluxe",
+    "sharing_basis": "2 Sharing",
+    "number_of_rooms": 1,
+    "number_of_nights": 1,
+    "check_in_date": null,
+    "check_out_date": null,
+    "meal_plan": "CP - Breakfast",
+    "facilities": [
+      "Wi-Fi",
+      "Parking",
+      "Restaurant",
+      "A/C",
+      "Room Service"
+    ],
+    "description": "Comfortable stay at Savoy IHCL SeleQtions Ooty.",
+    "images": [],
+    "additional_details": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryhotel",
+  "pk": 2949,
+  "fields": {
+    "itinerary": 27,
+    "hotel": null,
+    "hotel_name": "Sterling Kodai Lake",
+    "destination_name": "Kodaikanal",
+    "room_category": "Deluxe",
+    "sharing_basis": "2 Sharing",
+    "number_of_rooms": 1,
+    "number_of_nights": 1,
+    "check_in_date": null,
+    "check_out_date": null,
+    "meal_plan": "CP - Breakfast",
+    "facilities": [
+      "Wi-Fi",
+      "Parking",
+      "Restaurant",
+      "A/C",
+      "Room Service"
+    ],
+    "description": "Comfortable stay at Sterling Kodai Lake.",
+    "images": [],
+    "additional_details": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryhotel",
+  "pk": 2950,
+  "fields": {
+    "itinerary": 27,
+    "hotel": null,
+    "hotel_name": "Sterling Ooty Elk Hill",
+    "destination_name": "Ooty",
+    "room_category": "Standard",
+    "sharing_basis": "2 Sharing",
+    "number_of_rooms": 1,
+    "number_of_nights": 1,
+    "check_in_date": null,
+    "check_out_date": null,
+    "meal_plan": "MAP - Breakfast & Dinner",
+    "facilities": [
+      "Wi-Fi",
+      "Parking",
+      "Restaurant",
+      "A/C",
+      "Room Service"
+    ],
+    "description": "Comfortable stay at Sterling Ooty Elk Hill.",
+    "images": [],
+    "additional_details": "",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryhotel",
+  "pk": 3015,
+  "fields": {
+    "itinerary": 29,
+    "hotel": 25,
+    "hotel_name": "Blanket Hotel & Spa Munnar",
+    "destination_name": "Munnar",
+    "room_category": "Super Deluxe",
+    "sharing_basis": "2 Sharing",
+    "number_of_rooms": 25,
+    "number_of_nights": 1,
+    "check_in_date": null,
+    "check_out_date": null,
+    "meal_plan": "MAP - Breakfast & Dinner",
+    "facilities": [
+      "Wi-Fi",
+      "Parking",
+      "Restaurant",
+      "A/C",
+      "Room Service"
+    ],
+    "description": "Comfortable stay at Blanket Hotel & Spa Munnar.",
+    "images": [],
+    "additional_details": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryhotel",
+  "pk": 3016,
+  "fields": {
+    "itinerary": 29,
+    "hotel": 24,
+    "hotel_name": "Munnar Tea Valley Resort",
+    "destination_name": "Munnar",
+    "room_category": "Deluxe",
+    "sharing_basis": "2 Sharing",
+    "number_of_rooms": 25,
+    "number_of_nights": 1,
+    "check_in_date": null,
+    "check_out_date": null,
+    "meal_plan": "CP - Breakfast",
+    "facilities": [
+      "Wi-Fi",
+      "Parking",
+      "Restaurant",
+      "A/C",
+      "Room Service"
+    ],
+    "description": "Comfortable stay at Munnar Tea Valley Resort.",
+    "images": [],
+    "additional_details": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryhotel",
+  "pk": 3083,
+  "fields": {
+    "itinerary": 31,
+    "hotel": 25,
+    "hotel_name": "Blanket Hotel & Spa Munnar",
+    "destination_name": "Munnar",
+    "room_category": "Super Deluxe",
+    "sharing_basis": "2 Sharing",
+    "number_of_rooms": 28,
+    "number_of_nights": 1,
+    "check_in_date": null,
+    "check_out_date": null,
+    "meal_plan": "MAP - Breakfast & Dinner",
+    "facilities": [
+      "Wi-Fi",
+      "Parking",
+      "Restaurant",
+      "A/C",
+      "Room Service"
+    ],
+    "description": "Comfortable stay at Blanket Hotel & Spa Munnar.",
+    "images": [],
+    "additional_details": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryhotel",
+  "pk": 3084,
+  "fields": {
+    "itinerary": 31,
+    "hotel": 24,
+    "hotel_name": "Munnar Tea Valley Resort",
+    "destination_name": "Munnar",
+    "room_category": "Deluxe",
+    "sharing_basis": "2 Sharing",
+    "number_of_rooms": 28,
+    "number_of_nights": 1,
+    "check_in_date": null,
+    "check_out_date": null,
+    "meal_plan": "CP - Breakfast",
+    "facilities": [
+      "Wi-Fi",
+      "Parking",
+      "Restaurant",
+      "A/C",
+      "Room Service"
+    ],
+    "description": "Comfortable stay at Munnar Tea Valley Resort.",
+    "images": [],
+    "additional_details": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryvehicle",
+  "pk": 1530,
+  "fields": {
+    "itinerary": 27,
+    "vehicle": null,
+    "vehicle_type": "Cab",
+    "vehicle_name": "Innova Crysta",
+    "seating_capacity": 7,
+    "pickup_location": "Coimbatore",
+    "drop_location": "Coimbatore",
+    "transportation_details": "All transfers & sightseeing included.",
+    "transport_price": "24000.00",
+    "additional_notes": "",
+    "dep_time": "",
+    "arr_time": "",
+    "schedule_legs": []
+  }
+},
+{
+  "model": "itineraries.itineraryvehicle",
+  "pk": 1563,
+  "fields": {
+    "itinerary": 29,
+    "vehicle": 9,
+    "vehicle_type": "Bus",
+    "vehicle_name": "Luxury Coach 35-Seater",
+    "seating_capacity": 35,
+    "pickup_location": "Coimbatore",
+    "drop_location": "Coimbatore",
+    "transportation_details": "Per day AC pushback bus",
+    "transport_price": "33500.00",
+    "additional_notes": "Large group tour coach with luggage carrier.",
+    "dep_time": "",
+    "arr_time": "",
+    "schedule_legs": []
+  }
+},
+{
+  "model": "itineraries.itineraryvehicle",
+  "pk": 1597,
+  "fields": {
+    "itinerary": 30,
+    "vehicle": 9,
+    "vehicle_type": "Bus",
+    "vehicle_name": "Luxury Coach 35-Seater",
+    "seating_capacity": 35,
+    "pickup_location": "Coimbatore",
+    "drop_location": "Coimbatore",
+    "transportation_details": "Per day AC pushback bus",
+    "transport_price": "7000.00",
+    "additional_notes": "Large group tour coach with luggage carrier.",
+    "dep_time": "",
+    "arr_time": "",
+    "schedule_legs": []
+  }
+},
+{
+  "model": "itineraries.itineraryvehicle",
+  "pk": 1606,
+  "fields": {
+    "itinerary": 31,
+    "vehicle": 9,
+    "vehicle_type": "Bus",
+    "vehicle_name": "Luxury Coach 35-Seater",
+    "seating_capacity": 35,
+    "pickup_location": "Coimbatore",
+    "drop_location": "Coimbatore",
+    "transportation_details": "Per day AC pushback bus",
+    "transport_price": "24500.00",
+    "additional_notes": "Large group tour coach with luggage carrier.",
+    "dep_time": "",
+    "arr_time": "",
+    "schedule_legs": []
+  }
+},
+{
+  "model": "itineraries.itinerarycost",
+  "pk": 23,
+  "fields": {
+    "itinerary": 27,
+    "pricing_mode": "PER_PERSON",
+    "passengers_summary": "6 Adults + 2 Children",
+    "accommodation_label": "",
+    "transportation_label": "",
+    "food_label": "Breakfast, Lunch & Dinner",
+    "additional_activities_label": "Boating & Entry Tickets",
+    "accommodation_cost": "0.00",
+    "transportation_cost": "0.00",
+    "food_cost": "0.00",
+    "package_cost": "109400.00",
+    "additional_activities_cost": "0.00",
+    "gst_percentage": "5.00",
+    "gst_amount": "5470.00",
+    "other_charges": "0.00",
+    "discount": "0.00",
+    "final_total": "114870.00",
+    "per_person_cost": "14358.75",
+    "manual_override": false,
+    "override_reason": "Nil",
+    "currency": "INR"
+  }
+},
+{
+  "model": "itineraries.itinerarycost",
+  "pk": 25,
+  "fields": {
+    "itinerary": 29,
+    "pricing_mode": "GROUP",
+    "passengers_summary": "2 Adults",
+    "accommodation_label": "2 Sharing Basis",
+    "transportation_label": "",
+    "food_label": "Breakfast only",
+    "additional_activities_label": "Nil",
+    "accommodation_cost": "0.00",
+    "transportation_cost": "0.00",
+    "food_cost": "0.00",
+    "package_cost": "367863.60",
+    "additional_activities_cost": "0.00",
+    "gst_percentage": "0.00",
+    "gst_amount": "0.00",
+    "other_charges": "0.00",
+    "discount": "0.00",
+    "final_total": "367863.60",
+    "per_person_cost": "7357.27",
+    "manual_override": false,
+    "override_reason": "",
+    "currency": "INR"
+  }
+},
+{
+  "model": "itineraries.itinerarycost",
+  "pk": 26,
+  "fields": {
+    "itinerary": 30,
+    "pricing_mode": "GROUP",
+    "passengers_summary": "2 Adults",
+    "accommodation_label": "2 Sharing Basis",
+    "transportation_label": "",
+    "food_label": "Breakfast only",
+    "additional_activities_label": "Nil",
+    "accommodation_cost": "0.00",
+    "transportation_cost": "0.00",
+    "food_cost": "0.00",
+    "package_cost": "474400.00",
+    "additional_activities_cost": "0.00",
+    "gst_percentage": "0.00",
+    "gst_amount": "0.00",
+    "other_charges": "0.00",
+    "discount": "0.00",
+    "final_total": "474400.00",
+    "per_person_cost": "8625.45",
+    "manual_override": false,
+    "override_reason": "",
+    "currency": "INR"
+  }
+},
+{
+  "model": "itineraries.itinerarycost",
+  "pk": 27,
+  "fields": {
+    "itinerary": 31,
+    "pricing_mode": "GROUP",
+    "passengers_summary": "2 Adults",
+    "accommodation_label": "2 Sharing Basis",
+    "transportation_label": "",
+    "food_label": "Breakfast only",
+    "additional_activities_label": "Nil",
+    "accommodation_cost": "0.00",
+    "transportation_cost": "0.00",
+    "food_cost": "0.00",
+    "package_cost": "474400.00",
+    "additional_activities_cost": "0.00",
+    "gst_percentage": "0.00",
+    "gst_amount": "0.00",
+    "other_charges": "0.00",
+    "discount": "0.00",
+    "final_total": "474400.00",
+    "per_person_cost": "8625.45",
+    "manual_override": false,
+    "override_reason": "",
+    "currency": "INR"
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9565,
+  "fields": {
+    "itinerary": 27,
+    "text": "3 Nights hotel accommodation in Ooty (2N) & Kodaikanal (1N).",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9566,
+  "fields": {
+    "itinerary": 27,
+    "text": "Daily Breakfast, Lunch & Dinner.",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9567,
+  "fields": {
+    "itinerary": 27,
+    "text": "A/C Innova Crysta for all transfers & sightseeing.",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9964,
+  "fields": {
+    "itinerary": 29,
+    "text": "GST",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9965,
+  "fields": {
+    "itinerary": 29,
+    "text": "Accommodation in comfortable and convenient hotels.",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9966,
+  "fields": {
+    "itinerary": 29,
+    "text": "Train Tickets",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9967,
+  "fields": {
+    "itinerary": 29,
+    "text": "If Entrance fees of all sightseeing places as mentioned in the Tariff Chart.",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9968,
+  "fields": {
+    "itinerary": 29,
+    "text": "Our Tour Manager Services from Day 1 Meeting point to till the dropping point on the last day.",
+    "sort_order": 4
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9969,
+  "fields": {
+    "itinerary": 29,
+    "text": "If the Package includes food, we provide all meals – Breakfast, Lunch, and Dinner as per (Our Menu) mentioned in the Tariff Chart.",
+    "sort_order": 5
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9970,
+  "fields": {
+    "itinerary": 29,
+    "text": "If the Package includes any additional activities.",
+    "sort_order": 6
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9971,
+  "fields": {
+    "itinerary": 29,
+    "text": "If the package includes any, Bus or Train or Flight Tickets.",
+    "sort_order": 7
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9972,
+  "fields": {
+    "itinerary": 29,
+    "text": "Toll, parking, fuel, drivers Bata, and all applicable taxes.",
+    "sort_order": 8
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9973,
+  "fields": {
+    "itinerary": 29,
+    "text": "Travel by comfortable A/c or Non A/c coach / Vehicle as per the tour itinerary.",
+    "sort_order": 9
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 9974,
+  "fields": {
+    "itinerary": 29,
+    "text": "If any unavoidable circumstances alternative Hotels and vehicles will be provided.",
+    "sort_order": 10
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10382,
+  "fields": {
+    "itinerary": 30,
+    "text": "GST",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10383,
+  "fields": {
+    "itinerary": 30,
+    "text": "Accommodation in comfortable and convenient hotels.",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10384,
+  "fields": {
+    "itinerary": 30,
+    "text": "Train Tickets",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10385,
+  "fields": {
+    "itinerary": 30,
+    "text": "If Entrance fees of all sightseeing places as mentioned in the Tariff Chart.",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10386,
+  "fields": {
+    "itinerary": 30,
+    "text": "Our Tour Manager Services from Day 1 Meeting point to till the dropping point on the last day.",
+    "sort_order": 4
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10387,
+  "fields": {
+    "itinerary": 30,
+    "text": "If the Package includes food, we provide all meals – Breakfast, Lunch, and Dinner as per (Our Menu) mentioned in the Tariff Chart.",
+    "sort_order": 5
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10388,
+  "fields": {
+    "itinerary": 30,
+    "text": "If the Package includes any additional activities.",
+    "sort_order": 6
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10389,
+  "fields": {
+    "itinerary": 30,
+    "text": "If the package includes any, Bus or Train or Flight Tickets.",
+    "sort_order": 7
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10390,
+  "fields": {
+    "itinerary": 30,
+    "text": "Toll, parking, fuel, drivers Bata, and all applicable taxes.",
+    "sort_order": 8
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10391,
+  "fields": {
+    "itinerary": 30,
+    "text": "Travel by comfortable A/c or Non A/c coach / Vehicle as per the tour itinerary.",
+    "sort_order": 9
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10392,
+  "fields": {
+    "itinerary": 30,
+    "text": "If any unavoidable circumstances alternative Hotels and vehicles will be provided.",
+    "sort_order": 10
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10481,
+  "fields": {
+    "itinerary": 31,
+    "text": "GST",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10482,
+  "fields": {
+    "itinerary": 31,
+    "text": "Accommodation in comfortable and convenient hotels.",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10483,
+  "fields": {
+    "itinerary": 31,
+    "text": "Train Tickets",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10484,
+  "fields": {
+    "itinerary": 31,
+    "text": "If Entrance fees of all sightseeing places as mentioned in the Tariff Chart.",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10485,
+  "fields": {
+    "itinerary": 31,
+    "text": "Our Tour Manager Services from Day 1 Meeting point to till the dropping point on the last day.",
+    "sort_order": 4
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10486,
+  "fields": {
+    "itinerary": 31,
+    "text": "If the Package includes food, we provide all meals – Breakfast, Lunch, and Dinner as per (Our Menu) mentioned in the Tariff Chart.",
+    "sort_order": 5
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10487,
+  "fields": {
+    "itinerary": 31,
+    "text": "If the Package includes any additional activities.",
+    "sort_order": 6
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10488,
+  "fields": {
+    "itinerary": 31,
+    "text": "If the package includes any, Bus or Train or Flight Tickets.",
+    "sort_order": 7
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10489,
+  "fields": {
+    "itinerary": 31,
+    "text": "Toll, parking, fuel, drivers Bata, and all applicable taxes.",
+    "sort_order": 8
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10490,
+  "fields": {
+    "itinerary": 31,
+    "text": "Travel by comfortable A/c or Non A/c coach / Vehicle as per the tour itinerary.",
+    "sort_order": 9
+  }
+},
+{
+  "model": "itineraries.itineraryinclusion",
+  "pk": 10491,
+  "fields": {
+    "itinerary": 31,
+    "text": "If any unavoidable circumstances alternative Hotels and vehicles will be provided.",
+    "sort_order": 10
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5398,
+  "fields": {
+    "itinerary": 27,
+    "text": "GST 5% on package cost.",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5399,
+  "fields": {
+    "itinerary": 27,
+    "text": "Personal expenses & extra activities.",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5580,
+  "fields": {
+    "itinerary": 29,
+    "text": "Any extra expense such as route change, Personal expenses, laundry, telephone calls, tips, liquor, food or drink which is not part of a set group menu.",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5581,
+  "fields": {
+    "itinerary": 29,
+    "text": "Additional sightseeing or usage of vehicle not mention in the itinerary.",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5582,
+  "fields": {
+    "itinerary": 29,
+    "text": "Any up gradation in Hotel room category.",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5583,
+  "fields": {
+    "itinerary": 29,
+    "text": "Any extra cost incurred on behalf of an individual due to illness, accident, hospitalization, or any personal emergency.",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5584,
+  "fields": {
+    "itinerary": 29,
+    "text": "Any services or activity charges other than those included in the tour itinerary.",
+    "sort_order": 4
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5770,
+  "fields": {
+    "itinerary": 30,
+    "text": "Any extra expense such as route change, Personal expenses, laundry, telephone calls, tips, liquor, food or drink which is not part of a set group menu.",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5771,
+  "fields": {
+    "itinerary": 30,
+    "text": "Additional sightseeing or usage of vehicle not mention in the itinerary.",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5772,
+  "fields": {
+    "itinerary": 30,
+    "text": "Any up gradation in Hotel room category.",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5773,
+  "fields": {
+    "itinerary": 30,
+    "text": "Any extra cost incurred on behalf of an individual due to illness, accident, hospitalization, or any personal emergency.",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5774,
+  "fields": {
+    "itinerary": 30,
+    "text": "Any services or activity charges other than those included in the tour itinerary.",
+    "sort_order": 4
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5815,
+  "fields": {
+    "itinerary": 31,
+    "text": "Any extra expense such as route change, Personal expenses, laundry, telephone calls, tips, liquor, food or drink which is not part of a set group menu.",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5816,
+  "fields": {
+    "itinerary": 31,
+    "text": "Additional sightseeing or usage of vehicle not mention in the itinerary.",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5817,
+  "fields": {
+    "itinerary": 31,
+    "text": "Any up gradation in Hotel room category.",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5818,
+  "fields": {
+    "itinerary": 31,
+    "text": "Any extra cost incurred on behalf of an individual due to illness, accident, hospitalization, or any personal emergency.",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryexclusion",
+  "pk": 5819,
+  "fields": {
+    "itinerary": 31,
+    "text": "Any services or activity charges other than those included in the tour itinerary.",
+    "sort_order": 4
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13264,
+  "fields": {
+    "itinerary": 27,
+    "category": "CANCELLATION_NOTE",
+    "title": "",
+    "content": "If the guest decides to cancel the tour for any reason whatsoever then she/he shall give a written application to the company within a specified time limit along with the original receipt issued by the Company. Such cancellation will attract the cancellation charges stated hereunder.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13265,
+  "fields": {
+    "itinerary": 27,
+    "category": "CANCELLATION_NOTE",
+    "title": "",
+    "content": "Cancellation charges will be calculated on Gross Tour cost and the cancellation charges shall depend on the date of departure & the date of cancellation.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13266,
+  "fields": {
+    "itinerary": 27,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "",
+    "days_prior": "10 Days Before",
+    "charge_percentage": "25%",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13267,
+  "fields": {
+    "itinerary": 27,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "",
+    "days_prior": "5 Days Before",
+    "charge_percentage": "50%",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13268,
+  "fields": {
+    "itinerary": 27,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "",
+    "days_prior": "2 Days Before",
+    "charge_percentage": "75%",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13269,
+  "fields": {
+    "itinerary": 27,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "",
+    "days_prior": "24 hrs. / No Show",
+    "charge_percentage": "100%",
+    "sort_order": 4
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13270,
+  "fields": {
+    "itinerary": 27,
+    "category": "NOTE",
+    "title": "",
+    "content": "Under unavoidable circumstances itineraries may be changed or reversed, however, all inclusions in the itinerary will remain the same.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13271,
+  "fields": {
+    "itinerary": 27,
+    "category": "NOTE",
+    "title": "",
+    "content": "Tour manager will meet as per the above-designated points. Kindly reconfirm the details with our travel advisor 1 week prior to departure.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13272,
+  "fields": {
+    "itinerary": 27,
+    "category": "NOTE",
+    "title": "",
+    "content": "Normal Check in (02:00 pm) & Check out (12:00 pm).",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13273,
+  "fields": {
+    "itinerary": 27,
+    "category": "NOTE",
+    "title": "",
+    "content": "If the total count varies, there will be changes in the total value Accordingly.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 4
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13274,
+  "fields": {
+    "itinerary": 27,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "The guest will have to make the 50% payment for confirming the services.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13275,
+  "fields": {
+    "itinerary": 27,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "The guest will have to make the full payment before tour departure.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13276,
+  "fields": {
+    "itinerary": 27,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "Any Hike in visa fee/VFS fees or increases in government tax are not under the company's control. Therefore, any such additional charges shall be paid by the guest.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13709,
+  "fields": {
+    "itinerary": 29,
+    "category": "CANCELLATION_NOTE",
+    "title": "",
+    "content": "If the guest decides to cancel the tour for any reason whatsoever then she/he shall give a written application to the company within a specified time limit along with the original receipt issued by the Company. Such cancellation will attract the cancellation charges stated hereunder.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13710,
+  "fields": {
+    "itinerary": 29,
+    "category": "CANCELLATION_NOTE",
+    "title": "",
+    "content": "Cancellation charges will be calculated on Gross Tour cost and the cancellation charges shall depend on the date of departure & the date of cancellation.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13711,
+  "fields": {
+    "itinerary": 29,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "10 Days Before: 25%",
+    "days_prior": "10 Days Before",
+    "charge_percentage": "25%",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13712,
+  "fields": {
+    "itinerary": 29,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "5 Days Before: 50%",
+    "days_prior": "5 Days Before",
+    "charge_percentage": "50%",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13713,
+  "fields": {
+    "itinerary": 29,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "2 Days Before: 75%",
+    "days_prior": "2 Days Before",
+    "charge_percentage": "75%",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13714,
+  "fields": {
+    "itinerary": 29,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "24 hrs. / No Show: 100%",
+    "days_prior": "24 hrs. / No Show",
+    "charge_percentage": "100%",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13715,
+  "fields": {
+    "itinerary": 29,
+    "category": "NOTE",
+    "title": "",
+    "content": "Under unavoidable circumstances itineraries may be changed or reversed, however all inclusions in the itinerary will remain same.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13716,
+  "fields": {
+    "itinerary": 29,
+    "category": "NOTE",
+    "title": "",
+    "content": "Tour manager will meet as per the above designated points. Kindly reconfirm the details with our travel advisor 1 week prior to departure.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13717,
+  "fields": {
+    "itinerary": 29,
+    "category": "NOTE",
+    "title": "",
+    "content": "Any delay due to natural calamities or any mechanical complaints company will not be responsible for delay. Your safety will be ensured and resolved accordingly.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13718,
+  "fields": {
+    "itinerary": 29,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "The guest will have to make the 50% payment for confirming the services.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13719,
+  "fields": {
+    "itinerary": 29,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "The guest will have to make the full payment before tour departure.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 13720,
+  "fields": {
+    "itinerary": 29,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "Any Hike in visa fee/VFS fees or increases in government tax are not under the company's control. Therefore, any such additional charges shall be paid by the guest.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14165,
+  "fields": {
+    "itinerary": 30,
+    "category": "CANCELLATION_NOTE",
+    "title": "",
+    "content": "If the guest decides to cancel the tour for any reason whatsoever then she/he shall give a written application to the company within a specified time limit along with the original receipt issued by the Company. Such cancellation will attract the cancellation charges stated hereunder.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14166,
+  "fields": {
+    "itinerary": 30,
+    "category": "CANCELLATION_NOTE",
+    "title": "",
+    "content": "Cancellation charges will be calculated on Gross Tour cost and the cancellation charges shall depend on the date of departure & the date of cancellation.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14167,
+  "fields": {
+    "itinerary": 30,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "10 Days Before: 25%",
+    "days_prior": "10 Days Before",
+    "charge_percentage": "25%",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14168,
+  "fields": {
+    "itinerary": 30,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "5 Days Before: 50%",
+    "days_prior": "5 Days Before",
+    "charge_percentage": "50%",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14169,
+  "fields": {
+    "itinerary": 30,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "2 Days Before: 75%",
+    "days_prior": "2 Days Before",
+    "charge_percentage": "75%",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14170,
+  "fields": {
+    "itinerary": 30,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "24 hrs. / No Show: 100%",
+    "days_prior": "24 hrs. / No Show",
+    "charge_percentage": "100%",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14171,
+  "fields": {
+    "itinerary": 30,
+    "category": "NOTE",
+    "title": "",
+    "content": "Under unavoidable circumstances itineraries may be changed or reversed, however all inclusions in the itinerary will remain same.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14172,
+  "fields": {
+    "itinerary": 30,
+    "category": "NOTE",
+    "title": "",
+    "content": "Tour manager will meet as per the above designated points. Kindly reconfirm the details with our travel advisor 1 week prior to departure.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14173,
+  "fields": {
+    "itinerary": 30,
+    "category": "NOTE",
+    "title": "",
+    "content": "Any delay due to natural calamities or any mechanical complaints company will not be responsible for delay. Your safety will be ensured and resolved accordingly.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14174,
+  "fields": {
+    "itinerary": 30,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "The guest will have to make the 50% payment for confirming the services.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14175,
+  "fields": {
+    "itinerary": 30,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "The guest will have to make the full payment before tour departure.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14176,
+  "fields": {
+    "itinerary": 30,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "Any Hike in visa fee/VFS fees or increases in government tax are not under the company's control. Therefore, any such additional charges shall be paid by the guest.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14273,
+  "fields": {
+    "itinerary": 31,
+    "category": "CANCELLATION_NOTE",
+    "title": "",
+    "content": "If the guest decides to cancel the tour for any reason whatsoever then she/he shall give a written application to the company within a specified time limit along with the original receipt issued by the Company. Such cancellation will attract the cancellation charges stated hereunder.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14274,
+  "fields": {
+    "itinerary": 31,
+    "category": "CANCELLATION_NOTE",
+    "title": "",
+    "content": "Cancellation charges will be calculated on Gross Tour cost and the cancellation charges shall depend on the date of departure & the date of cancellation.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14275,
+  "fields": {
+    "itinerary": 31,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "10 Days Before: 25%",
+    "days_prior": "10 Days Before",
+    "charge_percentage": "25%",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14276,
+  "fields": {
+    "itinerary": 31,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "5 Days Before: 50%",
+    "days_prior": "5 Days Before",
+    "charge_percentage": "50%",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14277,
+  "fields": {
+    "itinerary": 31,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "2 Days Before: 75%",
+    "days_prior": "2 Days Before",
+    "charge_percentage": "75%",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14278,
+  "fields": {
+    "itinerary": 31,
+    "category": "CANCELLATION_RULE",
+    "title": "",
+    "content": "24 hrs. / No Show: 100%",
+    "days_prior": "24 hrs. / No Show",
+    "charge_percentage": "100%",
+    "sort_order": 3
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14279,
+  "fields": {
+    "itinerary": 31,
+    "category": "NOTE",
+    "title": "",
+    "content": "Under unavoidable circumstances itineraries may be changed or reversed, however all inclusions in the itinerary will remain same.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14280,
+  "fields": {
+    "itinerary": 31,
+    "category": "NOTE",
+    "title": "",
+    "content": "Tour manager will meet as per the above designated points. Kindly reconfirm the details with our travel advisor 1 week prior to departure.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14281,
+  "fields": {
+    "itinerary": 31,
+    "category": "NOTE",
+    "title": "",
+    "content": "Any delay due to natural calamities or any mechanical complaints company will not be responsible for delay. Your safety will be ensured and resolved accordingly.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 2
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14282,
+  "fields": {
+    "itinerary": 31,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "The guest will have to make the 50% payment for confirming the services.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 0
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14283,
+  "fields": {
+    "itinerary": 31,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "The guest will have to make the full payment before tour departure.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 1
+  }
+},
+{
+  "model": "itineraries.itineraryterm",
+  "pk": 14284,
+  "fields": {
+    "itinerary": 31,
+    "category": "PAYMENT_TERM",
+    "title": "",
+    "content": "Any Hike in visa fee/VFS fees or increases in government tax are not under the company's control. Therefore, any such additional charges shall be paid by the guest.",
+    "days_prior": "",
+    "charge_percentage": "",
+    "sort_order": 2
+  }
+}
+]
