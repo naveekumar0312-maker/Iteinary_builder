@@ -946,46 +946,30 @@ export const ItineraryBuilderPage: React.FC = () => {
                     ? true
                     : destTokens.some((t) => (h.destination_name || "").toLowerCase().includes(t) || (h.city || "").toLowerCase().includes(t))
                 );
-                const perDay = Math.max(1, Math.ceil(matchingPlaces.length / Math.max(1, totalDays - 1)));
                 const generatedDays = Array.from({ length: totalDays }, (_, i) => {
                   const dayNum = i + 1;
                   const isLast = dayNum === totalDays && totalDays > 1;
-                  const dayPlaces = isLast ? [] : matchingPlaces.slice(i * perDay, (i + 1) * perDay);
-                  const dayHotel = !isLast && matchingHotels.length > 0 ? matchingHotels[i % matchingHotels.length] : null;
-                  const placeNames = dayPlaces.map((p: any) => p.name);
-                  const destLabel = dayPlaces[0]?.destination_name || form.destination_name || "your destination";
-                  const bullets: string[] = [];
-                  if (dayNum === 1) {
-                    bullets.push(`Morning departure from ${form.starting_location || "Origin"} to ${destLabel}, followed by hotel check-in and fresh-up.`);
-                    if (placeNames.length > 0) bullets.push(`Afternoon sightseeing covering ${placeNames.join(", ")}.`);
-                    if (dayHotel) bullets.push(`Evening leisure, dinner, and overnight stay at ${dayHotel.name}.`);
-                  } else if (isLast) {
-                    bullets.push(`After breakfast, check out from the hotel${placeNames.length > 0 ? ` and visit ${placeNames.join(", ")}` : ""}.`);
-                    bullets.push(`Proceed for your return journey to ${form.starting_location || "Home"} with wonderful memories.`);
-                  } else {
-                    bullets.push(`After breakfast, proceed for full-day sightseeing in ${destLabel}${placeNames.length > 0 ? ` covering ${placeNames.join(", ")}` : ""}.`);
-                    if (dayHotel) bullets.push(`Evening return to ${dayHotel.name} for dinner and overnight stay.`);
-                  }
+                  const destLabel = form.destination_name || "Destination";
+                  const dayTitle =
+                    dayNum === 1
+                      ? `Arrival in ${destLabel}`
+                      : isLast
+                      ? `Departure from ${destLabel}`
+                      : "Local Sightseeing";
                   return {
                     day_number: dayNum,
-                    title: isLast ? "Departure & Return" : dayPlaces[0]?.destination_name ? `${dayPlaces[0].destination_name} Sightseeing` : `Day ${dayNum}`,
+                    title: dayTitle,
+                    starting_location: dayNum === 1 ? (form.starting_location || "") : destLabel,
                     date: "",
-                    activities_summary: bullets.join("\n"),
+                    activities_summary: "",
                     breakfast_details: dayNum > 1 ? "Breakfast" : "",
-                    lunch_details: "Lunch",
+                    lunch_details: "",
                     dinner_details: isLast ? "" : "Dinner",
-                    night_stay: dayHotel ? `${dayHotel.name}${(dayHotel as any).city ? ` (${(dayHotel as any).city})` : ""}` : "",
-                    hotel_checkin: dayHotel ? `Check-in: ${dayHotel.name}` : "",
+                    night_stay: "",
+                    hotel_checkin: "",
                     pickup_details: "",
                     transfer_details: "",
-                    places: dayPlaces.map((p: any, pIdx: number) => ({
-                      place: p.id,
-                      name: p.name,
-                      description: p.description || "",
-                      duration: p.default_duration || "1.5 hrs",
-                      notes: pIdx < Math.ceil(dayPlaces.length / 2) ? "Morning" : pIdx === dayPlaces.length - 1 ? "Evening" : "Afternoon",
-                      sort_order: pIdx,
-                    })),
+                    places: [],
                     transit_legs: [],
                   };
                 });
