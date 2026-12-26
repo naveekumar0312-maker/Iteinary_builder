@@ -184,6 +184,8 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [dayPlanFormat, setDayPlanFormat] = useState<Record<number, "keypoints" | "paragraph">>({});
   const [hotelSectionOpen, setHotelSectionOpen] = useState<Record<number, boolean>>({});
   const [dayHotelMeta, setDayHotelMeta] = useState<Record<number, { hotelId: number | null; hotelName: string; season: "season" | "off_season"; category: string; mealPlan: string; nights: number; rate: number; sharings: { basis: string; rooms: number }[] }>>({});
+  const [transportSectionOpen, setTransportSectionOpen] = useState<Record<number, boolean>>({});
+  const [dayTransportMeta, setDayTransportMeta] = useState<Record<number, { vehicleId: number | null; vehicleName: string; dayCost: number; note: string }>>({});
   const [selectedAutoVehicleId, setSelectedAutoVehicleId] = useState("");
   const [hotelStarFilter, setHotelStarFilter] = useState("");
   const [hotelSeasonMode, setHotelSeasonMode] = useState<"season" | "off_season">("season");
@@ -2139,6 +2141,121 @@ export const ItineraryBuilderPage: React.FC = () => {
                                   )}
                                 </div>
                               ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* TRIP TRANSPORT & COSTING Collapsible Card */}
+                {!(day.day_number === 0 || day.title === "Return Transit") && (() => {
+                  const isTransOpen = !!transportSectionOpen[dIdx];
+                  const firstV: any = form.vehicles?.[0];
+                  const masterFirstV: any = vehicles.find((x: any) => x.id === firstV?.vehicle || x.name === firstV?.vehicle_name);
+                  const tMeta = dayTransportMeta[dIdx] || {
+                    vehicleId: firstV?.vehicle || masterFirstV?.id || null,
+                    vehicleName: firstV?.vehicle_name || masterFirstV?.name || "",
+                    dayCost: Number(masterFirstV?.day_rent || masterFirstV?.base_price || 0),
+                    note: firstV?.vehicle_name || masterFirstV?.name || "",
+                  };
+                  const totalDaysCount = Math.max(1, Number(form.number_of_days || form.days.length || 1));
+                  const tripTransportTotal = Number(tMeta.dayCost || 0) * totalDaysCount;
+                  return (
+                    <div className="col-12 mt-2">
+                      <div className="rounded border bg-white overflow-hidden" style={{ borderLeft: "4px solid #D97706" }}>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setTransportSectionOpen((prev) => ({ ...prev, [dIdx]: !isTransOpen }))}
+                          className="d-flex justify-content-between align-items-center px-3 py-2"
+                          style={{ cursor: "pointer", background: "#FFFBEB" }}
+                        >
+                          <div className="d-flex align-items-center gap-2 fw-bold" style={{ fontSize: "0.78rem", color: "#78350F", letterSpacing: "0.3px" }}>
+                            <i className={`bi ${isTransOpen ? "bi-chevron-up" : "bi-chevron-right"}`} style={{ color: "#D97706" }} />
+                            TRIP TRANSPORT &amp; COSTING
+                          </div>
+                          {tMeta.vehicleName && (
+                            <span className="badge rounded-pill bg-white border px-3 py-1 fw-semibold" style={{ color: "#92400E", borderColor: "#FDE68A", fontSize: "0.74rem" }}>
+                              {tMeta.vehicleName} &middot; {formatINR(tMeta.dayCost)}/day
+                            </span>
+                          )}
+                        </div>
+                        {isTransOpen && (
+                          <div className="p-3 border-top">
+                            <div className="row g-2 mb-3">
+                              <div className="col-md-4">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>VEHICLE</label>
+                                <select
+                                  className="form-select form-select-sm"
+                                  value={tMeta.vehicleId ? String(tMeta.vehicleId) : ""}
+                                  onChange={(e) => {
+                                    const mv: any = vehicles.find((x: any) => String(x.id) === e.target.value);
+                                    if (!mv) return;
+                                    setDayTransportMeta((prev) => ({
+                                      ...prev,
+                                      [dIdx]: {
+                                        vehicleId: mv.id,
+                                        vehicleName: mv.name,
+                                        dayCost: Number(mv.day_rent || mv.base_price || 0),
+                                        note: mv.name,
+                                      },
+                                    }));
+                                  }}
+                                >
+                                  <option value="">Select Vehicle...</option>
+                                  {vehicles.map((v: any) => (
+                                    <option key={v.id} value={String(v.id)}>{v.name}</option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="col-md-4">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>ONE DAY TRANSPORT COST (₹)</label>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  className="form-control form-control-sm"
+                                  value={tMeta.dayCost}
+                                  onChange={(e) => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, dayCost: Number(e.target.value || 0) } }))}
+                                />
+                              </div>
+                              <div className="col-md-4">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>TRANSPORT NOTE</label>
+                                <input
+                                  className="form-control form-control-sm"
+                                  value={tMeta.note}
+                                  onChange={(e) => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, note: e.target.value } }))}
+                                />
+                              </div>
+                            </div>
+                            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 rounded border" style={{ background: "#FFFBEB", borderColor: "#FDE68A" }}>
+                              <span className="fw-bold" style={{ color: "#92400E", fontSize: "0.85rem" }}>
+                                Day transport total: {formatINR(tripTransportTotal)}
+                              </span>
+                              <button
+                                type="button"
+                                className="btn btn-sm text-white fw-semibold"
+                                style={{ background: "#D97706" }}
+                                onClick={() => {
+                                  const mv: any = vehicles.find((x: any) => x.id === tMeta.vehicleId);
+                                  const nextV = [...(form.vehicles || [])];
+                                  nextV[0] = {
+                                    ...(nextV[0] || {}),
+                                    vehicle: tMeta.vehicleId,
+                                    vehicle_type: mv?.vehicle_type || nextV[0]?.vehicle_type || "Car",
+                                    vehicle_name: tMeta.vehicleName,
+                                    seating_capacity: mv?.seating_capacity || nextV[0]?.seating_capacity || 4,
+                                    pickup_location: nextV[0]?.pickup_location || form.starting_location || "",
+                                    drop_location: nextV[0]?.drop_location || form.starting_location || "",
+                                    transportation_details: tMeta.note,
+                                    transport_price: String(tripTransportTotal),
+                                  } as any;
+                                  setForm((prev) => ({ ...prev, vehicles: nextV }));
+                                }}
+                              >
+                                Apply transport total to quote
+                              </button>
                             </div>
                           </div>
                         )}
