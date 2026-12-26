@@ -1275,29 +1275,25 @@ export const ItineraryBuilderPage: React.FC = () => {
             </div>
             <div className="col-md-2">
               <label className="form-label small fw-medium">
-                {form.travel_type === "School/College Tour"
+                {form.travel_type?.startsWith("School/College")
                   ? "Students"
-                  : form.travel_type === "Corporate Tour"
+                  : form.travel_type?.startsWith("Corporate")
                   ? "Employees"
-                  : form.travel_type === "Honeymoon Tour"
-                  ? "Couple / Adults"
-                  : form.travel_type === "Group Tour"
-                  ? "Group Members"
-                  : form.travel_type === "Adventure Trip"
-                  ? "Participants"
+                  : form.travel_type === "Friends"
+                  ? "Friends"
                   : "Adults"}
               </label>
               <input type="number" min={1} className="form-control form-control-sm" value={form.adults} onChange={(e) => setForm({ ...form, adults: Number(e.target.value) })} />
             </div>
-            {!["Honeymoon Tour", "Corporate Tour"].includes(form.travel_type) && (
+            {(form.travel_type?.startsWith("School/College") || form.travel_type?.startsWith("Family")) && (
               <div className="col-md-2">
                 <label className="form-label small fw-medium">
-                  {form.travel_type === "School/College Tour" ? "Teachers / Staffs" : "Children"}
+                  {form.travel_type?.startsWith("School/College") ? "Teachers / Staffs" : "Children"}
                 </label>
                 <input type="number" min={0} className="form-control form-control-sm" value={form.children} onChange={(e) => setForm({ ...form, children: Number(e.target.value) })} />
               </div>
             )}
-            {form.travel_type === "Family Tour" && (
+            {form.travel_type?.startsWith("Family") && (
               <div className="col-md-2">
                 <label className="form-label small fw-medium">Infants</label>
                 <input type="number" min={0} className="form-control form-control-sm" value={form.infants} onChange={(e) => setForm({ ...form, infants: Number(e.target.value) })} />
@@ -1313,7 +1309,21 @@ export const ItineraryBuilderPage: React.FC = () => {
                   { value: "Family Tours", label: "Family Tours" },
                   { value: "Friends", label: "Friends" },
                 ]}
-                onChange={(val) => setForm({ ...form, travel_type: val })}
+                onChange={(val) => {
+                  const t = String(val);
+                  const summary = t.startsWith("School/College")
+                    ? `${form.adults} Students${form.children ? `, ${form.children} Teachers` : ""}`
+                    : t.startsWith("Corporate")
+                    ? `${form.adults} Employees`
+                    : t === "Friends"
+                    ? `${form.adults} Friends`
+                    : `${form.adults} Adults${form.children ? `, ${form.children} Children` : ""}${form.infants ? `, ${form.infants} Infants` : ""}`;
+                  setForm({
+                    ...form,
+                    travel_type: t,
+                    cost: { ...form.cost, passengers_summary: summary },
+                  });
+                }}
               />
             </div>
             <div className="col-md-4">
