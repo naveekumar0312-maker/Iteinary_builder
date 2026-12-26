@@ -2221,6 +2221,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                   </div>
                   )}
                 </div>
+                  <div className="d-none">
                   <label className="form-label small mb-1 d-block">Meals Included</label>
                   <div className="d-flex flex-wrap gap-3 pt-1">
                     {[
@@ -2266,6 +2267,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                         Without Food
                       </label>
                     </div>
+                  </div>
                   </div>
                 </div>
                 <div className="d-none">
@@ -2466,7 +2468,7 @@ export const ItineraryBuilderPage: React.FC = () => {
               </div>
 
               {!(day.day_number === 0 || day.title === "Return Transit") && (
-              <div className="bg-light rounded p-3 mt-3 mb-2">
+              <div className="d-none">
                 <div className="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
                   <span className="small fw-bold text-navy">Sightseeing Places ({day.places.length})</span>
                   <div className="d-flex flex-wrap gap-2">
