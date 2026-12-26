@@ -374,6 +374,16 @@
             <div style="font-size:9px;font-weight:700;">{{ data.tariff.passengers_summary|default:"Custom Pax" }}</div>
           </div>
         </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #E2E8F0;">
+          <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
+            <div style="font-size:6.5px;font-weight:700;color:#64748B;">STARTING LOCATION</div>
+            <div style="font-size:9px;font-weight:700;">{{ data.trip.starting_location|default:"-" }}</div>
+          </div>
+          <div style="padding:6px 12px;">
+            <div style="font-size:6.5px;font-weight:700;color:#64748B;">TRAVEL TYPE</div>
+            <div style="font-size:9px;font-weight:700;">{{ data.trip.travel_type|default:"Custom Tour" }}</div>
+          </div>
+        </div>
         <div style="background:#FACC15;padding:4px 12px;font-size:7.5px;font-weight:800;letter-spacing:0.5px;">ITINERARY PASS</div>
         <div style="padding:6px 12px;font-size:7.5px;line-height:1.45;color:#334155;">
           <div><strong>CODE:</strong> {{ data.trip.itinerary_code|default:"NEO-TRIP" }} &nbsp;|&nbsp; <strong>NAME:</strong> {{ data.trip.customer_name|default:"Guest" }}</div>
@@ -387,22 +397,6 @@
   {% if data.trip.welcome_message %}
     <div class="welcome-box">{{ data.trip.welcome_message }}</div>
   {% endif %}
-
-  <!-- Trip Overview -->
-  <div class="section">
-    <div class="section-header" style="justify-content:space-between;">
-      <div style="display:flex;align-items:center;gap:8px;"><span class="section-bar"></span><span class="section-title">Trip Overview</span></div>
-      {% if data.trip.itinerary_code %}<span style="font-size:9px;font-weight:700;color:var(--primary);background:#F1F5F9;padding:2px 8px;border-radius:4px;">Ref: {{ data.trip.itinerary_code }}</span>{% endif %}
-    </div>
-    <div class="overview-grid">
-      <div class="overview-item"><div class="overview-label">Starting Location</div><div class="overview-val">{{ data.trip.starting_location|default:"-" }}</div></div>
-      <div class="overview-item"><div class="overview-label">Destination</div><div class="overview-val">{{ data.trip.destination_name|default:"-" }}</div></div>
-      <div class="overview-item"><div class="overview-label">Duration</div><div class="overview-val">{% if data.trip.number_of_nights == 0 %}One-Day Tour{% else %}{{ data.trip.number_of_nights }} Nights / {{ data.trip.number_of_days }} Days{% endif %}</div></div>
-      <div class="overview-item"><div class="overview-label">Travel Dates</div><div class="overview-val">{% if data.trip.start_date %}{{ data.trip.start_date }} - {{ data.trip.end_date|default:"" }}{% else %}Flexible / On Request{% endif %}</div></div>
-      <div class="overview-item"><div class="overview-label">Passengers</div><div class="overview-val">{{ data.tariff.passengers_summary }}</div></div>
-      <div class="overview-item"><div class="overview-label">Travel Type</div><div class="overview-val">{{ data.trip.travel_type|default:"Custom Tour" }}</div></div>
-    </div>
-  </div>
 
   <!-- 2. Day-wise Itinerary -->
   {% if data.days %}
