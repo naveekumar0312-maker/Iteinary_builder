@@ -1761,14 +1761,33 @@ export const ItineraryBuilderPage: React.FC = () => {
                                   <input
                                     type="checkbox"
                                     checked={fmt === "keypoints"}
-                                    onChange={() => setDayPlanFormat((prev) => ({ ...prev, [dIdx]: "keypoints" }))}
+                                    onChange={() => {
+                                      setDayPlanFormat((prev) => ({ ...prev, [dIdx]: "keypoints" }));
+                                      if ((day.places || []).length > 0) {
+                                        const text = (day.places || [])
+                                          .map((np: any) => `• ${np.name}${np.description ? ` — ${np.description}` : ""}`)
+                                          .join("\n");
+                                        updateDay(dIdx, { activities_summary: text });
+                                      }
+                                    }}
                                   /> Keypoints
                                 </label>
                                 <label className="d-flex align-items-center gap-1" style={{ cursor: "pointer" }}>
                                   <input
                                     type="checkbox"
                                     checked={fmt === "paragraph"}
-                                    onChange={() => setDayPlanFormat((prev) => ({ ...prev, [dIdx]: "paragraph" }))}
+                                    onChange={() => {
+                                      setDayPlanFormat((prev) => ({ ...prev, [dIdx]: "paragraph" }));
+                                      if ((day.places || []).length > 0) {
+                                        const text =
+                                          "Sightseeing covering " +
+                                          (day.places || [])
+                                            .map((np: any) => `${np.name}${np.description ? ` (${np.description})` : ""}`)
+                                            .join(", ") +
+                                          ".";
+                                        updateDay(dIdx, { activities_summary: text });
+                                      }
+                                    }}
                                   /> Paragraph
                                 </label>
                               </div>
