@@ -239,6 +239,23 @@ export const ItineraryBuilderPage: React.FC = () => {
   }, [form.vehicles, vehicles]);
 
   useEffect(() => {
+    const t = String(form.travel_type || "");
+    const a = Number(form.adults || 0);
+    const c = Number(form.children || 0);
+    const inf = Number(form.infants || 0);
+    const summary = t.startsWith("School/College")
+      ? `${a} Students${c ? `, ${c} Teachers` : ""}`
+      : t.startsWith("Corporate")
+      ? `${a} Employees`
+      : t === "Friends"
+      ? `${a} Friends`
+      : `${a} Adults${c ? `, ${c} Children` : ""}${inf ? `, ${inf} Infants` : ""}`;
+    if (form.cost?.passengers_summary !== summary) {
+      setForm((prev) => ({ ...prev, cost: { ...prev.cost, passengers_summary: summary } }));
+    }
+  }, [form.adults, form.children, form.infants, form.travel_type]);
+
+  useEffect(() => {
     if (form.start_date && form.days.some((d) => !d.date)) {
       const baseDate = new Date(form.start_date);
       if (!isNaN(baseDate.getTime())) {
