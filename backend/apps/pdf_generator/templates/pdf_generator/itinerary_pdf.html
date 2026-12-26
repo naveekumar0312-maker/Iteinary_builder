@@ -300,39 +300,21 @@
   </style>
 </head>
 <body class="pdf-mode-{{ page_mode|default:'auto' }} tpl-{{ data.template_slug|default:'editorial-navy' }}">
-  <!-- Header -->
-  <div class="header-bar">
-    <div class="brand-left">
+  <!-- Page 1: Full-Bleed Cover + Boarding Pass -->
+  <div style="position:relative;min-height:252mm;border-radius:12px;overflow:hidden;background:{% if data.trip.cover_image %}url('{{ data.trip.cover_image }}') center/cover no-repeat{% else %}linear-gradient(135deg,#0F2342 0%,#1E3A8A 100%){% endif %};padding:26px;display:flex;flex-direction:column;justify-content:flex-start;">
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,35,66,0.45) 0%,rgba(15,35,66,0.25) 50%,rgba(15,35,66,0.65) 100%);"></div>
+    <div style="position:relative;z-index:2;">
       {% if data.company.logo %}
-        <img class="brand-logo" src="{{ data.company.logo }}" alt="{{ data.company.company_name }}" />
+        <div style="display:inline-block;background:#FFFFFF;padding:8px 14px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,0.18);margin-bottom:22px;">
+          <img src="{{ data.company.logo }}" alt="{{ data.company.company_name }}" style="height:42px;object-fit:contain;display:block;" />
+        </div>
       {% endif %}
-      <div class="brand-meta">
-        <div class="brand-name">{{ data.company.company_name }}</div>
-        {% if data.company.tagline %}<div class="brand-tagline">{{ data.company.tagline }}</div>{% endif %}
-        {% if data.company.legal_entity_name %}<div class="brand-legal">{{ data.company.legal_entity_name }}</div>{% endif %}
+      <div style="font-size:28px;font-weight:900;color:#FACC15;text-transform:uppercase;letter-spacing:1px;text-shadow:0 2px 10px rgba(0,0,0,0.45);line-height:1.1;">
+        {{ data.trip.destination_name|default:data.trip.title }}
       </div>
-    </div>
-    <div class="brand-right">
-      {% for svc in data.company.services_summary %}
-        <div>{{ svc }}</div>
-      {% endfor %}
-      {% if data.company.gstin %}<div class="gstin">GSTIN: {{ data.company.gstin }}</div>{% endif %}
-      {% if data.trip.followup_person %}<div class="followup">Advisor: {{ data.trip.followup_person }}</div>{% endif %}
-    </div>
-  </div>
-
-  <!-- Hero -->
-  <div class="hero-card">
-    {% if data.trip.cover_image %}
-      <div class="hero-img-wrap">
-        <img class="hero-img" src="{{ data.trip.cover_image }}" alt="{{ data.trip.title }}" />
-        <div class="hero-scrim"></div>
-        <div class="hero-overlay-badge">{% if data.trip.number_of_nights == 0 %}One-Day Tour (Same-Day Return){% else %}{{ data.trip.number_of_nights }} Nights / {{ data.trip.number_of_days }} Days{% endif %} &bull; {{ data.trip.travel_type }}</div>
+      <div style="font-size:15px;font-weight:800;color:#FDE047;text-transform:uppercase;letter-spacing:1.2px;margin-top:4px;text-shadow:0 2px 8px rgba(0,0,0,0.45);">
+        {% if data.trip.number_of_nights == 0 %}ONE-DAY TOUR{% else %}{{ data.trip.number_of_nights }} NIGHTS / {{ data.trip.number_of_days }} DAYS{% endif %}
       </div>
-    {% endif %}
-    <div class="hero-content">
-      <div class="hero-title">{{ data.trip.title }}</div>
-      {% if data.trip.short_description %}<div class="hero-sub">{{ data.trip.short_description }}</div>{% endif %}
 
       <!-- Boarding Pass / Ticket Stub -->
       <div style="margin-top:14px;background:#FFFFFF;border-radius:12px;border:2px solid #0F2342;overflow:hidden;max-width:360px;box-shadow:0 8px 24px rgba(0,0,0,0.22);color:#0F2342;">
@@ -398,9 +380,28 @@
     <div class="welcome-box">{{ data.trip.welcome_message }}</div>
   {% endif %}
 
-  <!-- 2. Day-wise Itinerary -->
+  <!-- 2. Day-wise Itinerary (Page 2) -->
   {% if data.days %}
   <div class="section" style="page-break-before: always; break-before: page;">
+    <div class="header-bar" style="margin-bottom:14px;">
+      <div class="brand-left">
+        {% if data.company.logo %}
+          <img class="brand-logo" src="{{ data.company.logo }}" alt="{{ data.company.company_name }}" />
+        {% endif %}
+        <div class="brand-meta">
+          <div class="brand-name">{{ data.company.company_name }}</div>
+          {% if data.company.tagline %}<div class="brand-tagline">{{ data.company.tagline }}</div>{% endif %}
+          {% if data.company.legal_entity_name %}<div class="brand-legal">{{ data.company.legal_entity_name }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="brand-right">
+        {% for svc in data.company.services_summary %}
+          <div>{{ svc }}</div>
+        {% endfor %}
+        {% if data.company.gstin %}<div class="gstin">GSTIN: {{ data.company.gstin }}</div>{% endif %}
+        {% if data.trip.followup_person %}<div class="followup">Advisor: {{ data.trip.followup_person }}</div>{% endif %}
+      </div>
+    </div>
     <div class="section-header"><span class="section-bar"></span><span class="section-title">Day-wise Itinerary</span></div>
     <div class="days-grid">
     {% for day in data.days %}
