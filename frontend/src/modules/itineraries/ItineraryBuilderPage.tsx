@@ -169,7 +169,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [step, setStep] = useState(0);
   const [destDropdownOpen, setDestDropdownOpen] = useState(false);
   const [destSearch, setDestSearch] = useState("");
-  const [showTimingMode, setShowTimingMode] = useState(false);
+  const showTimingMode = false;
   const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 0: true });
   const [sbOpen, setSbOpen] = useState<{ dayIdx: number; mode: 1 | 2 | 3 } | null>(null);
   const [sbPickup, setSbPickup] = useState("Airport");
