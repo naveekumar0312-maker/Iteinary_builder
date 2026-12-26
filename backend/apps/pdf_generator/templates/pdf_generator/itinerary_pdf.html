@@ -346,7 +346,7 @@
             <div style="font-size:9px;font-weight:700;">{{ data.trip.number_of_nights }}N / {{ data.trip.number_of_days }}D</div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:2px dashed #0F2342;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #E2E8F0;">
           <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
             <div style="font-size:6.5px;font-weight:700;color:#64748B;">END DATE</div>
             <div style="font-size:9px;font-weight:700;">{{ data.trip.end_date|default:"Flexible" }}</div>
@@ -356,7 +356,7 @@
             <div style="font-size:9px;font-weight:700;">{{ data.tariff.passengers_summary|default:"Custom Pax" }}</div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #E2E8F0;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:2px dashed #0F2342;">
           <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
             <div style="font-size:6.5px;font-weight:700;color:#64748B;">STARTING LOCATION</div>
             <div style="font-size:9px;font-weight:700;">{{ data.trip.starting_location|default:"-" }}</div>
@@ -366,7 +366,10 @@
             <div style="font-size:9px;font-weight:700;">{{ data.trip.travel_type|default:"Custom Tour" }}</div>
           </div>
         </div>
-        <div style="background:#FACC15;padding:4px 12px;font-size:7.5px;font-weight:800;letter-spacing:0.5px;">ITINERARY PASS</div>
+        <div style="background:#FACC15;padding:5px 12px;">
+          <div style="font-size:9px;font-weight:800;letter-spacing:0.5px;">TRIP SUMMARY</div>
+          <div style="font-size:6.5px;font-style:italic;font-weight:700;">ITINERARY PASS</div>
+        </div>
         <div style="padding:6px 12px;font-size:7.5px;line-height:1.45;color:#334155;">
           <div><strong>CODE:</strong> {{ data.trip.itinerary_code|default:"NEO-TRIP" }} &nbsp;|&nbsp; <strong>NAME:</strong> {{ data.trip.customer_name|default:"Guest" }}</div>
           <div><strong>TRIP:</strong> {{ data.trip.destination_name }} ({{ data.trip.number_of_nights }}N/{{ data.trip.number_of_days }}D)</div>
