@@ -1551,7 +1551,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                       Tourist Places / Sightseeing (click to add / remove):
                     </div>
                     <div className="d-flex flex-wrap gap-1">
-                      {places
+                      {touristPlaces
                         .filter((p: any) => {
                           const tokens = (form.destination_name || "").split(/\s*[-–,]\s*/).map((s) => s.trim().toLowerCase()).filter(Boolean);
                           if (tokens.length === 0) return true;
@@ -1584,7 +1584,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                                 const nextSummary = nextPlaces
                                   .map((np: any) => `• ${np.name}${np.description ? ` — ${np.description}` : ""}`)
                                   .join("\n");
-                                updateDay(dIdx, { places: nextPlaces, activities_summary: nextSummary });
+                                updateDay(dIdx, { places: nextPlaces as any, activities_summary: nextSummary });
                               }}
                             >
                               {isAdded ? `✓ ${p.name}` : `+ ${p.name}`}
