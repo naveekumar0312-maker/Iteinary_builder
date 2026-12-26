@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    @page :first { margin: 0; }
     :root {
       --primary: #0F2342;
       --accent: #0D9488;
@@ -301,7 +302,7 @@
 </head>
 <body class="pdf-mode-{{ page_mode|default:'auto' }} tpl-{{ data.template_slug|default:'editorial-navy' }}">
   <!-- Page 1: Full-Bleed Cover + Boarding Pass -->
-  <div style="position:relative;min-height:252mm;border-radius:12px;overflow:hidden;background:{% if data.trip.cover_image %}url('{{ data.trip.cover_image }}') center/cover no-repeat{% else %}linear-gradient(135deg,#0F2342 0%,#1E3A8A 100%){% endif %};padding:26px;display:flex;flex-direction:column;justify-content:flex-start;">
+  <div style="position:relative;min-height:297mm;border-radius:0;overflow:hidden;background:{% if data.trip.cover_image %}url('{{ data.trip.cover_image }}') center/cover no-repeat{% else %}linear-gradient(135deg,#0F2342 0%,#1E3A8A 100%){% endif %};padding:34px;display:flex;flex-direction:column;justify-content:flex-start;">
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,35,66,0.45) 0%,rgba(15,35,66,0.25) 50%,rgba(15,35,66,0.65) 100%);"></div>
     <div style="position:relative;z-index:2;">
       {% if data.company.logo %}
