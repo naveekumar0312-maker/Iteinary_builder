@@ -186,6 +186,8 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [dayHotelMeta, setDayHotelMeta] = useState<Record<number, { hotelId: number | null; hotelName: string; season: "season" | "off_season"; category: string; mealPlan: string; nights: number; rate: number; sharings: { basis: string; rooms: number }[] }>>({});
   const [transportSectionOpen, setTransportSectionOpen] = useState<Record<number, boolean>>({});
   const [dayTransportMeta, setDayTransportMeta] = useState<Record<number, { vehicleId: number | null; vehicleName: string; dayCost: number; note: string }>>({});
+  const [actSectionOpen, setActSectionOpen] = useState<Record<number, boolean>>({});
+  const [dayActivities, setDayActivities] = useState<Record<number, { name: string; adultPrice: number; childPrice: number }[]>>({});
   const [selectedAutoVehicleId, setSelectedAutoVehicleId] = useState("");
   const [hotelStarFilter, setHotelStarFilter] = useState("");
   const [hotelSeasonMode, setHotelSeasonMode] = useState<"season" | "off_season">("season");
@@ -2256,6 +2258,143 @@ export const ItineraryBuilderPage: React.FC = () => {
                               >
                                 Apply transport total to quote
                               </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* ACTIVITIES Collapsible Card */}
+                {!(day.day_number === 0 || day.title === "Return Transit") && (() => {
+                  const isActOpen = actSectionOpen[dIdx] ?? true;
+                  const acts = dayActivities[dIdx] || [];
+                  const adultsCount = Math.max(0, Number(form.adults || 0));
+                  const childrenCount = Math.max(0, Number(form.children || 0));
+                  const dayActTotal = acts.reduce(
+                    (s, a) => s + Number(a.adultPrice || 0) * adultsCount + Number(a.childPrice || 0) * childrenCount,
+                    0
+                  );
+                  const updateDayActs = (nextActs: typeof acts) => {
+                    const nextMap = { ...dayActivities, [dIdx]: nextActs };
+                    setDayActivities(nextMap);
+                    const allActTotal = Object.values(nextMap).reduce(
+                      (sum, list) =>
+                        sum +
+                        list.reduce(
+                          (s, a) => s + Number(a.adultPrice || 0) * adultsCount + Number(a.childPrice || 0) * childrenCount,
+                          0
+                        ),
+                      0
+                    );
+                    setForm((prev) => ({
+                      ...prev,
+                      cost: { ...prev.cost, additional_activities_cost: String(allActTotal) },
+                    }));
+                  };
+                  return (
+                    <div className="col-12 mt-2">
+                      <div className="rounded border bg-white overflow-hidden" style={{ borderLeft: "4px solid #7C3AED" }}>
+                        <div className="d-flex justify-content-between align-items-center px-3 py-2 bg-light">
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => setActSectionOpen((prev) => ({ ...prev, [dIdx]: !isActOpen }))}
+                            className="d-flex align-items-center gap-2 fw-bold text-navy"
+                            style={{ cursor: "pointer", fontSize: "0.78rem", letterSpacing: "0.3px" }}
+                          >
+                            ACTIVITIES
+                            <span className="badge rounded-pill bg-primary-subtle text-primary" style={{ fontSize: "0.7rem" }}>{acts.length}</span>
+                            <i className={`bi ${isActOpen ? "bi-chevron-up" : "bi-chevron-down"} text-primary`} />
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn-sm text-white fw-semibold"
+                            style={{ background: "#7C3AED", fontSize: "0.75rem" }}
+                            onClick={() => {
+                              setActSectionOpen((prev) => ({ ...prev, [dIdx]: true }));
+                              updateDayActs([...acts, { name: "", adultPrice: 0, childPrice: 0 }]);
+                            }}
+                          >
+                            + Add Activity
+                          </button>
+                        </div>
+                        {isActOpen && acts.length > 0 && (
+                          <div className="p-3 border-top">
+                            {acts.map((act, aIdx) => {
+                              const adultSub = Number(act.adultPrice || 0) * adultsCount;
+                              const childSub = Number(act.childPrice || 0) * childrenCount;
+                              return (
+                                <div key={aIdx} className="row g-2 align-items-end p-2 rounded border mb-2 bg-white">
+                                  <div className="col-md-5">
+                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>ACTIVITY NAME</label>
+                                    <input
+                                      className="form-control form-control-sm"
+                                      placeholder="e.g. Scuba Diving / Water Sports"
+                                      value={act.name}
+                                      onChange={(e) => {
+                                        const next = [...acts];
+                                        next[aIdx] = { ...next[aIdx], name: e.target.value };
+                                        updateDayActs(next);
+                                      }}
+                                    />
+                                  </div>
+                                  <div className="col-md-3">
+                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>ADULT PRICE (INR)</label>
+                                    <div className="input-group input-group-sm">
+                                      <input
+                                        type="number"
+                                        min={0}
+                                        className="form-control"
+                                        value={act.adultPrice}
+                                        onChange={(e) => {
+                                          const next = [...acts];
+                                          next[aIdx] = { ...next[aIdx], adultPrice: Number(e.target.value || 0) };
+                                          updateDayActs(next);
+                                        }}
+                                      />
+                                      <span className="input-group-text">× {adultsCount}</span>
+                                      <span className="input-group-text fw-bold">= {adultSub.toLocaleString("en-IN")}</span>
+                                    </div>
+                                  </div>
+                                  <div className="col-md-3">
+                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>CHILDREN PRICE (INR)</label>
+                                    <div className="input-group input-group-sm">
+                                      <input
+                                        type="number"
+                                        min={0}
+                                        className="form-control"
+                                        value={act.childPrice}
+                                        onChange={(e) => {
+                                          const next = [...acts];
+                                          next[aIdx] = { ...next[aIdx], childPrice: Number(e.target.value || 0) };
+                                          updateDayActs(next);
+                                        }}
+                                      />
+                                      <span className="input-group-text">× {childrenCount}</span>
+                                      <span className="input-group-text fw-bold">= {childSub.toLocaleString("en-IN")}</span>
+                                    </div>
+                                  </div>
+                                  <div className="col-md-1">
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-outline-danger w-100"
+                                      onClick={() => updateDayActs(acts.filter((_, i) => i !== aIdx))}
+                                    >
+                                      ×
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                            <div className="d-flex flex-wrap justify-content-between align-items-center px-3 py-2 rounded border" style={{ background: "#F5F3FF", borderColor: "#DDD6FE" }}>
+                              <span className="small fw-semibold text-navy">
+                                Calculated for {adultsCount} Adult(s) &amp; {childrenCount} Child(ren)
+                              </span>
+                              <span className="small fw-bold" style={{ color: "#6D28D9" }}>
+                                Day Activities Total: INR {dayActTotal.toFixed(2)}
+                              </span>
                             </div>
                           </div>
                         )}
