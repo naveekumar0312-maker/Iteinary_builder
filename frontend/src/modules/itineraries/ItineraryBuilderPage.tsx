@@ -2268,11 +2268,11 @@ export const ItineraryBuilderPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <div className={day.day_number === 0 || day.title === "Return Transit" ? "d-none" : "col-md-4 mb-2"}>
+                <div className="d-none">
                   <label className="form-label small mb-1">Night Stay</label>
                   <input className="form-control form-control-sm" value={day.night_stay} onChange={(e) => updateDay(dIdx, { night_stay: e.target.value })} />
                 </div>
-                <div className="col-md-8 mt-2">
+                <div className="d-none">
                   <label className="form-label small mb-2 d-block">Night Stay Hotel (Master or Custom)</label>
                   <div className="d-flex flex-wrap gap-2 align-items-center">
                     <CustomSelect
