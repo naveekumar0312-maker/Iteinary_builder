@@ -1499,6 +1499,101 @@ export const ItineraryBuilderPage: React.FC = () => {
                   <label className="form-label small mb-0">Date</label>
                   <CustomDatePicker value={day.date || ""} onChange={(val) => updateDay(dIdx, { date: val || null })} />
                 </div>
+                <div className="col-12">
+                  <div className="d-flex flex-wrap gap-1 mb-2">
+                    {[
+                      { label: "+ Arrival", val: `Arrival in ${day.starting_location || form.destination_name || "Destination"}` },
+                      { label: "+ Leisure", val: "Day at Leisure" },
+                      { label: "+ Sightseeing", val: `${day.starting_location || form.destination_name || "Local"} Sightseeing` },
+                      { label: "+ Stay", val: `Overnight Stay in ${day.starting_location || form.destination_name || "Hotel"}` },
+                      { label: "+ Departure", val: `Departure from ${day.starting_location || form.destination_name || "Destination"}` },
+                    ].map((chip) => (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        className="btn btn-sm btn-outline-secondary py-0 px-2"
+                        style={{ fontSize: "0.75rem" }}
+                        onClick={() => updateDay(dIdx, { title: chip.val })}
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="d-flex flex-wrap align-items-center gap-2 p-2 rounded border bg-light mb-2" style={{ borderLeft: "4px solid #7C3AED" }}>
+                    <span className="fw-bold text-navy" style={{ fontSize: "0.72rem", letterSpacing: "0.4px" }}>QUICK SENTENCE BUILDER:</span>
+                    {[
+                      {
+                        label: "1. Arrival + Sightseeing",
+                        text: `• Arrive at ${day.starting_location || form.destination_name || "destination"} and transfer to hotel.\n• Afternoon local sightseeing and evening leisure.`,
+                      },
+                      {
+                        label: "2. Sightseeing / Departure Drop",
+                        text: `• After breakfast, check out from hotel and proceed for local sightseeing.\n• Evening drop at ${form.starting_location || "pickup point"} for return journey.`,
+                      },
+                      {
+                        label: "3. Arrival + Leisure",
+                        text: `• Arrive and check in at the hotel.\n• Rest of the day free for leisure and local exploration.`,
+                      },
+                    ].map((tpl) => (
+                      <button
+                        key={tpl.label}
+                        type="button"
+                        className="btn btn-sm btn-outline-primary py-0 px-2"
+                        style={{ fontSize: "0.75rem" }}
+                        onClick={() => updateDay(dIdx, { activities_summary: tpl.text })}
+                      >
+                        {tpl.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="p-2 rounded border bg-white">
+                    <div className="small fw-semibold text-navy mb-2">
+                      Tourist Places / Sightseeing (click to add / remove):
+                    </div>
+                    <div className="d-flex flex-wrap gap-1">
+                      {places
+                        .filter((p: any) => {
+                          const tokens = (form.destination_name || "").split(/\s*[-–,]\s*/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+                          if (tokens.length === 0) return true;
+                          return tokens.some((t) => (p.destination_name || "").toLowerCase().includes(t));
+                        })
+                        .slice(0, 24)
+                        .map((p: any) => {
+                          const isAdded = (day.places || []).some((dp: any) => dp.place === p.id || dp.name === p.name);
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              className={`btn btn-sm py-0 px-2 ${isAdded ? "btn-success" : "btn-outline-primary"}`}
+                              style={{ fontSize: "0.75rem" }}
+                              onClick={() => {
+                                const currentPlaces = day.places || [];
+                                const nextPlaces = isAdded
+                                  ? currentPlaces.filter((dp: any) => dp.place !== p.id && dp.name !== p.name)
+                                  : [
+                                      ...currentPlaces,
+                                      {
+                                        place: p.id,
+                                        name: p.name,
+                                        description: p.description || "",
+                                        duration: p.default_duration || "1.5 hrs",
+                                        notes: "",
+                                        sort_order: currentPlaces.length,
+                                      },
+                                    ];
+                                const nextSummary = nextPlaces
+                                  .map((np: any) => `• ${np.name}${np.description ? ` — ${np.description}` : ""}`)
+                                  .join("\n");
+                                updateDay(dIdx, { places: nextPlaces, activities_summary: nextSummary });
+                              }}
+                            >
+                              {isAdded ? `✓ ${p.name}` : `+ ${p.name}`}
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                </div>
                 {(day.day_number === 0 || day.title === "Return Transit") && (
                   <div className="col-12">
                     <div className="border rounded p-2 bg-light">
