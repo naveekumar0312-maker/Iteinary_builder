@@ -171,6 +171,14 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [destSearch, setDestSearch] = useState("");
   const [showTimingMode, setShowTimingMode] = useState(false);
   const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 0: true });
+  const [sbOpen, setSbOpen] = useState<{ dayIdx: number; mode: 1 | 2 | 3 } | null>(null);
+  const [sbPickup, setSbPickup] = useState("Airport");
+  const [sbVehicle, setSbVehicle] = useState("");
+  const [sbHotel, setSbHotel] = useState("");
+  const [sbDrop, setSbDrop] = useState("Return to hotel for overnight stay");
+  const [sbLeisure, setSbLeisure] = useState("Evening free for leisure and relaxation at the hotel");
+  const [sbFormat, setSbFormat] = useState<"paragraph" | "keypoints">("paragraph");
+  const [sbPlaces, setSbPlaces] = useState<string[]>([]);
   const [selectedAutoVehicleId, setSelectedAutoVehicleId] = useState("");
   const [hotelStarFilter, setHotelStarFilter] = useState("");
   const [hotelSeasonMode, setHotelSeasonMode] = useState<"season" | "off_season">("season");
@@ -1522,30 +1530,182 @@ export const ItineraryBuilderPage: React.FC = () => {
                   <div className="d-flex flex-wrap align-items-center gap-2 p-2 rounded border bg-light mb-2" style={{ borderLeft: "4px solid #7C3AED" }}>
                     <span className="fw-bold text-navy" style={{ fontSize: "0.72rem", letterSpacing: "0.4px" }}>QUICK SENTENCE BUILDER:</span>
                     {[
-                      {
-                        label: "1. Arrival + Sightseeing",
-                        text: `• Arrive at ${day.starting_location || form.destination_name || "destination"} and transfer to hotel.\n• Afternoon local sightseeing and evening leisure.`,
-                      },
-                      {
-                        label: "2. Sightseeing / Departure Drop",
-                        text: `• After breakfast, check out from hotel and proceed for local sightseeing.\n• Evening drop at ${form.starting_location || "pickup point"} for return journey.`,
-                      },
-                      {
-                        label: "3. Arrival + Leisure",
-                        text: `• Arrive and check in at the hotel.\n• Rest of the day free for leisure and local exploration.`,
-                      },
-                    ].map((tpl) => (
-                      <button
-                        key={tpl.label}
-                        type="button"
-                        className="btn btn-sm btn-outline-primary py-0 px-2"
-                        style={{ fontSize: "0.75rem" }}
-                        onClick={() => updateDay(dIdx, { activities_summary: tpl.text })}
-                      >
-                        {tpl.label}
-                      </button>
-                    ))}
+                      { mode: 1 as const, label: "1. Arrival + Sightseeing" },
+                      { mode: 2 as const, label: "2. Sightseeing / Departure Drop" },
+                      { mode: 3 as const, label: "3. Arrival + Leisure" },
+                    ].map((tpl) => {
+                      const active = sbOpen?.dayIdx === dIdx && sbOpen?.mode === tpl.mode;
+                      return (
+                        <button
+                          key={tpl.mode}
+                          type="button"
+                          className={`btn btn-sm py-0 px-2 ${active ? "btn-primary" : "btn-outline-primary"}`}
+                          style={{ fontSize: "0.75rem" }}
+                          onClick={() => {
+                            if (active) {
+                              setSbOpen(null);
+                              return;
+                            }
+                            setSbOpen({ dayIdx: dIdx, mode: tpl.mode });
+                            setSbPickup(tpl.mode === 2 ? "Hotel after breakfast" : "Airport");
+                            setSbVehicle(form.vehicles?.[0]?.vehicle_name || vehicles?.[0]?.name || "Private Vehicle");
+                            setSbHotel(form.hotels?.[0]?.hotel_name || hotels?.[0]?.name || "Hotel");
+                            setSbPlaces([]);
+                          }}
+                        >
+                          {tpl.label}
+                        </button>
+                      );
+                    })}
                   </div>
+                  {sbOpen?.dayIdx === dIdx && (() => {
+                    const placesStr = sbPlaces.length > 0 ? ` (${sbPlaces.join(", ")})` : "";
+                    const rawLines =
+                      sbOpen.mode === 1
+                        ? [
+                            `Pickup from ${sbPickup} by ${sbVehicle}, transfer to ${sbHotel} and check-in.`,
+                            `Later proceed for local sightseeing${placesStr}.`,
+                          ]
+                        : sbOpen.mode === 2
+                        ? [
+                            `Proceed from ${sbPickup} by ${sbVehicle} for local sightseeing${placesStr}.`,
+                            `${sbDrop}.`,
+                          ]
+                        : [
+                            `Pickup from ${sbPickup} by ${sbVehicle}, transfer to ${sbHotel} and check-in.`,
+                            `${sbLeisure}.`,
+                          ];
+                    const previewText = sbFormat === "keypoints" ? rawLines.map((l) => `• ${l}`).join("\n") : rawLines.join(" ");
+                    const filteredSbPlaces = touristPlaces.filter((p: any) => {
+                      const tokens = (form.destination_name || "").split(/\s*[-–,]\s*/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+                      if (tokens.length === 0) return true;
+                      return tokens.some((t) => (p.destination_name || "").toLowerCase().includes(t));
+                    });
+                    return (
+                      <div className="p-3 rounded border bg-white mb-2 shadow-sm">
+                        <div className="row g-2 mb-2">
+                          <div className="col-md-4">
+                            <label className="form-label small fw-medium mb-1">
+                              {sbOpen.mode === 2 ? "Start / Pickup From" : "Arrival / Pickup Point"}
+                            </label>
+                            <select className="form-select form-select-sm" value={sbPickup} onChange={(e) => setSbPickup(e.target.value)}>
+                              {(sbOpen.mode === 2
+                                ? ["Hotel after breakfast", "Hotel after checkout", form.starting_location || "Pickup Point"]
+                                : ["Airport", "Railway Station", "Bus Stand", form.starting_location || "City Center"]
+                              ).map((opt) => (
+                                <option key={opt} value={opt}>{opt}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="col-md-4">
+                            <label className="form-label small fw-medium mb-1">Vehicle Name</label>
+                            <select className="form-select form-select-sm" value={sbVehicle} onChange={(e) => setSbVehicle(e.target.value)}>
+                              {Array.from(new Set([
+                                ...(form.vehicles || []).map((v: any) => v.vehicle_name).filter(Boolean),
+                                ...vehicles.map((v: any) => v.name).filter(Boolean),
+                              ])).map((vn) => (
+                                <option key={vn} value={vn}>{vn}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="col-md-4">
+                            <label className="form-label small fw-medium mb-1">
+                              {sbOpen.mode === 2 ? "Drop / End Point" : "Hotel Check-in"}
+                            </label>
+                            {sbOpen.mode === 2 ? (
+                              <select className="form-select form-select-sm" value={sbDrop} onChange={(e) => setSbDrop(e.target.value)}>
+                                {[
+                                  "Return to hotel for overnight stay",
+                                  "Airport Drop for return journey",
+                                  "Railway Station Drop for return journey",
+                                  "Bus Stand Drop for return journey",
+                                ].map((opt) => (
+                                  <option key={opt} value={opt}>{opt}</option>
+                                ))}
+                              </select>
+                            ) : (
+                              <select className="form-select form-select-sm" value={sbHotel} onChange={(e) => setSbHotel(e.target.value)}>
+                                {Array.from(new Set([
+                                  ...(form.hotels || []).map((h: any) => h.hotel_name).filter(Boolean),
+                                  ...hotels.map((h: any) => h.name).filter(Boolean),
+                                ])).map((hn) => (
+                                  <option key={hn} value={hn}>{hn}</option>
+                                ))}
+                              </select>
+                            )}
+                          </div>
+                        </div>
+
+                        {sbOpen.mode === 3 ? (
+                          <div className="row g-2 mb-2">
+                            <div className="col-md-6">
+                              <label className="form-label small fw-medium mb-1">Leisure Preset</label>
+                              <select className="form-select form-select-sm" value={sbLeisure} onChange={(e) => setSbLeisure(e.target.value)}>
+                                {[
+                                  "Evening free for leisure and relaxation at the hotel",
+                                  "Rest of the day free for shopping and local exploration",
+                                  "Enjoy resort amenities and evening campfire",
+                                ].map((opt) => (
+                                  <option key={opt} value={opt}>{opt}</option>
+                                ))}
+                              </select>
+                            </div>
+                            <div className="col-md-6">
+                              <label className="form-label small fw-medium mb-1">Leisure Description (Editable)</label>
+                              <input className="form-control form-control-sm" value={sbLeisure} onChange={(e) => setSbLeisure(e.target.value)} />
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="d-flex flex-wrap gap-1 mb-2">
+                            {filteredSbPlaces.slice(0, 18).map((p: any) => {
+                              const picked = sbPlaces.includes(p.name);
+                              return (
+                                <button
+                                  key={p.id}
+                                  type="button"
+                                  className={`btn btn-sm py-0 px-2 ${picked ? "btn-success" : "btn-outline-secondary"}`}
+                                  style={{ fontSize: "0.73rem" }}
+                                  onClick={() => setSbPlaces((prev) => (picked ? prev.filter((x) => x !== p.name) : [...prev, p.name]))}
+                                >
+                                  {picked ? `✓ ${p.name}` : `+ ${p.name}`}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        <div className="p-2 rounded border bg-light mb-2">
+                          <div className="d-flex justify-content-between align-items-center mb-1">
+                            <span className="small fw-bold text-navy">Sentence Preview:</span>
+                            <div className="d-flex gap-3 small">
+                              <label className="d-flex align-items-center gap-1" style={{ cursor: "pointer" }}>
+                                <input type="checkbox" checked={sbFormat === "paragraph"} onChange={() => setSbFormat("paragraph")} /> Paragraph
+                              </label>
+                              <label className="d-flex align-items-center gap-1" style={{ cursor: "pointer" }}>
+                                <input type="checkbox" checked={sbFormat === "keypoints"} onChange={() => setSbFormat("keypoints")} /> Keypoints
+                              </label>
+                            </div>
+                          </div>
+                          <div className="small text-dark" style={{ whiteSpace: "pre-line" }}>{previewText}</div>
+                        </div>
+
+                        <div className="d-flex justify-content-end gap-2">
+                          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setSbOpen(null)}>Close</button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-primary fw-semibold"
+                            onClick={() => {
+                              const existing = (day.activities_summary || "").trim();
+                              updateDay(dIdx, { activities_summary: existing ? `${existing}\n${previewText}` : previewText });
+                              setSbOpen(null);
+                            }}
+                          >
+                            + Add Sentence to Day Plan
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   <div className="p-2 rounded border bg-white">
                     <div className="small fw-semibold text-navy mb-2">
                       Tourist Places / Sightseeing (click to add / remove):
