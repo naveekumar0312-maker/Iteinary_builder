@@ -333,22 +333,52 @@
     <div class="hero-content">
       <div class="hero-title">{{ data.trip.title }}</div>
       {% if data.trip.short_description %}<div class="hero-sub">{{ data.trip.short_description }}</div>{% endif %}
-      <div class="hero-pills">
-        <div class="hero-pill">
-          <div class="hero-pill-label">Prepared For</div>
-          <div class="hero-pill-val">{{ data.trip.customer_name }}</div>
+
+      <!-- Boarding Pass / Ticket Stub -->
+      <div style="margin-top:14px;background:#FFFFFF;border-radius:12px;border:2px solid #0F2342;overflow:hidden;max-width:360px;box-shadow:0 8px 24px rgba(0,0,0,0.22);color:#0F2342;">
+        <div style="background:#FACC15;padding:7px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0F2342;">
+          <span style="font-weight:800;font-size:10px;letter-spacing:0.6px;">&#9992; TRIP SUMMARY</span>
+          <span style="background:#FFFFFF;border:1px solid #0F2342;border-radius:4px;padding:1px 6px;font-size:7px;font-weight:800;">TICKET STUB</span>
         </div>
-        <div class="hero-pill">
-          <div class="hero-pill-label">Destination</div>
-          <div class="hero-pill-val">{{ data.trip.destination_name }}</div>
+        <div style="padding:8px 12px;border-bottom:1px solid #E2E8F0;">
+          <div style="font-size:7px;font-weight:700;color:#64748B;text-transform:uppercase;">Trip To</div>
+          <div style="font-size:12px;font-weight:800;color:#0F2342;">{{ data.trip.destination_name|default:"Custom Destination" }}</div>
         </div>
-        <div class="hero-pill">
-          <div class="hero-pill-label">Travel Dates</div>
-          <div class="hero-pill-val">{% if data.trip.start_date %}{{ data.trip.start_date }}{% if data.trip.end_date %} → {{ data.trip.end_date }}{% endif %}{% else %}Flexible{% endif %}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #E2E8F0;">
+          <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
+            <div style="font-size:6.5px;font-weight:700;color:#64748B;">NAME</div>
+            <div style="font-size:9px;font-weight:700;">{{ data.trip.customer_name|default:"Guest" }}</div>
+          </div>
+          <div style="padding:6px 12px;">
+            <div style="font-size:6.5px;font-weight:700;color:#64748B;">ITINERARY CODE</div>
+            <div style="font-size:9px;font-weight:700;">{{ data.trip.itinerary_code|default:"NEO-TRIP" }}</div>
+          </div>
         </div>
-        <div class="hero-pill">
-          <div class="hero-pill-label">Travellers</div>
-          <div class="hero-pill-val">{{ data.trip.adults }} Adults{% if data.trip.children %}, {{ data.trip.children }} Child{% endif %}{% if data.trip.infants %}, {{ data.trip.infants }} Infant{% endif %}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #E2E8F0;">
+          <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
+            <div style="font-size:6.5px;font-weight:700;color:#64748B;">START DATE</div>
+            <div style="font-size:9px;font-weight:700;">{{ data.trip.start_date|default:"Flexible" }}</div>
+          </div>
+          <div style="padding:6px 12px;">
+            <div style="font-size:6.5px;font-weight:700;color:#64748B;">NO. OF NIGHTS</div>
+            <div style="font-size:9px;font-weight:700;">{{ data.trip.number_of_nights }}N / {{ data.trip.number_of_days }}D</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:2px dashed #0F2342;">
+          <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
+            <div style="font-size:6.5px;font-weight:700;color:#64748B;">END DATE</div>
+            <div style="font-size:9px;font-weight:700;">{{ data.trip.end_date|default:"Flexible" }}</div>
+          </div>
+          <div style="padding:6px 12px;">
+            <div style="font-size:6.5px;font-weight:700;color:#64748B;">TRAVELLERS</div>
+            <div style="font-size:9px;font-weight:700;">{{ data.tariff.passengers_summary|default:"Custom Pax" }}</div>
+          </div>
+        </div>
+        <div style="background:#FACC15;padding:4px 12px;font-size:7.5px;font-weight:800;letter-spacing:0.5px;">ITINERARY PASS</div>
+        <div style="padding:6px 12px;font-size:7.5px;line-height:1.45;color:#334155;">
+          <div><strong>CODE:</strong> {{ data.trip.itinerary_code|default:"NEO-TRIP" }} &nbsp;|&nbsp; <strong>NAME:</strong> {{ data.trip.customer_name|default:"Guest" }}</div>
+          <div><strong>TRIP:</strong> {{ data.trip.destination_name }} ({{ data.trip.number_of_nights }}N/{{ data.trip.number_of_days }}D)</div>
+          <div style="margin-top:5px;height:14px;background:repeating-linear-gradient(90deg,#0F2342 0px,#0F2342 2px,#FFFFFF 2px,#FFFFFF 4px,#0F2342 4px,#0F2342 5px,#FFFFFF 5px,#FFFFFF 8px);width:65%;"></div>
         </div>
       </div>
     </div>
