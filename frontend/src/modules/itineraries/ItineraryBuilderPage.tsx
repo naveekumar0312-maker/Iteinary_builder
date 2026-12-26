@@ -3294,67 +3294,6 @@ export const ItineraryBuilderPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-3 rounded border bg-white mb-3" style={{ borderLeft: "4px solid #0284C7" }}>
-            <div className="fw-bold text-navy mb-2" style={{ fontSize: "0.75rem", letterSpacing: "0.4px" }}>CORE PACKAGE CHARGES</div>
-            <div className="row g-3">
-              <div className="col-md-4">
-                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>TRANSPORT PRICE (INR) · AUTO</label>
-                <input type="text" className="form-control form-control-sm bg-light fw-semibold" value={formatINR(autoTransport)} readOnly />
-              </div>
-              <div className="col-md-4">
-                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>TOTAL HOTEL CHARGES (INR) · AUTO</label>
-                <input type="text" className="form-control form-control-sm bg-light fw-semibold" value={formatINR(autoHotels)} readOnly />
-                <small className="text-muted" style={{ fontSize: "0.68rem" }}>Calculated from Day-wise Hotel &amp; Stay (Rate × Rooms × Nights)</small>
-              </div>
-              <div className="col-md-4">
-                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>ACTIVITIES (INR) · AUTO</label>
-                <input type="text" className="form-control form-control-sm bg-light fw-semibold" value={formatINR(autoActs)} readOnly />
-              </div>
-            </div>
-          </div>
-
-          <div className="row g-3 mb-3">
-            <div className="col-md-3">
-              <div className="p-3 rounded border bg-white h-100">
-                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>MARGIN / PERSON (₹)</label>
-                <input type="number" className="form-control form-control-sm" value={markupPct} onChange={(e) => setMarkupPct(e.target.value)} />
-              </div>
-            </div>
-            <div className="col-md-3">
-              <div className="p-3 rounded border bg-white h-100">
-                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>GST / TAX (%)</label>
-                <input
-                  type="number"
-                  className="form-control form-control-sm"
-                  value={form.cost.gst_percentage}
-                  onChange={(e) => setForm({ ...form, cost: { ...form.cost, gst_percentage: e.target.value } })}
-                />
-              </div>
-            </div>
-            <div className="col-md-3">
-              <div className="p-3 rounded text-white h-100" style={{ background: "#0F2342" }}>
-                <div className="opacity-75 fw-bold" style={{ fontSize: "0.68rem" }}>BEFORE GST</div>
-                <div className="fw-bold fs-5 mt-1">{formatINR(beforeGst)}</div>
-              </div>
-            </div>
-            <div className="col-md-3">
-              <div className="p-3 rounded text-white h-100" style={{ background: "linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%)" }}>
-                <div className="opacity-75 fw-bold" style={{ fontSize: "0.68rem" }}>AFTER GST</div>
-                <div className="fw-bold fs-5 mt-1">{formatINR(afterGst)}</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded border bg-white overflow-hidden mb-4">
-            <div className="px-3 py-2 bg-light border-bottom fw-bold text-navy" style={{ fontSize: "0.75rem", letterSpacing: "0.4px" }}>QUOTATION SUMMARY</div>
-            <div className="d-flex justify-content-between px-3 py-2 border-bottom small"><span>Transport Price</span><span className="fw-semibold">{formatINR(autoTransport)}</span></div>
-            <div className="d-flex justify-content-between px-3 py-2 border-bottom small bg-light"><span>Total Hotel Charges</span><span className="fw-semibold">{formatINR(autoHotels)}</span></div>
-            <div className="d-flex justify-content-between px-3 py-2 border-bottom small"><span>Activities</span><span className="fw-semibold">{formatINR(autoActs)}</span></div>
-            <div className="d-flex justify-content-between px-3 py-2 border-bottom small bg-light"><span>Margin ({totalPax} Pax)</span><span className="fw-semibold">{formatINR(marginTotal)}</span></div>
-            <div className="d-flex justify-content-between px-3 py-2 border-bottom small fw-bold"><span>Total Before GST</span><span>{formatINR(beforeGst)}</span></div>
-            <div className="d-flex justify-content-between px-3 py-2 border-bottom small bg-light"><span>GST ({gstPct}%)</span><span className="fw-semibold">{formatINR(gstAmt)}</span></div>
-            <div className="d-flex justify-content-between px-3 py-2 fw-bold text-navy"><span>Total After GST</span><span>{formatINR(afterGst)}</span></div>
-          </div>
           <div className="row g-3">
             <div className="col-md-4">
               <label className="form-label small fw-medium">Pricing Mode</label>
@@ -3665,6 +3604,68 @@ export const ItineraryBuilderPage: React.FC = () => {
                 <span className="fs-5 fw-bold text-navy">Grand Total: {formatINR(activeTotals.final_total)}</span>
               </div>
             </div>
+          </div>
+
+          <div className="p-3 rounded border bg-white mt-4 mb-3" style={{ borderLeft: "4px solid #0284C7" }}>
+            <div className="fw-bold text-navy mb-2" style={{ fontSize: "0.75rem", letterSpacing: "0.4px" }}>CORE PACKAGE CHARGES</div>
+            <div className="row g-3">
+              <div className="col-md-4">
+                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>TRANSPORT PRICE (INR) · AUTO</label>
+                <input type="text" className="form-control form-control-sm bg-light fw-semibold" value={formatINR(autoTransport)} readOnly />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>TOTAL HOTEL CHARGES (INR) · AUTO</label>
+                <input type="text" className="form-control form-control-sm bg-light fw-semibold" value={formatINR(autoHotels)} readOnly />
+                <small className="text-muted" style={{ fontSize: "0.68rem" }}>Calculated from Day-wise Hotel &amp; Stay (Rate × Rooms × Nights)</small>
+              </div>
+              <div className="col-md-4">
+                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>ACTIVITIES (INR) · AUTO</label>
+                <input type="text" className="form-control form-control-sm bg-light fw-semibold" value={formatINR(autoActs)} readOnly />
+              </div>
+            </div>
+          </div>
+
+          <div className="row g-3 mb-3">
+            <div className="col-md-3">
+              <div className="p-3 rounded border bg-white h-100">
+                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>MARGIN / PERSON (₹)</label>
+                <input type="number" className="form-control form-control-sm" value={markupPct} onChange={(e) => setMarkupPct(e.target.value)} />
+              </div>
+            </div>
+            <div className="col-md-3">
+              <div className="p-3 rounded border bg-white h-100">
+                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>GST / TAX (%)</label>
+                <input
+                  type="number"
+                  className="form-control form-control-sm"
+                  value={form.cost.gst_percentage}
+                  onChange={(e) => setForm({ ...form, cost: { ...form.cost, gst_percentage: e.target.value } })}
+                />
+              </div>
+            </div>
+            <div className="col-md-3">
+              <div className="p-3 rounded text-white h-100" style={{ background: "#0F2342" }}>
+                <div className="opacity-75 fw-bold" style={{ fontSize: "0.68rem" }}>BEFORE GST</div>
+                <div className="fw-bold fs-5 mt-1">{formatINR(beforeGst)}</div>
+              </div>
+            </div>
+            <div className="col-md-3">
+              <div className="p-3 rounded text-white h-100" style={{ background: "linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%)" }}>
+                <div className="opacity-75 fw-bold" style={{ fontSize: "0.68rem" }}>AFTER GST</div>
+                <div className="fw-bold fs-5 mt-1">{formatINR(afterGst)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded border bg-white overflow-hidden">
+            <div className="px-3 py-2 bg-light border-bottom fw-bold text-navy" style={{ fontSize: "0.75rem", letterSpacing: "0.4px" }}>QUOTATION SUMMARY</div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small"><span>Transport Price</span><span className="fw-semibold">{formatINR(autoTransport)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small bg-light"><span>Total Hotel Charges</span><span className="fw-semibold">{formatINR(autoHotels)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small"><span>Activities</span><span className="fw-semibold">{formatINR(autoActs)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small bg-light"><span>Margin ({totalPax} Pax)</span><span className="fw-semibold">{formatINR(marginTotal)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small fw-bold"><span>Total Before GST</span><span>{formatINR(beforeGst)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small bg-light"><span>GST ({gstPct}%)</span><span className="fw-semibold">{formatINR(gstAmt)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 fw-bold text-navy"><span>Total After GST</span><span>{formatINR(afterGst)}</span></div>
           </div>
         </div>
         );
