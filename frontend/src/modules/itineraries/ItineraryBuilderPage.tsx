@@ -920,15 +920,6 @@ export const ItineraryBuilderPage: React.FC = () => {
                 onChange={(val) => setForm({ ...form, followup_employee: val ? Number(val) : null })}
               />
             </div>
-            <div className="col-12">
-              <label className="form-label small fw-medium">Customer Welcome Message</label>
-              <textarea
-                rows={2}
-                className="form-control form-control-sm"
-                value={form.welcome_message}
-                onChange={(e) => setForm({ ...form, welcome_message: e.target.value })}
-              />
-            </div>
           </div>
         </div>
       )}
