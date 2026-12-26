@@ -316,64 +316,62 @@
         {% if data.trip.number_of_nights == 0 %}ONE-DAY TOUR{% else %}{{ data.trip.number_of_nights }} NIGHTS / {{ data.trip.number_of_days }} DAYS{% endif %}
       </div>
 
-      <!-- Boarding Pass / Ticket Stub -->
-      <div style="margin-top:14px;background:#FFFFFF;border-radius:12px;border:2px solid #0F2342;overflow:hidden;max-width:360px;box-shadow:0 8px 24px rgba(0,0,0,0.22);color:#0F2342;">
-        <div style="background:#FACC15;padding:7px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0F2342;">
-          <span style="font-weight:800;font-size:10px;letter-spacing:0.6px;">&#9992; TRIP SUMMARY</span>
-          <span style="background:#FFFFFF;border:1px solid #0F2342;border-radius:4px;padding:1px 6px;font-size:7px;font-weight:800;">TICKET STUB</span>
+      <!-- Horizontal Boarding Pass / Ticket Stub -->
+      <div style="margin-top:24px;background:#FFFFFF;border-radius:12px;border:2px solid #0F2342;overflow:hidden;width:100%;box-shadow:0 8px 24px rgba(0,0,0,0.22);color:#0F2342;">
+        <div style="background:#FACC15;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0F2342;">
+          <span style="font-weight:800;font-size:10px;letter-spacing:0.6px;">&#9992; TRIP SUMMARY &amp; BOARDING PASS</span>
+          <span style="background:#FFFFFF;border:1px solid #0F2342;border-radius:4px;padding:1px 7px;font-size:7px;font-weight:800;">TICKET STUB</span>
         </div>
-        <div style="padding:8px 12px;border-bottom:1px solid #E2E8F0;">
-          <div style="font-size:7px;font-weight:700;color:#64748B;text-transform:uppercase;">Trip To</div>
-          <div style="font-size:12px;font-weight:800;color:#0F2342;">{{ data.trip.destination_name|default:"Custom Destination" }}</div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #E2E8F0;">
-          <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
-            <div style="font-size:6.5px;font-weight:700;color:#64748B;">NAME</div>
-            <div style="font-size:9px;font-weight:700;">{{ data.trip.customer_name|default:"Guest" }}</div>
+        <div style="display:flex;align-items:stretch;">
+          <!-- Left Main Ticket -->
+          <div style="flex:2;border-right:2px dashed #0F2342;">
+            <div style="padding:7px 14px;border-bottom:1px solid #E2E8F0;">
+              <div style="font-size:6.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Trip To</div>
+              <div style="font-size:13px;font-weight:800;color:#0F2342;">{{ data.trip.destination_name|default:"Custom Destination" }}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid #E2E8F0;">
+              <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
+                <div style="font-size:6.5px;font-weight:700;color:#64748B;">NAME</div>
+                <div style="font-size:9px;font-weight:700;">{{ data.trip.customer_name|default:"Guest" }}</div>
+              </div>
+              <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
+                <div style="font-size:6.5px;font-weight:700;color:#64748B;">ITINERARY CODE</div>
+                <div style="font-size:9px;font-weight:700;">{{ data.trip.itinerary_code|default:"NEO-TRIP" }}</div>
+              </div>
+              <div style="padding:6px 12px;">
+                <div style="font-size:6.5px;font-weight:700;color:#64748B;">DURATION</div>
+                <div style="font-size:9px;font-weight:700;">{{ data.trip.number_of_nights }}N / {{ data.trip.number_of_days }}D</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;">
+              <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
+                <div style="font-size:6.5px;font-weight:700;color:#64748B;">START / END DATE</div>
+                <div style="font-size:8.5px;font-weight:700;">{{ data.trip.start_date|default:"Flexible" }}{% if data.trip.end_date %} → {{ data.trip.end_date }}{% endif %}</div>
+              </div>
+              <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
+                <div style="font-size:6.5px;font-weight:700;color:#64748B;">STARTING LOCATION</div>
+                <div style="font-size:9px;font-weight:700;">{{ data.trip.starting_location|default:"-" }}</div>
+              </div>
+              <div style="padding:6px 12px;">
+                <div style="font-size:6.5px;font-weight:700;color:#64748B;">TRAVELLERS ({{ data.trip.travel_type|default:"Tour" }})</div>
+                <div style="font-size:8.5px;font-weight:700;">{{ data.tariff.passengers_summary|default:"Custom Pax" }}</div>
+              </div>
+            </div>
           </div>
-          <div style="padding:6px 12px;">
-            <div style="font-size:6.5px;font-weight:700;color:#64748B;">ITINERARY CODE</div>
-            <div style="font-size:9px;font-weight:700;">{{ data.trip.itinerary_code|default:"NEO-TRIP" }}</div>
+          <!-- Right Tear-off Stub -->
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;background:#FFFDF5;">
+            <div style="background:#FEF08A;padding:5px 10px;border-bottom:1px solid #E2E8F0;">
+              <div style="font-size:8.5px;font-weight:800;letter-spacing:0.5px;">ITINERARY PASS</div>
+            </div>
+            <div style="padding:6px 10px;font-size:7.5px;line-height:1.45;color:#334155;">
+              <div><strong>CODE:</strong> {{ data.trip.itinerary_code|default:"NEO-TRIP" }}</div>
+              <div><strong>NAME:</strong> {{ data.trip.customer_name|default:"Guest" }}</div>
+              <div><strong>TRIP:</strong> {{ data.trip.destination_name }}</div>
+            </div>
+            <div style="padding:0 10px 8px 10px;">
+              <div style="height:16px;background:repeating-linear-gradient(90deg,#0F2342 0px,#0F2342 2px,#FFFFFF 2px,#FFFFFF 4px,#0F2342 4px,#0F2342 5px,#FFFFFF 5px,#FFFFFF 8px);width:100%;"></div>
+            </div>
           </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #E2E8F0;">
-          <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
-            <div style="font-size:6.5px;font-weight:700;color:#64748B;">START DATE</div>
-            <div style="font-size:9px;font-weight:700;">{{ data.trip.start_date|default:"Flexible" }}</div>
-          </div>
-          <div style="padding:6px 12px;">
-            <div style="font-size:6.5px;font-weight:700;color:#64748B;">NO. OF NIGHTS</div>
-            <div style="font-size:9px;font-weight:700;">{{ data.trip.number_of_nights }}N / {{ data.trip.number_of_days }}D</div>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #E2E8F0;">
-          <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
-            <div style="font-size:6.5px;font-weight:700;color:#64748B;">END DATE</div>
-            <div style="font-size:9px;font-weight:700;">{{ data.trip.end_date|default:"Flexible" }}</div>
-          </div>
-          <div style="padding:6px 12px;">
-            <div style="font-size:6.5px;font-weight:700;color:#64748B;">TRAVELLERS</div>
-            <div style="font-size:9px;font-weight:700;">{{ data.tariff.passengers_summary|default:"Custom Pax" }}</div>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:2px dashed #0F2342;">
-          <div style="padding:6px 12px;border-right:1px solid #E2E8F0;">
-            <div style="font-size:6.5px;font-weight:700;color:#64748B;">STARTING LOCATION</div>
-            <div style="font-size:9px;font-weight:700;">{{ data.trip.starting_location|default:"-" }}</div>
-          </div>
-          <div style="padding:6px 12px;">
-            <div style="font-size:6.5px;font-weight:700;color:#64748B;">TRAVEL TYPE</div>
-            <div style="font-size:9px;font-weight:700;">{{ data.trip.travel_type|default:"Custom Tour" }}</div>
-          </div>
-        </div>
-        <div style="background:#FACC15;padding:5px 12px;">
-          <div style="font-size:9px;font-weight:800;letter-spacing:0.5px;">TRIP SUMMARY</div>
-          <div style="font-size:6.5px;font-style:italic;font-weight:700;">ITINERARY PASS</div>
-        </div>
-        <div style="padding:6px 12px;font-size:7.5px;line-height:1.45;color:#334155;">
-          <div><strong>CODE:</strong> {{ data.trip.itinerary_code|default:"NEO-TRIP" }} &nbsp;|&nbsp; <strong>NAME:</strong> {{ data.trip.customer_name|default:"Guest" }}</div>
-          <div><strong>TRIP:</strong> {{ data.trip.destination_name }} ({{ data.trip.number_of_nights }}N/{{ data.trip.number_of_days }}D)</div>
-          <div style="margin-top:5px;height:14px;background:repeating-linear-gradient(90deg,#0F2342 0px,#0F2342 2px,#FFFFFF 2px,#FFFFFF 4px,#0F2342 4px,#0F2342 5px,#FFFFFF 5px,#FFFFFF 8px);width:65%;"></div>
         </div>
       </div>
     </div>
