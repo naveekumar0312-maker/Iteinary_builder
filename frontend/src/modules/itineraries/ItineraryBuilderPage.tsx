@@ -179,6 +179,9 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [sbLeisure, setSbLeisure] = useState("Evening free for leisure and relaxation at the hotel");
   const [sbFormat, setSbFormat] = useState<"paragraph" | "keypoints">("paragraph");
   const [sbPlaces, setSbPlaces] = useState<string[]>([]);
+  const [locSectionOpen, setLocSectionOpen] = useState<Record<number, boolean>>({ 0: true });
+  const [dayLocs, setDayLocs] = useState<Record<number, string[]>>({});
+  const [dayPlanFormat, setDayPlanFormat] = useState<Record<number, "keypoints" | "paragraph">>({});
   const [selectedAutoVehicleId, setSelectedAutoVehicleId] = useState("");
   const [hotelStarFilter, setHotelStarFilter] = useState("");
   const [hotelSeasonMode, setHotelSeasonMode] = useState<"season" | "off_season">("season");
@@ -1706,53 +1709,126 @@ export const ItineraryBuilderPage: React.FC = () => {
                       </div>
                     );
                   })()}
-                  <div className="p-2 rounded border bg-white">
-                    <div className="small fw-semibold text-navy mb-2">
-                      Tourist Places / Sightseeing (click to add / remove):
-                    </div>
-                    <div className="d-flex flex-wrap gap-1">
-                      {touristPlaces
-                        .filter((p: any) => {
-                          const tokens = (form.destination_name || "").split(/\s*[-–,]\s*/).map((s) => s.trim().toLowerCase()).filter(Boolean);
-                          if (tokens.length === 0) return true;
-                          return tokens.some((t) => (p.destination_name || "").toLowerCase().includes(t));
-                        })
-                        .slice(0, 24)
-                        .map((p: any) => {
-                          const isAdded = (day.places || []).some((dp: any) => dp.place === p.id || dp.name === p.name);
-                          return (
-                            <button
-                              key={p.id}
-                              type="button"
-                              className={`btn btn-sm py-0 px-2 ${isAdded ? "btn-success" : "btn-outline-primary"}`}
-                              style={{ fontSize: "0.75rem" }}
-                              onClick={() => {
-                                const currentPlaces = day.places || [];
-                                const nextPlaces = isAdded
-                                  ? currentPlaces.filter((dp: any) => dp.place !== p.id && dp.name !== p.name)
-                                  : [
-                                      ...currentPlaces,
-                                      {
-                                        place: p.id,
-                                        name: p.name,
-                                        description: p.description || "",
-                                        duration: p.default_duration || "1.5 hrs",
-                                        notes: "",
-                                        sort_order: currentPlaces.length,
-                                      },
-                                    ];
-                                const nextSummary = nextPlaces
-                                  .map((np: any) => `• ${np.name}${np.description ? ` — ${np.description}` : ""}`)
-                                  .join("\n");
-                                updateDay(dIdx, { places: nextPlaces as any, activities_summary: nextSummary });
-                              }}
-                            >
-                              {isAdded ? `✓ ${p.name}` : `+ ${p.name}`}
-                            </button>
-                          );
-                        })}
-                    </div>
-                  </div>
+                  {(() => {
+                    const tripLocs = (form.destination_name || "")
+                      .split(/\s*[-–,]\s*/)
+                      .map((s) => s.trim())
+                      .filter(Boolean);
+                    const availLocs = tripLocs.length > 0 ? tripLocs : destinations.slice(0, 6).map((d: any) => d.name);
+                    const selectedLocs = dayLocs[dIdx] ?? tripLocs;
+                    const isLocOpen = locSectionOpen[dIdx] ?? true;
+                    const fmt = dayPlanFormat[dIdx] ?? "keypoints";
+                    const filteredPlaces = touristPlaces
+                      .filter((p: any) => {
+                        if (selectedLocs.length === 0) return true;
+                        return selectedLocs.some((loc) => (p.destination_name || "").toLowerCase().includes(loc.toLowerCase()));
+                      })
+                      .slice(0, 24);
+                    return (
+                      <div className="rounded border bg-white overflow-hidden" style={{ borderLeft: "4px solid #0284C7" }}>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setLocSectionOpen((prev) => ({ ...prev, [dIdx]: !isLocOpen }))}
+                          className="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-bottom"
+                          style={{ cursor: "pointer" }}
+                        >
+                          <div className="d-flex align-items-center gap-2 fw-bold text-navy" style={{ fontSize: "0.78rem", letterSpacing: "0.3px" }}>
+                            <i className={`bi ${isLocOpen ? "bi-chevron-up" : "bi-chevron-down"} text-primary`} />
+                            LOCATION &amp; SIGHTSEEING
+                          </div>
+                          {selectedLocs.length > 0 && (
+                            <span className="badge rounded-pill bg-white text-primary border border-primary-subtle px-2 py-1" style={{ fontSize: "0.72rem" }}>
+                              {selectedLocs.join(" & ")}
+                            </span>
+                          )}
+                        </div>
+                        {isLocOpen && (
+                          <div className="p-3">
+                            <div className="fw-bold text-secondary mb-2" style={{ fontSize: "0.72rem", letterSpacing: "0.3px" }}>
+                              SELECT LOCATIONS FOR DAY {day.day_number} (CAN SELECT MULTIPLE)
+                            </div>
+                            <div className="d-flex flex-wrap gap-2 mb-3">
+                              {availLocs.map((loc) => {
+                                const active = selectedLocs.includes(loc);
+                                return (
+                                  <button
+                                    key={loc}
+                                    type="button"
+                                    className={`btn btn-sm fw-semibold ${active ? "btn-primary" : "btn-outline-secondary"}`}
+                                    style={{ fontSize: "0.76rem" }}
+                                    onClick={() => {
+                                      const next = active ? selectedLocs.filter((x) => x !== loc) : [...selectedLocs, loc];
+                                      setDayLocs((prev) => ({ ...prev, [dIdx]: next }));
+                                    }}
+                                  >
+                                    {active ? `✓ ${loc}` : `+ ${loc}`}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                              <div className="small fw-semibold text-navy">
+                                Tourist Places / Sightseeing{selectedLocs.length > 0 ? ` in ${selectedLocs.join(" & ")}` : ""} (click to add / remove):
+                              </div>
+                              <div className="d-flex gap-3 small border rounded px-2 py-1 bg-light">
+                                <label className="d-flex align-items-center gap-1" style={{ cursor: "pointer" }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={fmt === "keypoints"}
+                                    onChange={() => setDayPlanFormat((prev) => ({ ...prev, [dIdx]: "keypoints" }))}
+                                  /> Keypoints
+                                </label>
+                                <label className="d-flex align-items-center gap-1" style={{ cursor: "pointer" }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={fmt === "paragraph"}
+                                    onChange={() => setDayPlanFormat((prev) => ({ ...prev, [dIdx]: "paragraph" }))}
+                                  /> Paragraph
+                                </label>
+                              </div>
+                            </div>
+                            <div className="d-flex flex-wrap gap-1">
+                              {filteredPlaces.map((p: any) => {
+                                const isAdded = (day.places || []).some((dp: any) => dp.place === p.id || dp.name === p.name);
+                                return (
+                                  <button
+                                    key={p.id}
+                                    type="button"
+                                    className={`btn btn-sm py-1 px-2 ${isAdded ? "btn-success" : "btn-outline-primary"}`}
+                                    style={{ fontSize: "0.75rem" }}
+                                    onClick={() => {
+                                      const currentPlaces = day.places || [];
+                                      const nextPlaces = isAdded
+                                        ? currentPlaces.filter((dp: any) => dp.place !== p.id && dp.name !== p.name)
+                                        : [
+                                            ...currentPlaces,
+                                            {
+                                              place: p.id,
+                                              name: p.name,
+                                              description: p.description || "",
+                                              duration: p.default_duration || "1.5 hrs",
+                                              notes: "",
+                                              sort_order: currentPlaces.length,
+                                            },
+                                          ];
+                                      const nextSummary =
+                                        fmt === "keypoints"
+                                          ? nextPlaces.map((np: any) => `• ${np.name}${np.description ? ` — ${np.description}` : ""}`).join("\n")
+                                          : nextPlaces.map((np: any) => `${np.name}${np.description ? ` (${np.description})` : ""}`).join(", ");
+                                      updateDay(dIdx, { places: nextPlaces as any, activities_summary: nextSummary });
+                                    }}
+                                  >
+                                    {isAdded ? `✓ ${p.name}` : `+ ${p.name}`}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
                 {(day.day_number === 0 || day.title === "Return Transit") && (
                   <div className="col-12">
