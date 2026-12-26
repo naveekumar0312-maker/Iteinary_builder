@@ -1308,12 +1308,10 @@ export const ItineraryBuilderPage: React.FC = () => {
               <CustomSelect
                 value={form.travel_type}
                 options={[
-                  { value: "Family Tour", label: "Family Tour" },
-                  { value: "Honeymoon Tour", label: "Honeymoon Tour" },
-                  { value: "Group Tour", label: "Group Tour" },
-                  { value: "Corporate Tour", label: "Corporate Tour" },
-                  { value: "Adventure Trip", label: "Adventure Trip" },
-                  { value: "School/College Tour", label: "School/College Tour" },
+                  { value: "School/College Tours", label: "School/College Tours" },
+                  { value: "Corporate Tours", label: "Corporate Tours" },
+                  { value: "Family Tours", label: "Family Tours" },
+                  { value: "Friends", label: "Friends" },
                 ]}
                 onChange={(val) => setForm({ ...form, travel_type: val })}
               />
