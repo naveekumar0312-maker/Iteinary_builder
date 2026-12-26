@@ -182,6 +182,8 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [locSectionOpen, setLocSectionOpen] = useState<Record<number, boolean>>({ 0: true });
   const [dayLocs, setDayLocs] = useState<Record<number, string[]>>({});
   const [dayPlanFormat, setDayPlanFormat] = useState<Record<number, "keypoints" | "paragraph">>({});
+  const [hotelSectionOpen, setHotelSectionOpen] = useState<Record<number, boolean>>({});
+  const [dayHotelMeta, setDayHotelMeta] = useState<Record<number, { hotelId: number | null; hotelName: string; season: "season" | "off_season"; category: string; mealPlan: string; nights: number; rate: number; sharings: { basis: string; rooms: number }[] }>>({});
   const [selectedAutoVehicleId, setSelectedAutoVehicleId] = useState("");
   const [hotelStarFilter, setHotelStarFilter] = useState("");
   const [hotelSeasonMode, setHotelSeasonMode] = useState<"season" | "off_season">("season");
@@ -1915,6 +1917,236 @@ export const ItineraryBuilderPage: React.FC = () => {
                   </div>
                 </div>
                 )}
+                {/* HOTEL & STAY Collapsible Card */}
+                {!(day.day_number === 0 || day.title === "Return Transit") && (() => {
+                  const isHotelOpen = !!hotelSectionOpen[dIdx];
+                  const existingH: any = form.hotels?.[dIdx];
+                  const meta = dayHotelMeta[dIdx] || {
+                    hotelId: existingH?.hotel || null,
+                    hotelName: existingH?.hotel_name || (day.hotel_checkin || "").replace(/^Check-in:\s*/i, "") || "",
+                    season: hotelSeasonMode,
+                    category: "3 Star",
+                    mealPlan: existingH?.meal_plan || "CP (Breakfast)",
+                    nights: Number(existingH?.number_of_nights || 1),
+                    rate: 0,
+                    sharings: [{ basis: existingH?.sharing_basis || "2 Bed Sharing", rooms: Number(existingH?.number_of_rooms || 1) }],
+                  };
+                  const totalRooms = meta.sharings.reduce((s, r) => s + Math.max(1, Number(r.rooms || 1)), 0);
+                  const oneDayCost = Number(meta.rate || 0) * totalRooms;
+                  const locLabel = (dayLocs[dIdx]?.[0] || form.destination_name || "Destination").toUpperCase();
+                  const filteredHotels = hotels.filter((h: any) => {
+                    const tokens = (dayLocs[dIdx]?.length ? dayLocs[dIdx] : (form.destination_name || "").split(/\s*[-–,]\s*/))
+                      .map((s) => s.trim().toLowerCase())
+                      .filter(Boolean);
+                    if (tokens.length === 0) return true;
+                    return tokens.some((t) => (h.destination_name || "").toLowerCase().includes(t) || ((h as any).city || "").toLowerCase().includes(t));
+                  });
+                  const syncHotelToForm = (nextMeta: typeof meta) => {
+                    setDayHotelMeta((prev) => ({ ...prev, [dIdx]: nextMeta }));
+                    if (nextMeta.hotelName) {
+                      updateDay(dIdx, {
+                        hotel_checkin: `Check-in: ${nextMeta.hotelName}`,
+                        night_stay: nextMeta.hotelName,
+                      });
+                    }
+                    const nextHotels = [...(form.hotels || [])];
+                    const roomsSum = nextMeta.sharings.reduce((s, r) => s + Math.max(1, Number(r.rooms || 1)), 0);
+                    nextHotels[dIdx] = {
+                      ...(nextHotels[dIdx] || {}),
+                      hotel: nextMeta.hotelId,
+                      hotel_name: nextMeta.hotelName,
+                      destination_name: dayLocs[dIdx]?.[0] || form.destination_name || "",
+                      room_category: nextMeta.category,
+                      sharing_basis: nextMeta.sharings[0]?.basis || "2 Bed Sharing",
+                      number_of_rooms: roomsSum,
+                      number_of_nights: nextMeta.nights,
+                      meal_plan: nextMeta.mealPlan,
+                      sort_order: dIdx,
+                    } as any;
+                    setForm((prev) => ({ ...prev, hotels: nextHotels }));
+                  };
+                  return (
+                    <div className="col-12 mt-2">
+                      <div className="rounded border bg-white overflow-hidden" style={{ borderLeft: "4px solid #059669" }}>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setHotelSectionOpen((prev) => ({ ...prev, [dIdx]: !isHotelOpen }))}
+                          className="d-flex justify-content-between align-items-center px-3 py-2"
+                          style={{ cursor: "pointer", background: "#ECFDF5" }}
+                        >
+                          <div className="d-flex align-items-center gap-2 fw-bold" style={{ fontSize: "0.78rem", color: "#064E3B", letterSpacing: "0.3px" }}>
+                            <i className={`bi ${isHotelOpen ? "bi-chevron-up" : "bi-chevron-right"} text-success`} />
+                            HOTEL &amp; STAY ({locLabel})
+                          </div>
+                          <div className="d-flex align-items-center gap-2">
+                            {meta.hotelName && (
+                              <span className="small fw-semibold" style={{ color: "#065F46" }}>{meta.hotelName}</span>
+                            )}
+                            <span className="badge rounded-pill px-3 py-1 text-white fw-bold" style={{ background: "#059669", fontSize: "0.75rem" }}>
+                              One Day Cost: {formatINR(oneDayCost)}
+                            </span>
+                          </div>
+                        </div>
+                        {isHotelOpen && (
+                          <div className="p-3 border-top">
+                            <div className="row g-2 mb-3">
+                              <div className="col-md-4">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>HOTEL / HOSTEL NAME ({locLabel})</label>
+                                <select
+                                  className="form-select form-select-sm"
+                                  value={meta.hotelId ? String(meta.hotelId) : ""}
+                                  onChange={(e) => {
+                                    const h: any = hotels.find((x: any) => String(x.id) === e.target.value);
+                                    if (!h) return;
+                                    const rt = h.room_types?.[0];
+                                    const rate = Number(meta.season === "off_season" ? (rt?.off_season_price ?? rt?.price ?? 0) : (rt?.season_price ?? rt?.price ?? 0));
+                                    syncHotelToForm({
+                                      ...meta,
+                                      hotelId: h.id,
+                                      hotelName: h.name,
+                                      category: h.star_rating || meta.category,
+                                      mealPlan: rt?.meal_plan || meta.mealPlan,
+                                      rate,
+                                    });
+                                  }}
+                                >
+                                  <option value="">Select Hotel...</option>
+                                  {(filteredHotels.length > 0 ? filteredHotels : hotels).map((h: any) => (
+                                    <option key={h.id} value={String(h.id)}>{h.name}{h.star_rating ? ` (${h.star_rating})` : ""}</option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="col-md-4">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>SEASONAL / UNSEASONAL</label>
+                                <select
+                                  className="form-select form-select-sm"
+                                  value={meta.season}
+                                  onChange={(e) => {
+                                    const s = e.target.value as "season" | "off_season";
+                                    const h: any = hotels.find((x: any) => x.id === meta.hotelId);
+                                    const rt = h?.room_types?.[0];
+                                    const rate = h ? Number(s === "off_season" ? (rt?.off_season_price ?? rt?.price ?? meta.rate) : (rt?.season_price ?? rt?.price ?? meta.rate)) : meta.rate;
+                                    syncHotelToForm({ ...meta, season: s, rate });
+                                  }}
+                                >
+                                  <option value="season">Seasonal</option>
+                                  <option value="off_season">Unseasonal</option>
+                                </select>
+                              </div>
+                              <div className="col-md-4">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>HOTEL CATEGORY</label>
+                                <select
+                                  className="form-select form-select-sm"
+                                  value={meta.category}
+                                  onChange={(e) => syncHotelToForm({ ...meta, category: e.target.value })}
+                                >
+                                  {["2 Star", "3 Star", "4 Star", "5 Star", "Heritage", "Houseboat", "Camp / Tent"].map((c) => (
+                                    <option key={c} value={c}>{c}</option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="col-md-4">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>MEALS INCLUDED</label>
+                                <select
+                                  className="form-select form-select-sm"
+                                  value={meta.mealPlan}
+                                  onChange={(e) => syncHotelToForm({ ...meta, mealPlan: e.target.value })}
+                                >
+                                  {["EP (Room Only)", "CP (Breakfast)", "MAP (Breakfast & Dinner)", "AP (All Meals)"].map((m) => (
+                                    <option key={m} value={m}>{m}</option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="col-md-4">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>NIGHTS</label>
+                                <input
+                                  type="number"
+                                  min={1}
+                                  className="form-control form-control-sm"
+                                  value={meta.nights}
+                                  onChange={(e) => syncHotelToForm({ ...meta, nights: Math.max(1, Number(e.target.value || 1)) })}
+                                />
+                              </div>
+                              <div className="col-md-4">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>ONE DAY ROOM RATE (₹)</label>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  className="form-control form-control-sm"
+                                  value={meta.rate}
+                                  onChange={(e) => syncHotelToForm({ ...meta, rate: Number(e.target.value || 0) })}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="p-2 rounded border bg-light">
+                              <div className="d-flex justify-content-between align-items-center mb-2">
+                                <span className="fw-bold text-navy" style={{ fontSize: "0.72rem" }}>BED SHARING &amp; ROOMS</span>
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-primary py-0 px-2"
+                                  style={{ fontSize: "0.73rem" }}
+                                  onClick={() => syncHotelToForm({ ...meta, sharings: [...meta.sharings, { basis: "2 Bed Sharing", rooms: 1 }] })}
+                                >
+                                  + Add Room Sharing
+                                </button>
+                              </div>
+                              {meta.sharings.map((sh, sIdx) => (
+                                <div key={sIdx} className="row g-2 align-items-end mb-2">
+                                  <div className="col-md-8">
+                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>
+                                      {meta.sharings.length > 1 ? `BED SHARING #${sIdx + 1}` : "BED SHARING"}
+                                    </label>
+                                    <select
+                                      className="form-select form-select-sm"
+                                      value={sh.basis}
+                                      onChange={(e) => {
+                                        const nextS = [...meta.sharings];
+                                        nextS[sIdx] = { ...nextS[sIdx], basis: e.target.value };
+                                        syncHotelToForm({ ...meta, sharings: nextS });
+                                      }}
+                                    >
+                                      {["Single", "2 Bed Sharing", "3 Bed Sharing", "3 Bed Sharing (2 + 1 Bed)", "4 Bed Sharing"].map((b) => (
+                                        <option key={b} value={b}>{b}</option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                  <div className="col-md-3">
+                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>ROOMS</label>
+                                    <input
+                                      type="number"
+                                      min={1}
+                                      className="form-control form-control-sm"
+                                      value={sh.rooms}
+                                      onChange={(e) => {
+                                        const nextS = [...meta.sharings];
+                                        nextS[sIdx] = { ...nextS[sIdx], rooms: Math.max(1, Number(e.target.value || 1)) };
+                                        syncHotelToForm({ ...meta, sharings: nextS });
+                                      }}
+                                    />
+                                  </div>
+                                  {meta.sharings.length > 1 && (
+                                    <div className="col-md-1">
+                                      <button
+                                        type="button"
+                                        className="btn btn-sm btn-outline-danger w-100"
+                                        onClick={() => syncHotelToForm({ ...meta, sharings: meta.sharings.filter((_, i) => i !== sIdx) })}
+                                      >
+                                        ×
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 <div className={day.day_number === 0 || day.title === "Return Transit" ? "d-none" : "col-12"}>
                   <div className="d-flex justify-content-between align-items-center mb-1">
                     <label className="form-label small fw-medium mb-0">Day Schedule / Bullet Points</label>
