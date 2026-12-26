@@ -321,29 +321,6 @@ export const CustomerItineraryView: React.FC<Props> = ({
                           </div>
                         )}
 
-                        {/* Sightseeing Cards */}
-                        {day.places?.map((p, idx) => (
-                          <div key={idx} className="bg-white border rounded-3 p-3 p-md-4" style={{ boxShadow: "0 2px 12px rgba(15, 23, 42, 0.06)" }}>
-                            <div className="d-flex justify-content-between align-items-center mb-1">
-                              <div className="small fw-semibold" style={{ color: "#7C3AED" }}>
-                                <i className="bi bi-geo-alt me-2" />Sightseeing
-                              </div>
-                              <div className="d-flex gap-1">
-                                {p.notes && (
-                                  <span className="badge bg-light text-navy border">{p.notes}</span>
-                                )}
-                                {p.duration && (
-                                  <span className="badge bg-light text-muted border">{p.duration}</span>
-                                )}
-                              </div>
-                            </div>
-                            <div className="fw-bold text-navy" style={{ fontSize: "1.05rem" }}>{p.name}</div>
-                            {p.description && (
-                              <div className="text-muted mt-1" style={{ fontSize: "0.98rem", lineHeight: 1.65 }}>{p.description}</div>
-                            )}
-                          </div>
-                        ))}
-
                         {/* Day Schedule / Bullet Points */}
                         {((day.activities_summary && day.activities_summary.trim()) || (day.places && day.places.length > 0)) && (
                           <div className="bg-white border rounded-3 p-3 p-md-4" style={{ boxShadow: "0 2px 12px rgba(15, 23, 42, 0.06)" }}>
