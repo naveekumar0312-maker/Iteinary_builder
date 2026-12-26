@@ -131,7 +131,7 @@ def render_itinerary_pdf(snapshot: dict[str, Any], page_mode: str = "auto") -> b
             browser = p.chromium.launch(headless=True)
         try:
             page = browser.new_page(viewport={"width": 794, "height": 1123})
-            page.set_content(html, wait_until="networkidle")
+            page.set_content(html, wait_until="load")
             pdf_scale = 1.0
             if page_mode in ("1", "2", "3"):
                 target_pages = int(page_mode)
