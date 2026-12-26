@@ -936,11 +936,6 @@ export const ItineraryBuilderPage: React.FC = () => {
                   .split(/\s*[-–,]\s*/)
                   .map((s) => s.trim().toLowerCase())
                   .filter(Boolean);
-                const matchingPlaces = touristPlaces.filter((p: any) =>
-                  destTokens.length === 0
-                    ? true
-                    : destTokens.some((t) => (p.destination_name || "").toLowerCase().includes(t) || (p.name || "").toLowerCase().includes(t))
-                );
                 const matchingHotels = hotels.filter((h: any) =>
                   destTokens.length === 0
                     ? true
