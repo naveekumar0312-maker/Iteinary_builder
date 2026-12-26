@@ -1238,7 +1238,7 @@ export const ItineraryBuilderPage: React.FC = () => {
               <label className="form-label small fw-medium">Nights</label>
               <input type="number" min={0} className="form-control form-control-sm" value={form.number_of_nights} onChange={(e) => setForm({ ...form, number_of_nights: Number(e.target.value) })} />
             </div>
-            <div className="col-md-8 d-flex align-items-end">
+            <div className="col-md-3 d-flex align-items-end">
               <button
                 type="button"
                 className={`btn btn-sm ${form.number_of_nights === 0 && form.number_of_days === 1 ? "btn-teal" : "btn-outline-secondary"}`}
