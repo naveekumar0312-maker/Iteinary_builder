@@ -170,6 +170,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [destDropdownOpen, setDestDropdownOpen] = useState(false);
   const [destSearch, setDestSearch] = useState("");
   const [showTimingMode, setShowTimingMode] = useState(false);
+  const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 0: true });
   const [selectedAutoVehicleId, setSelectedAutoVehicleId] = useState("");
   const [hotelStarFilter, setHotelStarFilter] = useState("");
   const [hotelSeasonMode, setHotelSeasonMode] = useState<"season" | "off_season">("season");
@@ -1436,21 +1437,58 @@ export const ItineraryBuilderPage: React.FC = () => {
             </div>
           </div>
 
-          {form.days.map((day, dIdx) => (
-            <div key={dIdx} className="saas-card p-4">
-              <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-                <span className="badge bg-navy px-3 py-2">Day {String(day.day_number).padStart(2, "0")}</span>
-                <div className="d-flex gap-2">
+          {form.days.map((day, dIdx) => {
+            const isExpanded = !!expandedDays[dIdx];
+            return (
+            <div key={dIdx} className="saas-card overflow-hidden">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setExpandedDays((prev) => ({ ...prev, [dIdx]: !prev[dIdx] }))}
+                className="d-flex justify-content-between align-items-center bg-white"
+                style={{ cursor: "pointer", minHeight: 52 }}
+              >
+                <div className="d-flex align-items-center gap-3 flex-wrap">
+                  <span
+                    className="d-inline-flex align-items-center gap-2 text-white fw-bold px-3"
+                    style={{
+                      background: "linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%)",
+                      minHeight: 52,
+                      fontSize: "0.85rem",
+                    }}
+                  >
+                    <i className={`bi ${isExpanded ? "bi-chevron-down" : "bi-chevron-right"}`} />
+                    Day {day.day_number}
+                  </span>
+                  <span className="fw-bold text-navy" style={{ fontSize: "0.95rem" }}>
+                    {day.title || `Day ${day.day_number} Plan`}
+                  </span>
+                  {day.starting_location && (
+                    <span className="badge rounded-pill bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1" style={{ fontSize: "0.75rem" }}>
+                      {day.starting_location}
+                    </span>
+                  )}
+                </div>
+                <div className="d-flex align-items-center gap-2 pe-3" onClick={(e) => e.stopPropagation()}>
                   <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => duplicateDay(dIdx)}>
                     <i className="bi bi-copy me-1" /> Duplicate
                   </button>
                   {form.days.length > 1 && (
-                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => removeDay(dIdx)}>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-danger rounded-circle d-inline-flex align-items-center justify-content-center"
+                      style={{ width: 32, height: 32 }}
+                      title="Delete Day"
+                      onClick={() => removeDay(dIdx)}
+                    >
                       <i className="bi bi-trash" />
                     </button>
                   )}
                 </div>
               </div>
+
+              {isExpanded && (
+              <div className="p-4 pt-3 border-top">
 
               <div className="row g-3 mb-4">
                 <div className="col-md-5">
@@ -2005,8 +2043,11 @@ export const ItineraryBuilderPage: React.FC = () => {
                 ))}
               </div>
               )}
+              </div>
+              )}
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
