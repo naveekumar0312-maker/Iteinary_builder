@@ -295,6 +295,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [pdfPages, setPdfPages] = useState<"auto" | "1" | "2" | "3">("auto");
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [pdfPreviewLoading, setPdfPreviewLoading] = useState(false);
+  const [cartoonPos, setCartoonPos] = useState<"bottom-center" | "bottom-left" | "bottom-right">("bottom-center");
 
   const isInitialLoad = useRef(true);
 
@@ -759,7 +760,7 @@ export const ItineraryBuilderPage: React.FC = () => {
     setPdfPreviewLoading(true);
     try {
       const res = await api.get(`/pdf/internal/${savedId}/`, {
-        params: { pages: pdfPages },
+        params: { pages: pdfPages, cartoon_pos: cartoonPos },
         responseType: "blob",
       });
       const blob = new Blob([res.data], { type: "application/pdf" });
@@ -823,6 +824,16 @@ export const ItineraryBuilderPage: React.FC = () => {
                 { value: "3", label: "Triple Page PDF" },
               ]}
               onChange={(val) => setPdfPages(val as any)}
+            />
+            <CustomSelect
+              style={{ width: 135 }}
+              value={cartoonPos}
+              options={[
+                { value: "bottom-center", label: "Image: Center" },
+                { value: "bottom-left", label: "Image: Left" },
+                { value: "bottom-right", label: "Image: Right" },
+              ]}
+              onChange={(val) => setCartoonPos(val as any)}
             />
             <button className="btn btn-outline-dark btn-sm" onClick={handlePreviewPDF} disabled={pdfPreviewLoading}>
               <i className="bi bi-file-earmark-pdf me-1" /> {pdfPreviewLoading ? "Loading PDF..." : "Preview PDF"}
