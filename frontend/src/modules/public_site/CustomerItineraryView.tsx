@@ -307,20 +307,6 @@ export const CustomerItineraryView: React.FC<Props> = ({
                       </h5>
 
                       <div className="d-flex flex-column gap-2">
-                        {/* Meals Card */}
-                        {(day.breakfast_details || day.lunch_details || day.dinner_details) && (
-                          <div className="bg-white border rounded-3 p-3 p-md-4" style={{ boxShadow: "0 2px 12px rgba(15, 23, 42, 0.06)" }}>
-                            <div className="fw-semibold mb-1" style={{ color: "#7C3AED", fontSize: "0.95rem" }}>
-                              <i className="bi bi-cup-hot me-2" />Meals
-                            </div>
-                            <div className="fw-medium text-navy" style={{ fontSize: "1.02rem" }}>
-                              {[day.breakfast_details, day.lunch_details, day.dinner_details]
-                                .filter(Boolean)
-                                .join(" • ")}
-                            </div>
-                          </div>
-                        )}
-
                         {/* Transfer / Pickup Card */}
                         {(day.pickup_details || day.transfer_details) && (
                           <div className="bg-white border rounded-3 p-3 p-md-4" style={{ boxShadow: "0 2px 12px rgba(15, 23, 42, 0.06)" }}>
