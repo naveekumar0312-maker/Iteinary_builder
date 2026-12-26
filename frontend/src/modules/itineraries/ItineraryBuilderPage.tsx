@@ -1356,17 +1356,17 @@ export const ItineraryBuilderPage: React.FC = () => {
         <div className="d-flex flex-column gap-3">
           <div className="saas-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-              <h6 className="fw-bold text-navy mb-0">Step 3: Day-wise Itinerary Builder</h6>
-              <small className="text-muted">Drag &amp; drop sightseeing places to reorder</small>
+              <h6 className="fw-bold text-navy mb-0">Step 4: Day-wise Itinerary Builder</h6>
+              <small className="text-muted">Click a day to expand and build your plan</small>
             </div>
-            <div className="d-flex flex-wrap gap-2">
+            <div className="d-flex flex-wrap align-items-center gap-2">
               <input
                 type="text"
                 className="form-control form-control-sm"
-                placeholder="Search tourist places..."
+                placeholder="Search places by name..."
                 value={placeSearch}
                 onChange={(e) => setPlaceSearch(e.target.value)}
-                style={{ minWidth: 180, maxWidth: "100%" }}
+                style={{ width: 230 }}
               />
               <button
                 type="button"
