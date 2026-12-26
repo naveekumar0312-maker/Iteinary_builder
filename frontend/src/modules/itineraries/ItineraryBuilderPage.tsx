@@ -1919,13 +1919,6 @@ export const ItineraryBuilderPage: React.FC = () => {
                   <div className="d-flex justify-content-between align-items-center mb-1">
                     <label className="form-label small fw-medium mb-0">Day Schedule / Bullet Points</label>
                     <div className="d-flex gap-2">
-                      <button
-                        type="button"
-                        className={`btn btn-xs ${showTimingMode ? "btn-primary" : "btn-outline-secondary"}`}
-                        onClick={() => setShowTimingMode((s) => !s)}
-                      >
-                        <i className="bi bi-clock me-1" /> {showTimingMode ? "Paragraph Mode" : "Add Time"}
-                      </button>
                       {showTimingMode && (
                         <button
                           type="button"
