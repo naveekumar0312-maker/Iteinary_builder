@@ -440,14 +440,30 @@
           </div>
         {% endif %}
 
-        <div class="day-footer-chips">
-          {% if day.breakfast_details %}<span class="chip">{{ day.breakfast_details }}</span>{% endif %}
-          {% if day.lunch_details %}<span class="chip">{{ day.lunch_details }}</span>{% endif %}
-          {% if day.dinner_details %}<span class="chip">{{ day.dinner_details }}</span>{% endif %}
-          {% if day.hotel_checkin and day.hotel_checkin|lower != "check in hotel" %}<span class="chip">{% if "check-in:" in day.hotel_checkin|lower %}{{ day.hotel_checkin }}{% else %}Check-in: {{ day.hotel_checkin }}{% endif %}</span>{% endif %}
-          {% if day.hotel_checkout %}<span class="chip">Check-out: {{ day.hotel_checkout }}</span>{% endif %}
-          {% if day.night_stay and day.night_stay|lower != "night stay in hotel" %}<span class="chip chip-stay">{{ day.night_stay }}</span>{% endif %}
+        {% if day.night_stay or day.hotel_checkin or day.breakfast_details or day.lunch_details or day.dinner_details %}
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;padding-top:7px;border-top:1px solid #F1F5F9;">
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:5px 8px;">
+            <div style="font-size:7px;font-weight:700;color:#64748B;text-transform:uppercase;">Stay</div>
+            <div style="font-size:8.5px;font-weight:600;color:#0F2342;">
+              {% if day.night_stay and day.night_stay|lower != "night stay in hotel" %}{{ day.night_stay }}{% elif day.hotel_checkin and day.hotel_checkin|lower != "check in hotel" %}{{ day.hotel_checkin }}{% else %}As per plan{% endif %}
+            </div>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:5px 8px;">
+            <div style="font-size:7px;font-weight:700;color:#64748B;text-transform:uppercase;">Meals</div>
+            <div style="font-size:8.5px;font-weight:600;color:#0F2342;">
+              {% if day.breakfast_details or day.lunch_details or day.dinner_details %}
+                {{ day.breakfast_details }}{% if day.breakfast_details and day.lunch_details %}, {% endif %}{{ day.lunch_details }}{% if day.dinner_details and day.breakfast_details or day.dinner_details and day.lunch_details %}, {% endif %}{{ day.dinner_details }}
+              {% else %}As per hotel plan{% endif %}
+            </div>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:5px 8px;">
+            <div style="font-size:7px;font-weight:700;color:#64748B;text-transform:uppercase;">Transport</div>
+            <div style="font-size:8.5px;font-weight:600;color:#0F2342;">
+              {% if data.vehicles %}{{ data.vehicles.0.vehicle_name }}{% else %}Private Vehicle{% endif %}
+            </div>
+          </div>
         </div>
+        {% endif %}
         {% if day.notes %}<div class="day-meta" style="margin-top:6px;color:#475569;"><em>Note: {{ day.notes }}</em></div>{% endif %}
       </div>
     {% endfor %}
