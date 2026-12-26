@@ -397,22 +397,40 @@ export const CustomerItineraryView: React.FC<Props> = ({
                           </div>
                         )}
 
-                        {/* Hotel Stay Card (Cream Highlight) */}
-                        {((day.hotel_checkin && day.hotel_checkin.toLowerCase() !== "check in hotel") || (day.night_stay && day.night_stay !== "Night Stay in Hotel")) && (
-                          <div
-                            className="border rounded-3 p-3 shadow-sm"
-                            style={{ backgroundColor: "#FEF9E7", borderColor: "#FDE68A" }}
-                          >
-                            <div className="d-flex justify-content-between align-items-center mb-1">
-                              <div className="fw-semibold" style={{ color: "#7C3AED", fontSize: "0.95rem" }}>
-                                <i className="bi bi-building me-2" />Hotel Stay
+                        {/* Unified 3-Box Info Strip: Stay | Meals | Transport */}
+                        {((day.hotel_checkin && day.hotel_checkin.toLowerCase() !== "check in hotel") ||
+                          (day.night_stay && day.night_stay !== "Night Stay in Hotel") ||
+                          day.breakfast_details ||
+                          day.lunch_details ||
+                          day.dinner_details) && (
+                          <div className="row g-2 mt-2 pt-2 border-top">
+                            <div className="col-md-4">
+                              <div className="p-2 rounded border bg-light h-100">
+                                <div className="text-uppercase fw-bold text-muted" style={{ fontSize: "0.7rem" }}>Stay</div>
+                                <div className="fw-semibold text-navy small">
+                                  {(day.night_stay && day.night_stay !== "Night Stay in Hotel")
+                                    ? day.night_stay
+                                    : (day.hotel_checkin && day.hotel_checkin.toLowerCase() !== "check in hotel")
+                                    ? day.hotel_checkin
+                                    : "As per plan"}
+                                </div>
                               </div>
-                              {day.hotel_checkin && (
-                                <span className="text-muted" style={{ fontSize: "0.92rem" }}>{day.hotel_checkin}</span>
-                              )}
                             </div>
-                            <div className="fw-bold text-navy" style={{ fontSize: "1.05rem" }}>
-                              {day.night_stay || day.hotel_checkin}
+                            <div className="col-md-4">
+                              <div className="p-2 rounded border bg-light h-100">
+                                <div className="text-uppercase fw-bold text-muted" style={{ fontSize: "0.7rem" }}>Meals</div>
+                                <div className="fw-semibold text-navy small">
+                                  {[day.breakfast_details, day.lunch_details, day.dinner_details].filter(Boolean).join(", ") || "As per hotel plan"}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-md-4">
+                              <div className="p-2 rounded border bg-light h-100">
+                                <div className="text-uppercase fw-bold text-muted" style={{ fontSize: "0.7rem" }}>Transport</div>
+                                <div className="fw-semibold text-navy small">
+                                  {data.vehicles?.[0]?.vehicle_name || "Private Vehicle"}
+                                </div>
+                              </div>
                             </div>
                           </div>
                         )}
