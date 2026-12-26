@@ -107,13 +107,13 @@ def _prepare_snapshot_for_pdf(snapshot: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
-def render_itinerary_pdf(snapshot: dict[str, Any], page_mode: str = "auto") -> bytes:
+def render_itinerary_pdf(snapshot: dict[str, Any], page_mode: str = "auto", cartoon_x: str = "35", cartoon_y: str = "62") -> bytes:
     if page_mode not in ("auto", "1", "2", "3"):
         page_mode = "auto"
     context = _prepare_snapshot_for_pdf(snapshot)
     html = render_to_string(
         "pdf_generator/itinerary_pdf.html",
-        {"data": context, "page_mode": page_mode},
+        {"data": context, "page_mode": page_mode, "cartoon_x": cartoon_x, "cartoon_y": cartoon_y},
     )
     company = context.get("company", {})
     footer_html = f"""

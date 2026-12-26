@@ -28,7 +28,9 @@ class InternalItineraryPDFView(APIView):
         company = get_or_create_company_setting()
         snapshot = build_public_snapshot(itinerary, company, request=request)
         page_mode = request.query_params.get("pages", "auto")
-        pdf_bytes = render_itinerary_pdf(snapshot, page_mode=page_mode)
+        cartoon_x = request.query_params.get("cartoon_x", "35")
+        cartoon_y = request.query_params.get("cartoon_y", "62")
+        pdf_bytes = render_itinerary_pdf(snapshot, page_mode=page_mode, cartoon_x=cartoon_x, cartoon_y=cartoon_y)
         log_activity(request, "GENERATE_PDF", "Itinerary", itinerary.pk, f"Generated PDF for {itinerary.itinerary_code}")
 
         filename = f"{itinerary.itinerary_code}_{itinerary.title[:40].replace(' ', '_')}.pdf"
@@ -59,7 +61,9 @@ class PublicItineraryPDFView(APIView):
             snapshot = build_public_snapshot(link.itinerary, company, request=request)
 
         page_mode = request.query_params.get("pages", "auto")
-        pdf_bytes = render_itinerary_pdf(snapshot, page_mode=page_mode)
+        cartoon_x = request.query_params.get("cartoon_x", "35")
+        cartoon_y = request.query_params.get("cartoon_y", "62")
+        pdf_bytes = render_itinerary_pdf(snapshot, page_mode=page_mode, cartoon_x=cartoon_x, cartoon_y=cartoon_y)
         title = snapshot.get("trip", {}).get("title", "itinerary")[:40].replace(" ", "_")
         filename = f"{snapshot.get('itinerary_code', 'itinerary')}_{title}.pdf"
         response = HttpResponse(pdf_bytes, content_type="application/pdf")
