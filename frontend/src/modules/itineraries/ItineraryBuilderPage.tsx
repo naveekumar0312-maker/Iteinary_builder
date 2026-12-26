@@ -296,6 +296,9 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [pdfPreviewLoading, setPdfPreviewLoading] = useState(false);
   const [cartoonPos, setCartoonPos] = useState<"bottom-center" | "bottom-left" | "bottom-right">("bottom-center");
+  const [cartoonXY, setCartoonXY] = useState<{ x: number; y: number }>({ x: 35, y: 62 });
+  const [showCoverPosModal, setShowCoverPosModal] = useState(false);
+  const [draggingCartoon, setDraggingCartoon] = useState(false);
 
   const isInitialLoad = useRef(true);
 
@@ -760,7 +763,7 @@ export const ItineraryBuilderPage: React.FC = () => {
     setPdfPreviewLoading(true);
     try {
       const res = await api.get(`/pdf/internal/${savedId}/`, {
-        params: { pages: pdfPages, cartoon_pos: cartoonPos },
+        params: { pages: pdfPages, cartoon_pos: cartoonPos, cartoon_x: cartoonXY.x, cartoon_y: cartoonXY.y },
         responseType: "blob",
       });
       const blob = new Blob([res.data], { type: "application/pdf" });
@@ -835,6 +838,9 @@ export const ItineraryBuilderPage: React.FC = () => {
               ]}
               onChange={(val) => setCartoonPos(val as any)}
             />
+            <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setShowCoverPosModal(true)}>
+              <i className="bi bi-arrows-move me-1" /> Move Cover Image
+            </button>
             <button className="btn btn-outline-dark btn-sm" onClick={handlePreviewPDF} disabled={pdfPreviewLoading}>
               <i className="bi bi-file-earmark-pdf me-1" /> {pdfPreviewLoading ? "Loading PDF..." : "Preview PDF"}
             </button>
@@ -4035,6 +4041,72 @@ export const ItineraryBuilderPage: React.FC = () => {
           </button>
         )}
       </div>
+      {showCoverPosModal && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+          style={{ background: "rgba(15,23,42,0.65)", zIndex: 1060 }}
+          onMouseUp={() => setDraggingCartoon(false)}
+        >
+          <div className="bg-white rounded-3 shadow-lg p-3" style={{ width: 420, maxWidth: "95vw" }}>
+            <div className="d-flex justify-content-between align-items-center mb-2">
+              <h6 className="fw-bold text-navy mb-0">Drag Image to Position on Page 1</h6>
+              <button type="button" className="btn-close" onClick={() => setShowCoverPosModal(false)} />
+            </div>
+            <div
+              className="position-relative rounded border overflow-hidden user-select-none"
+              style={{
+                height: 460,
+                background: form.cover_image
+                  ? `url(${form.cover_image}) center/cover no-repeat`
+                  : "linear-gradient(135deg, #0F2342 0%, #1E3A8A 100%)",
+                cursor: draggingCartoon ? "grabbing" : "default",
+              }}
+              onMouseMove={(e) => {
+                if (!draggingCartoon) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = Math.max(0, Math.min(72, Math.round(((e.clientX - rect.left) / rect.width) * 100 - 12)));
+                const y = Math.max(0, Math.min(75, Math.round(((e.clientY - rect.top) / rect.height) * 100 - 14)));
+                setCartoonXY({ x, y });
+              }}
+            >
+              <div
+                onMouseDown={() => setDraggingCartoon(true)}
+                style={{
+                  position: "absolute",
+                  left: `${cartoonXY.x}%`,
+                  top: `${cartoonXY.y}%`,
+                  cursor: "grab",
+                  zIndex: 5,
+                }}
+              >
+                <img
+                  src="https://itinerary.vibhutravelhub.com/media/company/family_trip_cartoon.png"
+                  alt="Drag me"
+                  draggable={false}
+                  style={{ height: 115, objectFit: "contain", pointerEvents: "none", filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.4))" }}
+                />
+              </div>
+            </div>
+            <div className="d-flex justify-content-between align-items-center mt-2">
+              <small className="text-muted">X: {cartoonXY.x}% &bull; Y: {cartoonXY.y}%</small>
+              <div className="d-flex gap-2">
+                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setCartoonXY({ x: 35, y: 62 })}>Reset</button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary fw-semibold"
+                  onClick={() => {
+                    setShowCoverPosModal(false);
+                    handlePreviewPDF();
+                  }}
+                >
+                  Apply &amp; Preview PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {pdfPreviewUrl && (
         <div className="modal d-block bg-dark bg-opacity-50" tabIndex={-1} style={{ zIndex: 1070 }}>
           <div className="modal-dialog modal-xl modal-dialog-centered" style={{ height: "90vh" }}>
