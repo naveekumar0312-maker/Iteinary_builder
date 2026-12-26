@@ -410,7 +410,7 @@
                 <li style="margin-bottom:3px;">{{ line }}</li>
               {% endif %}
             {% endfor %}
-            {% if day.places %}
+            {% if not day.activities_summary and day.places %}
               <li style="margin-bottom:3px;">
                 <strong>Places to Visit:</strong>
                 <ul style="list-style:none;padding-left:14px;margin:2px 0 0 0;">
@@ -421,23 +421,6 @@
               </li>
             {% endif %}
           </ul>
-        {% endif %}
-
-        {% if day.places %}
-          <div class="places-grid">
-            {% for p in day.places %}
-              <div class="place-mini-card">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
-                  <div class="place-mini-title">{{ forloop.counter }}. {{ p.name }}</div>
-                  <div style="display:flex;gap:4px;">
-                    {% if p.notes %}<span class="place-mini-dur" style="background:#ECFDF5;padding:1px 5px;border-radius:4px;">{{ p.notes }}</span>{% endif %}
-                    {% if p.duration %}<span class="place-mini-dur">{{ p.duration }}</span>{% endif %}
-                  </div>
-                </div>
-                {% if p.description %}<div class="place-mini-desc">{{ p.description }}</div>{% endif %}
-              </div>
-            {% endfor %}
-          </div>
         {% endif %}
 
         {% if day.night_stay or day.hotel_checkin or day.breakfast_details or day.lunch_details or day.dinner_details %}
