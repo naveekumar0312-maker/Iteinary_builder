@@ -3256,10 +3256,104 @@ export const ItineraryBuilderPage: React.FC = () => {
       )}
 
       {/* STEP 5: Tariff and Pricing */}
-      {step === 4 && (
+      {step === 4 && (() => {
+        const totalPax = Math.max(1, Number(form.adults || 0) + Number(form.children || 0));
+        const autoTransport = form.vehicles.reduce((sum, v) => sum + (Number(v.transport_price) || 0), 0);
+        const autoHotels = Object.keys(dayHotelMeta).length > 0
+          ? Object.values(dayHotelMeta).reduce((sum, m) => {
+              const rCount = m.sharings.reduce((s, r) => s + Math.max(1, Number(r.rooms || 1)), 0);
+              return sum + Number(m.rate || 0) * rCount * Math.max(1, Number(m.nights || 1));
+            }, 0)
+          : form.hotels.reduce((sum, h: any) => {
+              const masterH: any = hotels.find((x: any) => x.id === h.hotel);
+              const rt = masterH?.room_types?.[0];
+              const rate = Number(
+                hotelSeasonMode === "off_season"
+                  ? (rt?.off_season_price ?? rt?.price ?? 0)
+                  : (rt?.season_price ?? rt?.price ?? 0)
+              );
+              const rooms = Math.max(1, Number(h.number_of_rooms || 1));
+              return sum + rate * Math.max(1, Number(h.number_of_nights || 1)) * rooms;
+            }, 0);
+        const autoActs = Number(form.cost.additional_activities_cost || 0) + Number(form.cost.food_cost || 0);
+        const marginTotal = Math.max(0, Number(markupPct || 0)) * totalPax;
+        const beforeGst = Math.round(autoTransport + autoHotels + autoActs + marginTotal);
+        const gstPct = Number(form.cost.gst_percentage || 0);
+        const gstAmt = Math.round((beforeGst * gstPct) / 100);
+        const afterGst = beforeGst + gstAmt;
+        return (
         <div className="saas-card p-4">
-          <div className="mb-3">
-            <h6 className="fw-bold text-navy mb-0">Step 5: Tariff &amp; Pricing Snapshot</h6>
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 rounded border bg-white mb-3" style={{ borderLeft: "4px solid #7C3AED" }}>
+            <div>
+              <h6 className="fw-bold text-navy mb-0">Step 5: Tariff &amp; Pricing Snapshot</h6>
+              <small className="text-muted">Review auto-calculated day charges, apply margin &amp; GST, and finalize quote.</small>
+            </div>
+            <div className="px-3 py-2 rounded border text-end bg-light">
+              <div className="fw-bold" style={{ fontSize: "0.68rem", color: "#7C3AED", letterSpacing: "0.4px" }}>FINAL TOTAL (AFTER GST)</div>
+              <div className="fw-bold text-navy fs-5">{formatINR(afterGst)}</div>
+            </div>
+          </div>
+
+          <div className="p-3 rounded border bg-white mb-3" style={{ borderLeft: "4px solid #0284C7" }}>
+            <div className="fw-bold text-navy mb-2" style={{ fontSize: "0.75rem", letterSpacing: "0.4px" }}>CORE PACKAGE CHARGES</div>
+            <div className="row g-3">
+              <div className="col-md-4">
+                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>TRANSPORT PRICE (INR) · AUTO</label>
+                <input type="text" className="form-control form-control-sm bg-light fw-semibold" value={formatINR(autoTransport)} readOnly />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>TOTAL HOTEL CHARGES (INR) · AUTO</label>
+                <input type="text" className="form-control form-control-sm bg-light fw-semibold" value={formatINR(autoHotels)} readOnly />
+                <small className="text-muted" style={{ fontSize: "0.68rem" }}>Calculated from Day-wise Hotel &amp; Stay (Rate × Rooms × Nights)</small>
+              </div>
+              <div className="col-md-4">
+                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>ACTIVITIES (INR) · AUTO</label>
+                <input type="text" className="form-control form-control-sm bg-light fw-semibold" value={formatINR(autoActs)} readOnly />
+              </div>
+            </div>
+          </div>
+
+          <div className="row g-3 mb-3">
+            <div className="col-md-3">
+              <div className="p-3 rounded border bg-white h-100">
+                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>MARGIN / PERSON (₹)</label>
+                <input type="number" className="form-control form-control-sm" value={markupPct} onChange={(e) => setMarkupPct(e.target.value)} />
+              </div>
+            </div>
+            <div className="col-md-3">
+              <div className="p-3 rounded border bg-white h-100">
+                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>GST / TAX (%)</label>
+                <input
+                  type="number"
+                  className="form-control form-control-sm"
+                  value={form.cost.gst_percentage}
+                  onChange={(e) => setForm({ ...form, cost: { ...form.cost, gst_percentage: e.target.value } })}
+                />
+              </div>
+            </div>
+            <div className="col-md-3">
+              <div className="p-3 rounded text-white h-100" style={{ background: "#0F2342" }}>
+                <div className="opacity-75 fw-bold" style={{ fontSize: "0.68rem" }}>BEFORE GST</div>
+                <div className="fw-bold fs-5 mt-1">{formatINR(beforeGst)}</div>
+              </div>
+            </div>
+            <div className="col-md-3">
+              <div className="p-3 rounded text-white h-100" style={{ background: "linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%)" }}>
+                <div className="opacity-75 fw-bold" style={{ fontSize: "0.68rem" }}>AFTER GST</div>
+                <div className="fw-bold fs-5 mt-1">{formatINR(afterGst)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded border bg-white overflow-hidden mb-4">
+            <div className="px-3 py-2 bg-light border-bottom fw-bold text-navy" style={{ fontSize: "0.75rem", letterSpacing: "0.4px" }}>QUOTATION SUMMARY</div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small"><span>Transport Price</span><span className="fw-semibold">{formatINR(autoTransport)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small bg-light"><span>Total Hotel Charges</span><span className="fw-semibold">{formatINR(autoHotels)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small"><span>Activities</span><span className="fw-semibold">{formatINR(autoActs)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small bg-light"><span>Margin ({totalPax} Pax)</span><span className="fw-semibold">{formatINR(marginTotal)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small fw-bold"><span>Total Before GST</span><span>{formatINR(beforeGst)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 border-bottom small bg-light"><span>GST ({gstPct}%)</span><span className="fw-semibold">{formatINR(gstAmt)}</span></div>
+            <div className="d-flex justify-content-between px-3 py-2 fw-bold text-navy"><span>Total After GST</span><span>{formatINR(afterGst)}</span></div>
           </div>
           <div className="row g-3">
             <div className="col-md-4">
@@ -3573,7 +3667,8 @@ export const ItineraryBuilderPage: React.FC = () => {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* STEP 6: Package Information */}
       {step === 5 && (
