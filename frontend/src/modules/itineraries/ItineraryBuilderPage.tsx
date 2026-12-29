@@ -866,7 +866,10 @@ export const ItineraryBuilderPage: React.FC = () => {
       {/* Stepper */}
       <div className="saas-card p-2 mb-4 overflow-auto">
         <div className="d-flex gap-1 flex-nowrap">
-          {STEPS.map((label, idx) => (
+          {STEPS.map((label, idx) => {
+            if (idx === 2) return null;
+            const displayNum = idx > 2 ? idx : idx + 1;
+            return (
             <button
               key={label}
               type="button"
@@ -879,9 +882,10 @@ export const ItineraryBuilderPage: React.FC = () => {
                 step === idx ? "btn-navy" : idx < step ? "btn-light text-teal fw-medium" : "btn-light text-muted"
               }`}
             >
-              {idx + 1}. {label}
+              {displayNum}. {label}
             </button>
-          ))}
+            );
+          })}
         </div>
       </div>
 
