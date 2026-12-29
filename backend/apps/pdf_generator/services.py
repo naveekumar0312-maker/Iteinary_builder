@@ -130,6 +130,8 @@ def render_itinerary_pdf(snapshot: dict[str, Any], page_mode: str = "auto", cart
             "page1_img": _asset_b64("page1.jpg"),
             "page2_img": _asset_b64("page2.jpg"),
             "last_page_img": _asset_b64("last_page.jpg"),
+            "header_img": _asset_b64("header.jpg"),
+            "footer_img": _asset_b64("footer.jpg"),
         },
     )
     company = context.get("company", {})
