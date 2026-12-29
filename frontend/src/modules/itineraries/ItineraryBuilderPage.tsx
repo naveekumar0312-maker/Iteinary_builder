@@ -1102,200 +1102,53 @@ export const ItineraryBuilderPage: React.FC = () => {
             </button>
           </div>
           <div className="row g-3">
-            <div className="col-md-6">
-              <label className="form-label small fw-medium">Trip Title *</label>
-              <input className="form-control form-control-sm" placeholder="e.g. Munnar - Alleppey 3N/4D Tour" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-            </div>
             <div className="col-md-3">
-              <label className="form-label small fw-medium">Starting Location</label>
-              <input className="form-control form-control-sm" placeholder="e.g. Coimbatore / Ernakulam" value={form.starting_location} onChange={(e) => setForm({ ...form, starting_location: e.target.value })} />
-            </div>
-            <div className="col-md-3">
-              <label className="form-label small fw-medium">Primary Destination (State)</label>
-              <CustomSelect
-                value={
-                  (form as any).primary_state ||
-                  destinations.find((d: any) => d.id === form.destination)?.state ||
-                  destinations.find((d: any) =>
-                    (form.destination_name || "").toLowerCase().includes((d.name || "").trim().toLowerCase())
-                  )?.state ||
-                  destinations.find((d: any) =>
-                    (form.title || "").toLowerCase().includes((d.name || "").trim().toLowerCase())
-                  )?.state ||
-                  ""
-                }
-                placeholder="Select State"
-                options={[
-                  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
-                  "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
-                  "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram",
-                  "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
-                  "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
-                  "Andaman & Nicobar", "Delhi", "Jammu & Kashmir", "Ladakh", "Puducherry",
-                ].map((st) => ({ value: st, label: st }))}
-                onChange={(val) => setForm({ ...form, primary_state: String(val) } as any)}
-              />
-            </div>
-            <div className="col-md-3">
-              <label className="form-label small fw-medium">Select Vehicle (Auto-Fill)</label>
-              <CustomSelect
-                value={
-                  selectedAutoVehicleId ||
-                  (() => {
-                    const fv: any = form.vehicles?.[0];
-                    if (!fv) return "";
-                    const m = vehicles.find((v: any) => v.id === fv.vehicle || v.name === fv.vehicle_name);
-                    return m ? String(m.id) : "";
-                  })()
-                }
-                placeholder="Choose Vehicle"
-                options={vehicles.map((v: any) => ({
-                  value: String(v.id),
-                  label: `${v.name} (${v.seating_capacity} Seater)`,
-                }))}
-                onChange={(val) => setSelectedAutoVehicleId(String(val))}
-              />
-            </div>
-            <div className="col-md-3 position-relative">
-              <label className="form-label small fw-medium">Ending Locations</label>
-              {(() => {
-                const selectedNames = (form.destination_name || "")
-                  .split(/\s*[-–,]\s*/)
-                  .map((s) => s.trim())
-                  .filter(Boolean);
-                const filteredDests = destinations.filter((d) =>
-                  d.name.toLowerCase().includes(destSearch.trim().toLowerCase())
-                );
-                return (
-                  <>
-                    <button
-                      type="button"
-                      className="form-select form-select-sm text-start text-truncate"
-                      onClick={() => setDestDropdownOpen((o) => !o)}
-                    >
-                      {selectedNames.length > 0 ? selectedNames.join(", ") : "Select Destinations"}
-                    </button>
-                    {destDropdownOpen && (
-                      <div
-                        className="position-absolute start-0 end-0 bg-white border rounded-3 shadow p-2 mt-1"
-                        style={{ zIndex: 1050, minWidth: 220 }}
-                      >
-                        <input
-                          type="text"
-                          className="form-control form-control-sm mb-2"
-                          placeholder="Search destination..."
-                          value={destSearch}
-                          onChange={(e) => setDestSearch(e.target.value)}
-                          autoFocus
-                        />
-                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 190, overflowY: "auto" }}>
-                          {filteredDests.map((d) => {
-                            const isChecked = selectedNames.some((s) => s.toLowerCase() === d.name.toLowerCase());
-                            return (
-                              <label
-                                key={d.id}
-                                className="d-flex align-items-center gap-2 px-2 py-1 rounded-2"
-                                style={{
-                                  cursor: "pointer",
-                                  fontSize: "0.85rem",
-                                  backgroundColor: isChecked ? "rgba(124, 58, 237, 0.08)" : "transparent",
-                                }}
-                              >
-                                <input
-                                  type="checkbox"
-                                  className="form-check-input m-0"
-                                  checked={isChecked}
-                                  onChange={() => {
-                                    const nextNames = isChecked
-                                      ? selectedNames.filter((s) => s.toLowerCase() !== d.name.toLowerCase())
-                                      : [...selectedNames, d.name];
-                                    const firstMatch = destinations.find((x) =>
-                                      nextNames.some((n) => n.toLowerCase() === x.name.toLowerCase())
-                                    );
-                                    setForm({
-                                      ...form,
-                                      destination: firstMatch ? firstMatch.id : null,
-                                      destination_name: nextNames.join(" - "),
-                                    });
-                                  }}
-                                />
-                                <span className={isChecked ? "fw-semibold text-primary" : "text-dark"}>{d.name}</span>
-                              </label>
-                            );
-                          })}
-                          {filteredDests.length === 0 && (
-                            <div className="text-muted small text-center py-2">No destinations found</div>
-                          )}
-                        </div>
-                        <div className="border-top pt-2 mt-2 text-end">
-                          <button
-                            type="button"
-                            className="btn btn-xs btn-primary px-2 py-0"
-                            onClick={() => setDestDropdownOpen(false)}
-                          >
-                            Done
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </>
-                );
-              })()}
-            </div>
-            <div className="col-md-6">
-              <label className="form-label small fw-medium">Destination Display Name</label>
-              <input className="form-control form-control-sm" placeholder="e.g. Valparai - Athirappilly" value={form.destination_name} onChange={(e) => setForm({ ...form, destination_name: e.target.value })} />
-            </div>
-            <div className="col-md-3">
-              <label className="form-label small fw-medium">Travel Start Date</label>
+              <label className="form-label small fw-medium">Date</label>
               <CustomDatePicker value={form.start_date || ""} onChange={(val) => handleDateChange("start_date", val)} />
             </div>
             <div className="col-md-3">
-              <label className="form-label small fw-medium">Travel End Date</label>
-              <CustomDatePicker value={form.end_date || ""} min={form.start_date || undefined} onChange={(val) => handleDateChange("end_date", val)} />
+              <label className="form-label small fw-medium">Itinerary Code</label>
+              <input
+                className="form-control form-control-sm"
+                placeholder="e.g. AHS122026_08"
+                value={(form as any).package_code || ""}
+                onChange={(e) => setForm({ ...form, package_code: e.target.value } as any)}
+              />
             </div>
-            <div className="col-md-2">
-              <label className="form-label small fw-medium">Days</label>
-              <input type="number" min={1} className="form-control form-control-sm" value={form.number_of_days} onChange={(e) => setForm({ ...form, number_of_days: Number(e.target.value) })} />
+            <div className="col-md-6">
+              <label className="form-label small fw-medium">Destination</label>
+              <input
+                className="form-control form-control-sm"
+                placeholder="e.g. Vagamon - Alleppey - Cochin"
+                value={form.destination_name}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    destination_name: e.target.value,
+                    title: form.title || e.target.value,
+                  })
+                }
+              />
             </div>
             <div className="col-md-2">
               <label className="form-label small fw-medium">Nights</label>
-              <input type="number" min={0} className="form-control form-control-sm" value={form.number_of_nights} onChange={(e) => setForm({ ...form, number_of_nights: Number(e.target.value) })} />
+              <input
+                type="number"
+                min={0}
+                className="form-control form-control-sm"
+                value={form.number_of_nights}
+                onChange={(e) => setForm({ ...form, number_of_nights: Number(e.target.value) })}
+              />
             </div>
-            <div className="col-md-3 d-flex align-items-end">
-              <button
-                type="button"
-                className={`btn btn-sm ${form.number_of_nights === 0 && form.number_of_days === 1 ? "btn-teal" : "btn-outline-secondary"}`}
-                onClick={() => {
-                  const firstDay = form.days[0] || {
-                    day_number: 1,
-                    date: form.start_date,
-                    title: "One-Day Sightseeing Tour",
-                    starting_location: form.starting_location,
-                    pickup_details: form.starting_location,
-                    transfer_details: "",
-                    activities_summary: "",
-                    breakfast_details: "",
-                    lunch_details: "",
-                    dinner_details: "",
-                    hotel_checkin: "",
-                    hotel_checkout: "",
-                    night_stay: "",
-                    notes: "",
-                    places: [],
-                  };
-                  setForm({
-                    ...form,
-                    number_of_days: 1,
-                    number_of_nights: 0,
-                    end_date: form.start_date || form.end_date,
-                    hotels: [],
-                    days: [{ ...firstDay, day_number: 1, hotel_checkin: "", hotel_checkout: "", night_stay: "" }],
-                  });
-                }}
-              >
-                <i className="bi bi-sun me-1" /> One-Day Tour (Same-Day Return)
-              </button>
+            <div className="col-md-2">
+              <label className="form-label small fw-medium">Days</label>
+              <input
+                type="number"
+                min={1}
+                className="form-control form-control-sm"
+                value={form.number_of_days}
+                onChange={(e) => setForm({ ...form, number_of_days: Number(e.target.value) })}
+              />
             </div>
             <div className="col-md-2">
               <label className="form-label small fw-medium">
@@ -1307,24 +1160,42 @@ export const ItineraryBuilderPage: React.FC = () => {
                   ? "Friends"
                   : "Adults"}
               </label>
-              <input type="number" min={1} className="form-control form-control-sm" value={form.adults} onChange={(e) => setForm({ ...form, adults: Number(e.target.value) })} />
+              <input
+                type="number"
+                min={1}
+                className="form-control form-control-sm"
+                value={form.adults}
+                onChange={(e) => setForm({ ...form, adults: Number(e.target.value) })}
+              />
             </div>
             {(form.travel_type?.startsWith("School/College") || form.travel_type?.startsWith("Family")) && (
               <div className="col-md-2">
                 <label className="form-label small fw-medium">
                   {form.travel_type?.startsWith("School/College") ? "Teachers / Staffs" : "Children"}
                 </label>
-                <input type="number" min={0} className="form-control form-control-sm" value={form.children} onChange={(e) => setForm({ ...form, children: Number(e.target.value) })} />
+                <input
+                  type="number"
+                  min={0}
+                  className="form-control form-control-sm"
+                  value={form.children}
+                  onChange={(e) => setForm({ ...form, children: Number(e.target.value) })}
+                />
               </div>
             )}
             {form.travel_type?.startsWith("Family") && (
               <div className="col-md-2">
                 <label className="form-label small fw-medium">Infants</label>
-                <input type="number" min={0} className="form-control form-control-sm" value={form.infants} onChange={(e) => setForm({ ...form, infants: Number(e.target.value) })} />
+                <input
+                  type="number"
+                  min={0}
+                  className="form-control form-control-sm"
+                  value={form.infants}
+                  onChange={(e) => setForm({ ...form, infants: Number(e.target.value) })}
+                />
               </div>
             )}
-            <div className="col-md-3">
-              <label className="form-label small fw-medium">Travel Type</label>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Tour Type</label>
               <CustomSelect
                 value={form.travel_type}
                 options={[
@@ -1349,36 +1220,6 @@ export const ItineraryBuilderPage: React.FC = () => {
                   });
                 }}
               />
-            </div>
-            <div className="col-md-4">
-              <label className="form-label small fw-medium">Short Description</label>
-              <input className="form-control form-control-sm" value={form.short_description} onChange={(e) => setForm({ ...form, short_description: e.target.value })} />
-            </div>
-            <div className="col-md-4">
-              <label className="form-label small fw-medium">Presentation Template</label>
-              <CustomSelect
-                value={form.template ? String(form.template) : ""}
-                placeholder="Default Template"
-                options={[
-                  { value: "", label: "Default Template" },
-                  ...templates.map((t) => ({ value: String(t.id), label: `${t.name}${t.is_default ? " (Default)" : ""}` })),
-                ]}
-                onChange={(val) => setForm({ ...form, template: val ? Number(val) : null })}
-              />
-            </div>
-            <div className="col-md-4">
-              <label className="form-label small fw-medium">Cover Image</label>
-              <input type="file" accept="image/*" className="form-control form-control-sm" onChange={(e) => e.target.files?.[0] && handleCoverUpload(e.target.files[0])} />
-              {form.cover_image && (
-                <div className="mt-2">
-                  <img
-                    src={form.cover_image}
-                    alt="Cover Preview"
-                    className="rounded border"
-                    style={{ width: 120, height: 72, objectFit: "cover" }}
-                  />
-                </div>
-              )}
             </div>
           </div>
         </div>
