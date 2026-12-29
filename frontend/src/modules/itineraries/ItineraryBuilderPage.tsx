@@ -185,7 +185,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [hotelSectionOpen, setHotelSectionOpen] = useState<Record<number, boolean>>({});
   const [dayHotelMeta, setDayHotelMeta] = useState<Record<number, { hotelId: number | null; hotelName: string; season: "season" | "off_season"; category: string; mealPlan: string; nights: number; rate: number; sharings: { basis: string; rooms: number }[] }>>({});
   const [transportSectionOpen, setTransportSectionOpen] = useState<Record<number, boolean>>({});
-  const [dayTransportMeta, setDayTransportMeta] = useState<Record<number, { mode?: "Road Vehicle" | "Train" | "Flight"; vehicleId: number | null; vehicleName: string; dayCost: number; note: string }>>({});
+  const [dayTransportMeta, setDayTransportMeta] = useState<Record<number, { mode?: "Road Vehicle" | "Train" | "Flight"; vehicleId: number | null; vehicleName: string; dayCost: number; note: string; boarding?: string; destination?: string; depTime?: string; arrTime?: string; legs?: { direction: string; route: string }[] }>>({});
   const [actSectionOpen, setActSectionOpen] = useState<Record<number, boolean>>({});
   const [dayActivities, setDayActivities] = useState<Record<number, { name: string; adultPrice: number; childPrice: number }[]>>({});
   const [selectedAutoVehicleId, setSelectedAutoVehicleId] = useState("");
@@ -2265,7 +2265,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                               </div>
                               <div className="col-md-3">
                                 <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>
-                                  {tMode === "Train" ? "TRAIN NAME / NO." : tMode === "Flight" ? "AIRLINE / FLIGHT NO." : "VEHICLE"}
+                                  {tMode === "Train" ? "TRAIN NAME & NO." : tMode === "Flight" ? "AIRLINE / FLIGHT NO." : "VEHICLE"}
                                 </label>
                                 {tMode === "Road Vehicle" ? (
                                   <select
@@ -2303,7 +2303,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                               </div>
                               <div className="col-md-3">
                                 <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>
-                                  {tMode === "Road Vehicle" ? "ONE DAY TRANSPORT COST (₹)" : "TICKET COST (₹)"}
+                                  {tMode === "Road Vehicle" ? "ONE DAY TRANSPORT COST (₹)" : "PRICE (₹)"}
                                 </label>
                                 <input
                                   type="number"
@@ -2315,16 +2315,113 @@ export const ItineraryBuilderPage: React.FC = () => {
                               </div>
                               <div className="col-md-3">
                                 <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>
-                                  {tMode === "Train" ? "STATION & CLASS" : tMode === "Flight" ? "AIRPORT & TIMING" : "TRANSPORT NOTE"}
+                                  {tMode === "Train" ? "BOARDING STATION" : tMode === "Flight" ? "AIRPORT & TIMING" : "TRANSPORT NOTE"}
                                 </label>
-                                <input
-                                  className="form-control form-control-sm"
-                                  placeholder={tMode === "Train" ? "e.g. CBE -> ERS (3AC)" : tMode === "Flight" ? "e.g. CJB -> COK" : ""}
-                                  value={tMeta.note}
-                                  onChange={(e) => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, note: e.target.value } }))}
-                                />
+                                {tMode === "Train" ? (
+                                  <input
+                                    className="form-control form-control-sm"
+                                    placeholder="e.g. Coimbatore"
+                                    value={tMeta.boarding ?? (form.starting_location || "")}
+                                    onChange={(e) => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, boarding: e.target.value } }))}
+                                  />
+                                ) : (
+                                  <input
+                                    className="form-control form-control-sm"
+                                    placeholder={tMode === "Flight" ? "e.g. CJB -> COK" : ""}
+                                    value={tMeta.note}
+                                    onChange={(e) => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, note: e.target.value } }))}
+                                  />
+                                )}
                               </div>
                             </div>
+                            {tMode === "Train" && (
+                              <div className="mb-3">
+                                <div className="row g-2 mb-2">
+                                  <div className="col-md-6">
+                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>DESTINATION STATION</label>
+                                    <input
+                                      className="form-control form-control-sm"
+                                      placeholder="e.g. Ernakulam"
+                                      value={tMeta.destination ?? (form.destination_name || "")}
+                                      onChange={(e) => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, destination: e.target.value } }))}
+                                    />
+                                  </div>
+                                  <div className="col-md-3">
+                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>DEP TIME</label>
+                                    <input
+                                      className="form-control form-control-sm"
+                                      placeholder="06:20"
+                                      value={tMeta.depTime || ""}
+                                      onChange={(e) => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, depTime: e.target.value } }))}
+                                    />
+                                  </div>
+                                  <div className="col-md-3">
+                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>ARR TIME</label>
+                                    <input
+                                      className="form-control form-control-sm"
+                                      placeholder="13:50"
+                                      value={tMeta.arrTime || ""}
+                                      onChange={(e) => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, arrTime: e.target.value } }))}
+                                    />
+                                  </div>
+                                </div>
+                                <div className="p-2 rounded border bg-light">
+                                  <div className="d-flex justify-content-between align-items-center mb-2">
+                                    <span className="fw-bold text-navy" style={{ fontSize: "0.72rem" }}>Schedule Legs (Onward / Return)</span>
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-outline-primary py-0 px-2"
+                                      style={{ fontSize: "0.72rem" }}
+                                      onClick={() => setDayTransportMeta((prev) => ({
+                                        ...prev,
+                                        [dIdx]: { ...tMeta, legs: [...(tMeta.legs || [{ direction: "Onward", route: "" }]), { direction: "Return", route: "" }] },
+                                      }))}
+                                    >
+                                      + Add Leg
+                                    </button>
+                                  </div>
+                                  {(tMeta.legs || [{ direction: "Onward", route: "" }]).map((lg, lIdx, arr) => (
+                                    <div key={lIdx} className="row g-2 align-items-center mb-1">
+                                      <div className="col-md-3">
+                                        <select
+                                          className="form-select form-select-sm"
+                                          value={lg.direction}
+                                          onChange={(e) => {
+                                            const nextL = [...arr];
+                                            nextL[lIdx] = { ...nextL[lIdx], direction: e.target.value };
+                                            setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, legs: nextL } }));
+                                          }}
+                                        >
+                                          <option value="Onward">Onward</option>
+                                          <option value="Return">Return</option>
+                                        </select>
+                                      </div>
+                                      <div className="col-md-8">
+                                        <input
+                                          className="form-control form-control-sm"
+                                          placeholder="e.g. Coimbatore - Chennai"
+                                          value={lg.route}
+                                          onChange={(e) => {
+                                            const nextL = [...arr];
+                                            nextL[lIdx] = { ...nextL[lIdx], route: e.target.value };
+                                            setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, legs: nextL } }));
+                                          }}
+                                        />
+                                      </div>
+                                      <div className="col-md-1">
+                                        <button
+                                          type="button"
+                                          className="btn btn-sm btn-outline-danger w-100"
+                                          onClick={() => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, legs: arr.filter((_, i) => i !== lIdx) } }))}
+                                        >
+                                          ×
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 rounded border" style={{ background: "#FFFBEB", borderColor: "#FDE68A" }}>
                               <span className="fw-bold" style={{ color: "#92400E", fontSize: "0.85rem" }}>
                                 Day transport total: {formatINR(tripTransportTotal)}
