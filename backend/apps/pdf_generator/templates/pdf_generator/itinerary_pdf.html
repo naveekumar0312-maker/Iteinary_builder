@@ -316,9 +316,11 @@
       <div style="font-size:15px;font-weight:800;color:#FDE047;text-transform:uppercase;letter-spacing:1.2px;margin-top:4px;text-shadow:0 2px 8px rgba(0,0,0,0.45);">
         {% if data.trip.number_of_nights == 0 %}ONE-DAY TOUR{% else %}{{ data.trip.number_of_nights }} NIGHTS / {{ data.trip.number_of_days }} DAYS{% endif %}
       </div>
+    </div>
 
-      <!-- Horizontal Boarding Pass / Ticket Stub -->
-      <div style="margin-top:24px;background:#FFFFFF;border-radius:12px;border:2px solid #0F2342;overflow:hidden;width:100%;box-shadow:0 8px 24px rgba(0,0,0,0.22);color:#0F2342;">
+    <div style="position:relative;z-index:2;">
+      <!-- Horizontal Boarding Pass / Ticket Stub (Bottom-Anchored) -->
+      <div style="background:#FFFFFF;border-radius:12px;border:2px solid #0F2342;overflow:hidden;width:100%;box-shadow:0 8px 24px rgba(0,0,0,0.22);color:#0F2342;">
         <div style="background:#FACC15;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0F2342;">
           <span style="font-weight:800;font-size:10px;letter-spacing:0.6px;">&#9992; TRIP SUMMARY &amp; BOARDING PASS</span>
           <span style="background:#FFFFFF;border:1px solid #0F2342;border-radius:4px;padding:1px 7px;font-size:7px;font-weight:800;">TICKET STUB</span>
@@ -375,13 +377,26 @@
           </div>
         </div>
       </div>
+      <!-- 4-Column Trust Bar -->
+      <div style="margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        <div style="background:rgba(15,35,66,0.88);border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:8px 10px;color:#FFFFFF;text-align:center;">
+          <div style="font-size:10px;font-weight:800;color:#FACC15;">100% Customized</div>
+          <div style="font-size:7.5px;opacity:0.85;margin-top:2px;">Tailor-made itineraries</div>
+        </div>
+        <div style="background:rgba(15,35,66,0.88);border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:8px 10px;color:#FFFFFF;text-align:center;">
+          <div style="font-size:10px;font-weight:800;color:#FACC15;">24/7 Support</div>
+          <div style="font-size:7.5px;opacity:0.85;margin-top:2px;">Dedicated tour assistance</div>
+        </div>
+        <div style="background:rgba(15,35,66,0.88);border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:8px 10px;color:#FFFFFF;text-align:center;">
+          <div style="font-size:10px;font-weight:800;color:#FACC15;">Verified Stays</div>
+          <div style="font-size:7.5px;opacity:0.85;margin-top:2px;">Handpicked hotels &amp; fleet</div>
+        </div>
+        <div style="background:rgba(15,35,66,0.88);border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:8px 10px;color:#FFFFFF;text-align:center;">
+          <div style="font-size:10px;font-weight:800;color:#FACC15;">Best Value</div>
+          <div style="font-size:7.5px;opacity:0.85;margin-top:2px;">Transparent pricing</div>
+        </div>
+      </div>
     </div>
-    <!-- Family Trip Cartoon Welcome (Positioned relative to full 297mm Page 1) -->
-    <img
-      src="https://itinerary.vibhutravelhub.com/media/company/family_trip_cartoon.png"
-      alt="Happy Travel"
-      style="position:absolute;left:{{ cartoon_x|default:'35' }}%;top:{{ cartoon_y|default:'62' }}%;z-index:3;height:210px;object-fit:contain;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.35));"
-    />
   </div>
 
   <!-- 2. Day-wise Itinerary (Page 2) -->
