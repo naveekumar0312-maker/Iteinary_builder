@@ -3519,8 +3519,12 @@ export const ItineraryBuilderPage: React.FC = () => {
               <input className="form-control form-control-sm" placeholder="e.g. Jeep Safari, Boat House" value={form.cost.additional_activities_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, additional_activities_label: e.target.value } })} />
             </div>
             <div className="col-md-4">
-              <label className="form-label small fw-medium">Additional Services</label>
-              <input className="form-control form-control-sm" placeholder="e.g. Tour Guide, Airport Assistance" value={form.cost.override_reason} onChange={(e) => setForm({ ...form, cost: { ...form.cost, override_reason: e.target.value } })} />
+              <label className="form-label small fw-medium">Additional Services (Services Included)</label>
+              <input className="form-control form-control-sm" placeholder="e.g. Entry Tickets, Jeep, Campfire, Boating" value={form.cost.override_reason} onChange={(e) => setForm({ ...form, cost: { ...form.cost, override_reason: e.target.value } })} />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Compliment Services</label>
+              <input className="form-control form-control-sm" placeholder="e.g. Photography" value={(form.cost as any).compliment_services || ""} onChange={(e) => setForm({ ...form, cost: { ...form.cost, compliment_services: e.target.value } as any })} />
             </div>
 
             <div className="col-12"><hr className="my-1" /></div>
