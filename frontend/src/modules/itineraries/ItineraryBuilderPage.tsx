@@ -1799,10 +1799,10 @@ export const ItineraryBuilderPage: React.FC = () => {
                                       if ((day.activities_summary || "").trim()) {
                                         const lines = (day.activities_summary || "")
                                           .split(/\n|(?<=\.)\s+/)
-                                          .map((l: string) => l.replace(/^[•\-\*]\s*/, "").replace(/\.+$/, "").trim())
+                                          .map((l: string) => l.replace(/^[•\-\*>]\s*/, "").replace(/\.+$/, "").trim())
                                           .filter(Boolean);
                                         if (lines.length > 0) {
-                                          updateDay(dIdx, { activities_summary: lines.map((l: string) => `• ${l}`).join("\n") });
+                                          updateDay(dIdx, { activities_summary: lines.map((l: string) => `> ${l}`).join("\n") });
                                         }
                                       }
                                     }}
@@ -1817,7 +1817,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                                       if ((day.activities_summary || "").trim()) {
                                         const lines = (day.activities_summary || "")
                                           .split(/\n/)
-                                          .map((l: string) => l.replace(/^[•\-\*]\s*/, "").replace(/\.+$/, "").trim())
+                                          .map((l: string) => l.replace(/^[•\-\*>]\s*/, "").replace(/\.+$/, "").trim())
                                           .filter(Boolean);
                                         if (lines.length > 0) {
                                           updateDay(dIdx, { activities_summary: `${lines.join(". ")}.` });
@@ -1852,17 +1852,20 @@ export const ItineraryBuilderPage: React.FC = () => {
                                               sort_order: currentPlaces.length,
                                             },
                                           ];
-                                      const placeNames = nextPlaces.map((np: any) => np.name).join(", ");
                                       const raw = (day.activities_summary || "")
-                                        .replace(/\n?•\s*Places to Visit:.*$/m, "")
+                                        .replace(/\n?[•>]\s*Places to Visit:[\s\S]*$/m, "")
                                         .replace(/\s*Places to Visit:[^.\n]*\.?/g, "")
                                         .trim();
                                       let nextSummary = raw;
-                                      if (placeNames) {
+                                      if (nextPlaces.length > 0) {
                                         if (fmt === "keypoints") {
-                                          const placesLine = `• Places to Visit: ${placeNames}`;
-                                          nextSummary = raw ? `${raw}\n${placesLine}` : placesLine;
+                                          const placesBlock = [
+                                            "> Places to Visit:",
+                                            ...nextPlaces.map((np: any) => `> ${np.name}`),
+                                          ].join("\n");
+                                          nextSummary = raw ? `${raw}\n${placesBlock}` : placesBlock;
                                         } else {
+                                          const placeNames = nextPlaces.map((np: any) => np.name).join(", ");
                                           const placesLine = `Places to Visit: ${placeNames}.`;
                                           nextSummary = raw
                                             ? /[.!?]$/.test(raw)
@@ -2641,12 +2644,12 @@ export const ItineraryBuilderPage: React.FC = () => {
                     <label className="form-label small fw-medium mb-0">Day Schedule / Bullet Points</label>
                     <div className="d-flex flex-wrap gap-1">
                       {[
-                        { label: "+ Departure from", text: "• Departure from " },
-                        { label: "+ Arrival at", text: "• Arrival at " },
-                        { label: "+ Night Stay", text: "• Night Stay at Hotel" },
-                        { label: "+ Breakfast", text: "• Breakfast" },
-                        { label: "+ Lunch", text: "• Lunch" },
-                        { label: "+ Dinner", text: "• Dinner" },
+                        { label: "+ Departure from", text: "> Departure from " },
+                        { label: "+ Arrival at", text: "> Arrival at " },
+                        { label: "+ Night Stay", text: "> Night Stay at Hotel" },
+                        { label: "+ Breakfast", text: "> Breakfast" },
+                        { label: "+ Lunch", text: "> Lunch" },
+                        { label: "+ Dinner", text: "> Dinner" },
                       ].map((chip) => (
                         <button
                           key={chip.label}
@@ -2657,7 +2660,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                             const cur = (day.activities_summary || "").trimEnd();
                             const isParagraph = (dayPlanFormat[dIdx] ?? "keypoints") === "paragraph";
                             if (isParagraph) {
-                              const cleanText = chip.text.replace(/^•\s*/, "");
+                              const cleanText = chip.text.replace(/^[•>]\s*/, "");
                               const next = cur
                                 ? /[.!?\s]$/.test(cur)
                                   ? `${cur} ${cleanText}`
@@ -2693,6 +2696,20 @@ export const ItineraryBuilderPage: React.FC = () => {
                       rows={4}
                       className="form-control form-control-sm"
                       placeholder={"e.g.\nMorning arrival, hotel check-in, and fresh-up followed by Breakfast.\nSightseeing covering Pine Forest and Green Meadows."}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && (dayPlanFormat[dIdx] ?? "keypoints") === "keypoints") {
+                          e.preventDefault();
+                          const el = e.currentTarget;
+                          const start = el.selectionStart;
+                          const end = el.selectionEnd;
+                          const val = day.activities_summary || "";
+                          const next = val.slice(0, start) + "\n> " + val.slice(end);
+                          updateDay(dIdx, { activities_summary: next });
+                          requestAnimationFrame(() => {
+                            el.selectionStart = el.selectionEnd = start + 3;
+                          });
+                        }
+                      }}
                       value={day.activities_summary || ""}
                       onChange={(e) => updateDay(dIdx, { activities_summary: e.target.value })}
                     />
