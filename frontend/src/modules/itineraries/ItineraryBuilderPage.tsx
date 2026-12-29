@@ -193,6 +193,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [hotelSeasonMode, setHotelSeasonMode] = useState<"season" | "off_season">("season");
   const markupPct = "0";
   const [profitAmt, setProfitAmt] = useState<string>("0");
+  const [perPersonInput, setPerPersonInput] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState("");
@@ -3542,13 +3543,14 @@ export const ItineraryBuilderPage: React.FC = () => {
                 type="number"
                 className="form-control form-control-sm"
                 placeholder="0"
-                value={(() => {
+                value={perPersonInput !== "" ? perPersonInput : (() => {
                   const pax = Math.max(1, (form.adults || 0) + (form.children || 0));
                   const pkg = Number(form.cost.package_cost || 0);
                   return pkg > 0 ? String(Math.round((pkg / pax) * 100) / 100) : "";
                 })()}
                 onChange={(e) => {
                   const raw = e.target.value;
+                  setPerPersonInput(raw);
                   const pax = Math.max(1, (form.adults || 0) + (form.children || 0));
                   const pp = raw === "" ? 0 : Number(raw);
                   if (!isNaN(pp)) {
