@@ -1,0 +1,326 @@
+[
+{
+  "model": "destinations.touristplace",
+  "pk": 68,
+  "fields": {
+    "destination": 21,
+    "name": "Mattupetty Dam",
+    "description": "Scenic concrete gravity dam with boating.",
+    "location": "Munnar",
+    "approximate_duration": "",
+    "opening_hours": "09:00 AM - 06:00 PM",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-19T07:15:19.587Z",
+    "updated_at": "2026-12-19T07:19:04.517Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 69,
+  "fields": {
+    "destination": 21,
+    "name": "Echo Point",
+    "description": "Natural echo phenomenon amidst misty hills.",
+    "location": "Munnar",
+    "approximate_duration": "",
+    "opening_hours": "09:00 AM - 06:00 PM",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-19T07:15:19.607Z",
+    "updated_at": "2026-12-19T07:19:04.401Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 70,
+  "fields": {
+    "destination": 21,
+    "name": "Eravikulam National Park",
+    "description": "Home to the endangered Nilgiri Tahr.",
+    "location": "Munnar",
+    "approximate_duration": "",
+    "opening_hours": "09:00 AM - 06:00 PM",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-19T07:15:19.619Z",
+    "updated_at": "2026-12-19T07:19:04.416Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 71,
+  "fields": {
+    "destination": 21,
+    "name": "Tea Museum (Tata Tea)",
+    "description": "Showcases Munnar's tea plantation history.",
+    "location": "Munnar",
+    "approximate_duration": "",
+    "opening_hours": "09:00 AM - 06:00 PM",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-19T07:15:19.634Z",
+    "updated_at": "2026-12-19T07:19:04.596Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 72,
+  "fields": {
+    "destination": 21,
+    "name": "Kundala Lake",
+    "description": "Picturesque lake surrounded by green valleys.",
+    "location": "Munnar",
+    "approximate_duration": "",
+    "opening_hours": "09:00 AM - 06:00 PM",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-19T07:15:19.644Z",
+    "updated_at": "2026-12-19T07:19:04.474Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 73,
+  "fields": {
+    "destination": 22,
+    "name": "Periyar Wildlife Sanctuary & Boating",
+    "description": "Boat cruise on Periyar Lake to spot elephants.",
+    "location": "Thekkady",
+    "approximate_duration": "",
+    "opening_hours": "09:00 AM - 06:00 PM",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-19T07:15:19.700Z",
+    "updated_at": "2026-12-19T07:19:04.547Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 74,
+  "fields": {
+    "destination": 22,
+    "name": "Spice Plantation Tour",
+    "description": "Guided walk through cardamom, pepper & vanilla gardens.",
+    "location": "Thekkady",
+    "approximate_duration": "",
+    "opening_hours": "09:00 AM - 06:00 PM",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-19T07:15:19.708Z",
+    "updated_at": "2026-12-19T07:19:04.582Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 75,
+  "fields": {
+    "destination": 22,
+    "name": "Elephant Junction",
+    "description": "Elephant ride, bath & feeding experience.",
+    "location": "Thekkady",
+    "approximate_duration": "",
+    "opening_hours": "09:00 AM - 06:00 PM",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-19T07:15:19.717Z",
+    "updated_at": "2026-12-19T07:19:04.408Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 76,
+  "fields": {
+    "destination": 22,
+    "name": "Kadathanadan Kalari Centre",
+    "description": "Traditional Kalaripayattu & Kathakali shows.",
+    "location": "Thekkady",
+    "approximate_duration": "",
+    "opening_hours": "09:00 AM - 06:00 PM",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-19T07:15:19.725Z",
+    "updated_at": "2026-12-19T07:19:04.453Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 85,
+  "fields": {
+    "destination": 25,
+    "name": "Alleppey Backwaters & Houseboat Cruise",
+    "description": "Serene backwater cruise through palm-fringed canals and paddy fields.",
+    "location": "",
+    "approximate_duration": "",
+    "opening_hours": "",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-29T06:19:53.268Z",
+    "updated_at": "2026-12-29T06:19:53.268Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 86,
+  "fields": {
+    "destination": 25,
+    "name": "Alleppey Beach",
+    "description": "Picturesque sandy beach with an iconic 150-year-old pier.",
+    "location": "",
+    "approximate_duration": "",
+    "opening_hours": "",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-29T06:19:53.347Z",
+    "updated_at": "2026-12-29T06:19:53.347Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 87,
+  "fields": {
+    "destination": 25,
+    "name": "Marari Beach",
+    "description": "Peaceful coastal retreat ideal for sunset walks.",
+    "location": "",
+    "approximate_duration": "",
+    "opening_hours": "",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-29T06:19:53.368Z",
+    "updated_at": "2026-12-29T06:19:53.368Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 88,
+  "fields": {
+    "destination": 25,
+    "name": "Pathiramanal Island",
+    "description": "Scenic bird-watching island in Vembanad Lake.",
+    "location": "",
+    "approximate_duration": "",
+    "opening_hours": "",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-29T06:19:53.382Z",
+    "updated_at": "2026-12-29T06:19:53.383Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 89,
+  "fields": {
+    "destination": 26,
+    "name": "Fort Kochi & Chinese Fishing Nets",
+    "description": "Historic coastal area famous for iconic cantilevered fishing nets.",
+    "location": "",
+    "approximate_duration": "",
+    "opening_hours": "",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-29T06:19:53.399Z",
+    "updated_at": "2026-12-29T06:19:53.399Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 90,
+  "fields": {
+    "destination": 26,
+    "name": "Mattancherry Palace (Dutch Palace)",
+    "description": "16th-century palace showcasing Kerala murals and royal artifacts.",
+    "location": "",
+    "approximate_duration": "",
+    "opening_hours": "",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-29T06:19:53.412Z",
+    "updated_at": "2026-12-29T06:19:53.412Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 91,
+  "fields": {
+    "destination": 26,
+    "name": "Jew Town & Paradesi Synagogue",
+    "description": "Vibrant spice market street and historic 1568 synagogue.",
+    "location": "",
+    "approximate_duration": "",
+    "opening_hours": "",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-29T06:19:53.422Z",
+    "updated_at": "2026-12-29T06:19:53.422Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 92,
+  "fields": {
+    "destination": 26,
+    "name": "Marine Drive Kochi",
+    "description": "Scenic waterfront promenade overlooking the Kochi backwaters.",
+    "location": "",
+    "approximate_duration": "",
+    "opening_hours": "",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-29T06:19:53.430Z",
+    "updated_at": "2026-12-29T06:19:53.430Z"
+  }
+},
+{
+  "model": "destinations.touristplace",
+  "pk": 93,
+  "fields": {
+    "destination": 26,
+    "name": "Cherai Beach",
+    "description": "Golden beach known for calm waves and dolphin sightings.",
+    "location": "",
+    "approximate_duration": "",
+    "opening_hours": "",
+    "notes": "",
+    "is_active": true,
+    "is_deleted": false,
+    "deleted_at": null,
+    "created_at": "2026-12-29T06:19:53.442Z",
+    "updated_at": "2026-12-29T06:19:53.442Z"
+  }
+}
+]
