@@ -1579,7 +1579,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                     })}
                   </div>
                   )}
-                  {false && sbOpen?.dayIdx === dIdx && (() => {
+                  {sbOpen?.dayIdx === dIdx && false && (() => {
                     const placesStr = sbPlaces.length > 0 ? ` (${sbPlaces.join(", ")})` : "";
                     const rawLines =
                       sbOpen.mode === 1
