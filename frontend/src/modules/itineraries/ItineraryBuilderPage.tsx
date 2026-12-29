@@ -3452,22 +3452,10 @@ export const ItineraryBuilderPage: React.FC = () => {
       {step === 4 && (() => {
         const totalPax = Math.max(1, Number(form.adults || 0) + Number(form.children || 0));
         const autoTransport = form.vehicles.reduce((sum, v) => sum + (Number(v.transport_price) || 0), 0);
-        const autoHotels = Object.keys(dayHotelMeta).length > 0
-          ? Object.values(dayHotelMeta).reduce((sum, m) => {
-              const rCount = m.sharings.reduce((s, r) => s + Math.max(1, Number(r.rooms || 1)), 0);
-              return sum + Number(m.rate || 0) * rCount * Math.max(1, Number(m.nights || 1));
-            }, 0)
-          : form.hotels.reduce((sum, h: any) => {
-              const masterH: any = hotels.find((x: any) => x.id === h.hotel);
-              const rt = masterH?.room_types?.[0];
-              const rate = Number(
-                hotelSeasonMode === "off_season"
-                  ? (rt?.off_season_price ?? rt?.price ?? 0)
-                  : (rt?.season_price ?? rt?.price ?? 0)
-              );
-              const rooms = Math.max(1, Number(h.number_of_rooms || 1));
-              return sum + rate * Math.max(1, Number(h.number_of_nights || 1)) * rooms;
-            }, 0);
+        const autoHotels = Object.values(dayHotelMeta).reduce((sum, m) => {
+          const rCount = m.sharings.reduce((s, r) => s + Math.max(1, Number(r.rooms || 1)), 0);
+          return sum + Number(m.rate || 0) * rCount * Math.max(1, Number(m.nights || 1));
+        }, 0);
         const autoActs = Number(form.cost.additional_activities_cost || 0) + Number(form.cost.food_cost || 0);
         const marginTotal = Math.max(0, Number(markupPct || 0)) * totalPax;
         const beforeGst = Math.round(autoTransport + autoHotels + autoActs + marginTotal);
