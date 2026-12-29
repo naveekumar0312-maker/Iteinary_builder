@@ -191,7 +191,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [selectedAutoVehicleId, setSelectedAutoVehicleId] = useState("");
   const [hotelStarFilter, setHotelStarFilter] = useState("");
   const [hotelSeasonMode, setHotelSeasonMode] = useState<"season" | "off_season">("season");
-  const [markupPct, setMarkupPct] = useState<string>("0");
+  const markupPct = "0";
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState("");
