@@ -3436,50 +3436,6 @@ export const ItineraryBuilderPage: React.FC = () => {
                 readOnly
               />
             </div>
-            <div className="col-md-9 d-flex align-items-end flex-wrap gap-2">
-              <div className="d-flex align-items-center gap-1">
-                <span className="small text-muted text-nowrap">Margin / Person (₹)</span>
-                <input
-                  type="number"
-                  className="form-control form-control-sm"
-                  style={{ width: 90 }}
-                  placeholder="0"
-                  value={markupPct}
-                  onChange={(e) => setMarkupPct(e.target.value)}
-                />
-              </div>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-primary fw-semibold"
-                onClick={() => {
-                  const totalPax = Math.max(1, Number(form.adults || 0) + Number(form.children || 0));
-                  const transportTotal = form.vehicles.reduce((sum, v) => sum + (Number(v.transport_price) || 0), 0);
-                  const hotelTotal = form.hotels.reduce((sum, h: any) => {
-                    const masterH: any = hotels.find((x: any) => x.id === h.hotel);
-                    const rt = masterH?.room_types?.[0];
-                    const rate = Number(
-                      hotelSeasonMode === "off_season"
-                        ? (rt?.off_season_price ?? rt?.price ?? 0)
-                        : (rt?.season_price ?? rt?.price ?? 0)
-                    );
-                    const sharingStr = String(h.sharing_basis || rt?.sharing_type || "2 Sharing");
-                    const shareMatch = sharingStr.match(/(\d+)/);
-                    const shareDiv = sharingStr.toLowerCase().includes("single") ? 1 : shareMatch ? Math.max(1, Number(shareMatch[1])) : 2;
-                    const rooms = Number(h.number_of_rooms) > 1 ? Number(h.number_of_rooms) : Math.max(1, Math.ceil(totalPax / shareDiv));
-                    return sum + rate * Math.max(1, Number(h.number_of_nights || 1)) * rooms;
-                  }, 0);
-                  const extra = Number(form.cost.additional_activities_cost || 0) + Number(form.cost.food_cost || 0);
-                  const base = transportTotal + hotelTotal + extra;
-                  const margin = Math.max(0, Number(markupPct || 0));
-                  const total = Math.round(base + margin * totalPax);
-                  if (total > 0) {
-                    setForm({ ...form, cost: { ...form.cost, package_cost: String(total) } });
-                  }
-                }}
-              >
-                <i className="bi bi-calculator me-1" /> Auto-Calculate (Transport + Hotels + Margin)
-              </button>
-            </div>
 
             {canOverridePrice && (
               <div className="col-12">
