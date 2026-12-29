@@ -1020,27 +1020,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                   };
                 });
                 const totalPax = Math.max(1, Number(form.adults || 0) + Number(form.children || 0));
-                const generatedHotels = matchingHotels.slice(0, Math.max(1, totalDays - 1)).map((h: any, idx: number) => {
-                  const rt = h.room_types?.[0];
-                  const sharingStr = String(rt?.sharing_type || "2 Sharing");
-                  const shareMatch = sharingStr.match(/(\d+)/);
-                  const shareDiv = sharingStr.toLowerCase().includes("single") ? 1 : shareMatch ? Math.max(1, Number(shareMatch[1])) : 2;
-                  return {
-                    hotel: h.id,
-                    hotel_name: h.name,
-                    destination_name: h.city || h.destination_name || "",
-                    room_category: rt?.room_category || "Deluxe",
-                    sharing_basis: sharingStr,
-                    number_of_rooms: Math.max(1, Math.ceil(totalPax / shareDiv)),
-                    number_of_nights: 1,
-                    meal_plan: rt?.meal_plan || "CP - Breakfast",
-                    facilities: h.facilities || [],
-                    description: h.description || "",
-                    images: [],
-                    additional_details: "",
-                    sort_order: idx,
-                  };
-                });
+                void totalPax;
+                void matchingHotels;
                 const estimateRouteKm = (startStr: string, destStr: string, daysCount: number) => {
                   const s = (startStr || "").toLowerCase();
                   const d = (destStr || "").toLowerCase();
