@@ -3548,9 +3548,12 @@ export const ItineraryBuilderPage: React.FC = () => {
                   return pkg > 0 ? String(Math.round((pkg / pax) * 100) / 100) : "";
                 })()}
                 onChange={(e) => {
+                  const raw = e.target.value;
                   const pax = Math.max(1, (form.adults || 0) + (form.children || 0));
-                  const pp = Number(e.target.value) || 0;
-                  setForm({ ...form, cost: { ...form.cost, package_cost: String(Math.round(pp * pax * 100) / 100) } });
+                  const pp = raw === "" ? 0 : Number(raw);
+                  if (!isNaN(pp)) {
+                    setForm({ ...form, cost: { ...form.cost, package_cost: String(Math.round(pp * pax * 100) / 100) } });
+                  }
                 }}
               />
             </div>
