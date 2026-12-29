@@ -2054,7 +2054,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                         {isHotelOpen && (
                           <div className="p-3 border-top">
                             <div className="row g-2 mb-3">
-                              <div className="col-md-4">
+                              <div className="col-md-6">
                                 <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>HOTEL / HOSTEL NAME ({locLabel})</label>
                                 <select
                                   className="form-select form-select-sm"
@@ -2080,24 +2080,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                                   ))}
                                 </select>
                               </div>
-                              <div className="col-md-4">
-                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>SEASONAL / UNSEASONAL</label>
-                                <select
-                                  className="form-select form-select-sm"
-                                  value={meta.season}
-                                  onChange={(e) => {
-                                    const s = e.target.value as "season" | "off_season";
-                                    const h: any = hotels.find((x: any) => x.id === meta.hotelId);
-                                    const rt = h?.room_types?.[0];
-                                    const rate = h ? Number(s === "off_season" ? (rt?.off_season_price ?? rt?.price ?? meta.rate) : (rt?.season_price ?? rt?.price ?? meta.rate)) : meta.rate;
-                                    syncHotelToForm({ ...meta, season: s, rate });
-                                  }}
-                                >
-                                  <option value="season">Seasonal</option>
-                                  <option value="off_season">Unseasonal</option>
-                                </select>
-                              </div>
-                              <div className="col-md-4">
+                              <div className="col-md-6">
                                 <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>HOTEL CATEGORY</label>
                                 <select
                                   className="form-select form-select-sm"
