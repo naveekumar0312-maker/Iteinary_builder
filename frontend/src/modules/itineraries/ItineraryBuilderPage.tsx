@@ -3452,7 +3452,11 @@ export const ItineraryBuilderPage: React.FC = () => {
       {/* STEP 5: Tariff and Pricing */}
       {step === 4 && (() => {
         const totalPax = Math.max(1, Number(form.adults || 0) + Number(form.children || 0));
-        const autoTransport = form.vehicles.reduce((sum, v) => sum + (Number(v.transport_price) || 0), 0);
+        const autoTransport = Object.values(dayTransportMeta).reduce((sum, t) => {
+          const tMode = t.mode || "Road Vehicle";
+          const daysCount = Math.max(1, Number(form.number_of_days || form.days.length || 1));
+          return sum + (tMode === "Road Vehicle" ? Number(t.dayCost || 0) * daysCount : Number(t.dayCost || 0));
+        }, 0);
         const autoHotels = Object.values(dayHotelMeta).reduce((sum, m) => {
           const rCount = m.sharings.reduce((s, r) => s + Math.max(1, Number(r.rooms || 1)), 0);
           return sum + Number(m.rate || 0) * rCount * Math.max(1, Number(m.nights || 1));
