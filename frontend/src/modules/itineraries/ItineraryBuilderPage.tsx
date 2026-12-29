@@ -1796,12 +1796,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                                     checked={fmt === "keypoints"}
                                     onChange={() => {
                                       setDayPlanFormat((prev) => ({ ...prev, [dIdx]: "keypoints" }));
-                                      if ((day.places || []).length > 0) {
-                                        const text = (day.places || [])
-                                          .map((np: any) => `• ${np.name}${np.description ? ` — ${np.description}` : ""}`)
-                                          .join("\n");
-                                        updateDay(dIdx, { activities_summary: text });
-                                      } else if ((day.activities_summary || "").trim()) {
+                                      if ((day.activities_summary || "").trim()) {
                                         const lines = (day.activities_summary || "")
                                           .split(/\n|(?<=\.)\s+/)
                                           .map((l: string) => l.replace(/^[•\-\*]\s*/, "").replace(/\.+$/, "").trim())
@@ -1819,15 +1814,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                                     checked={fmt === "paragraph"}
                                     onChange={() => {
                                       setDayPlanFormat((prev) => ({ ...prev, [dIdx]: "paragraph" }));
-                                      if ((day.places || []).length > 0) {
-                                        const text =
-                                          "Sightseeing covering " +
-                                          (day.places || [])
-                                            .map((np: any) => `${np.name}${np.description ? ` (${np.description})` : ""}`)
-                                            .join(", ") +
-                                          ".";
-                                        updateDay(dIdx, { activities_summary: text });
-                                      } else if ((day.activities_summary || "").trim()) {
+                                      if ((day.activities_summary || "").trim()) {
                                         const lines = (day.activities_summary || "")
                                           .split(/\n/)
                                           .map((l: string) => l.replace(/^[•\-\*]\s*/, "").replace(/\.+$/, "").trim())
@@ -1865,10 +1852,25 @@ export const ItineraryBuilderPage: React.FC = () => {
                                               sort_order: currentPlaces.length,
                                             },
                                           ];
-                                      const nextSummary =
-                                        fmt === "keypoints"
-                                          ? nextPlaces.map((np: any) => `• ${np.name}${np.description ? ` — ${np.description}` : ""}`).join("\n")
-                                          : nextPlaces.map((np: any) => `${np.name}${np.description ? ` (${np.description})` : ""}`).join(", ");
+                                      const placeNames = nextPlaces.map((np: any) => np.name).join(", ");
+                                      const raw = (day.activities_summary || "")
+                                        .replace(/\n?•\s*Places to Visit:.*$/m, "")
+                                        .replace(/\s*Places to Visit:[^.\n]*\.?/g, "")
+                                        .trim();
+                                      let nextSummary = raw;
+                                      if (placeNames) {
+                                        if (fmt === "keypoints") {
+                                          const placesLine = `• Places to Visit: ${placeNames}`;
+                                          nextSummary = raw ? `${raw}\n${placesLine}` : placesLine;
+                                        } else {
+                                          const placesLine = `Places to Visit: ${placeNames}.`;
+                                          nextSummary = raw
+                                            ? /[.!?]$/.test(raw)
+                                              ? `${raw} ${placesLine}`
+                                              : `${raw}. ${placesLine}`
+                                            : placesLine;
+                                        }
+                                      }
                                       updateDay(dIdx, { places: nextPlaces as any, activities_summary: nextSummary });
                                     }}
                                   >
