@@ -1546,6 +1546,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                       </button>
                     ))}
                   </div>
+                  {false && (
                   <div className="d-flex flex-wrap align-items-center gap-2 p-2 rounded border bg-light mb-2" style={{ borderLeft: "4px solid #7C3AED" }}>
                     <span className="fw-bold text-navy" style={{ fontSize: "0.72rem", letterSpacing: "0.4px" }}>QUICK SENTENCE BUILDER:</span>
                     {[
@@ -1577,7 +1578,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                       );
                     })}
                   </div>
-                  {sbOpen?.dayIdx === dIdx && (() => {
+                  )}
+                  {false && sbOpen?.dayIdx === dIdx && (() => {
                     const placesStr = sbPlaces.length > 0 ? ` (${sbPlaces.join(", ")})` : "";
                     const rawLines =
                       sbOpen.mode === 1
@@ -1972,7 +1974,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                 </div>
                 )}
                 {/* HOTEL & STAY Collapsible Card */}
-                {!(day.day_number === 0 || day.title === "Return Transit") && (() => {
+                {false && !(day.day_number === 0 || day.title === "Return Transit") && (() => {
                   const isHotelOpen = !!hotelSectionOpen[dIdx];
                   const existingH: any = form.hotels?.[dIdx];
                   const meta = dayHotelMeta[dIdx] || {
@@ -2198,7 +2200,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                 })()}
 
                 {/* TRIP TRANSPORT & COSTING Collapsible Card */}
-                {!(day.day_number === 0 || day.title === "Return Transit") && (() => {
+                {false && !(day.day_number === 0 || day.title === "Return Transit") && (() => {
                   const isTransOpen = !!transportSectionOpen[dIdx];
                   const firstV: any = form.vehicles?.[0];
                   const masterFirstV: any = vehicles.find((x: any) => x.id === firstV?.vehicle || x.name === firstV?.vehicle_name);
@@ -2468,7 +2470,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                 })()}
 
                 {/* ACTIVITIES Collapsible Card */}
-                {!(day.day_number === 0 || day.title === "Return Transit") && (() => {
+                {false && !(day.day_number === 0 || day.title === "Return Transit") && (() => {
                   const isActOpen = actSectionOpen[dIdx] ?? true;
                   const acts = dayActivities[dIdx] || [];
                   const adultsCount = Math.max(0, Number(form.adults || 0));
