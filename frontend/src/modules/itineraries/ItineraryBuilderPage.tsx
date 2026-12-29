@@ -239,6 +239,21 @@ export const ItineraryBuilderPage: React.FC = () => {
   }, [form.vehicles, vehicles]);
 
   useEffect(() => {
+    if (!form.destination_name) return;
+    const d = Math.max(1, Number(form.number_of_days || 1));
+    const n = Math.max(0, Number(form.number_of_nights || 0));
+    const durLabel = n === 0 ? "One-Day Tour" : `${d}D / ${n}N Tour`;
+    const autoTitle = `${form.destination_name} ${durLabel}`;
+    const autoDesc = `Unforgettable ${n === 0 ? "One-Day" : `${d}D/${n}N`} ${form.travel_type || "Tour"} to ${form.destination_name}`;
+    setForm((prev) => {
+      const nextTitle = !prev.title || prev.title.endsWith("Tour") ? autoTitle : prev.title;
+      const nextDesc = !prev.short_description || prev.short_description.startsWith("Unforgettable ") ? autoDesc : prev.short_description;
+      if (nextTitle === prev.title && nextDesc === prev.short_description) return prev;
+      return { ...prev, title: nextTitle, short_description: nextDesc };
+    });
+  }, [form.destination_name, form.number_of_days, form.number_of_nights, form.travel_type]);
+
+  useEffect(() => {
     const t = String(form.travel_type || "");
     const a = Number(form.adults || 0);
     const c = Number(form.children || 0);
