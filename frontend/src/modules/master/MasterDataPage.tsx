@@ -459,12 +459,8 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                           />
                         </div>
                         <div className="col-md-4">
-                          <label className="form-label small fw-medium">Seasonable Rate (₹)</label>
+                          <label className="form-label small fw-medium">Room Rate (₹)</label>
                           <input type="number" className="form-control form-control-sm" value={form.season_price ?? form.room_price ?? 0} onChange={(e) => setForm({ ...form, season_price: e.target.value, room_price: e.target.value })} />
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label small fw-medium">Non-Seasonable Rate (₹)</label>
-                          <input type="number" className="form-control form-control-sm" value={form.off_season_price ?? 0} onChange={(e) => setForm({ ...form, off_season_price: e.target.value })} />
                         </div>
                         <div className="col-12 d-flex gap-4 pt-1">
                           <label className="form-check-label d-inline-flex align-items-center gap-2 small fw-medium" style={{ cursor: "pointer" }}>
@@ -613,8 +609,7 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                         {viewing.room_types.map((rt: any, idx: number) => (
                           <div key={idx} className="small text-dark">
                             &bull; <strong>{rt.star_rating || "3 Star"}</strong> &mdash; {rt.room_category} ({rt.sharing_type}, {rt.meal_plan}) |{" "}
-                            <span className="text-success fw-semibold">Season: {formatINR(rt.season_price ?? rt.price ?? 0)}</span> |{" "}
-                            <span className="text-primary fw-semibold">Non-Season: {formatINR(rt.off_season_price ?? 0)}</span>
+                            <span className="text-success fw-semibold">Rate: {formatINR(rt.season_price ?? rt.price ?? 0)}</span>
                             {(rt.extra_bed || rt.mattress) && (
                               <span className="text-muted"> [{[rt.extra_bed && "Extra Bed", rt.mattress && "Mattress"].filter(Boolean).join(", ")}]</span>
                             )}
