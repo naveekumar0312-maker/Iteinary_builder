@@ -310,7 +310,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [pdfPages, setPdfPages] = useState<"auto" | "1" | "2" | "3">("auto");
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [pdfPreviewLoading, setPdfPreviewLoading] = useState(false);
-  const [cartoonPos, setCartoonPos] = useState<"bottom-center" | "bottom-left" | "bottom-right">("bottom-center");
+  const [cartoonPos, _setCartoonPos] = useState<"bottom-center" | "bottom-left" | "bottom-right">("bottom-center");
   const [cartoonXY, setCartoonXY] = useState<{ x: number; y: number }>({ x: 35, y: 62 });
   const [showCoverPosModal, setShowCoverPosModal] = useState(false);
   const [draggingCartoon, setDraggingCartoon] = useState(false);
