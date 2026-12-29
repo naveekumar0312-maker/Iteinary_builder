@@ -3372,11 +3372,6 @@ export const ItineraryBuilderPage: React.FC = () => {
           const rCount = m.sharings.reduce((s, r) => s + Math.max(1, Number(r.rooms || 1)), 0);
           return sum + Number(m.rate || 0) * rCount * Math.max(1, Number(m.nights || 1));
         }, 0);
-        const autoActs = Number(form.cost.additional_activities_cost || 0) + Number(form.cost.food_cost || 0);
-        const marginTotal = Math.max(0, Number(markupPct || 0)) * totalPax;
-        const beforeGst = Math.round(autoTransport + autoHotels + autoActs + marginTotal);
-        const gstPct = Number(form.cost.gst_percentage || 0);
-        const gstAmt = Math.round((beforeGst * gstPct) / 100);
         return (
         <div className="saas-card p-4">
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 rounded border bg-white mb-3" style={{ borderLeft: "4px solid #7C3AED" }}>
