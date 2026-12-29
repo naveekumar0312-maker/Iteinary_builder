@@ -183,7 +183,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [dayLocs, setDayLocs] = useState<Record<number, string[]>>({});
   const [dayPlanFormat, setDayPlanFormat] = useState<Record<number, "keypoints" | "paragraph">>({});
   const [hotelSectionOpen, setHotelSectionOpen] = useState<Record<number, boolean>>({});
-  const [dayHotelMeta, setDayHotelMeta] = useState<Record<number, { hotelId: number | null; hotelName: string; season: "season" | "off_season"; category: string; mealPlan: string; nights: number; rate: number; sharings: { basis: string; rooms: number }[] }>>({});
+  const [dayHotelMeta, setDayHotelMeta] = useState<Record<number, { hotelId: number | null; hotelName: string; season: "season" | "off_season"; category: string; mealPlan: string; nights: number; rate: number; sharings: { basis: string; rooms: number; rate?: number }[] }>>({});
   const [transportSectionOpen, setTransportSectionOpen] = useState<Record<number, boolean>>({});
   const [dayTransportMeta, setDayTransportMeta] = useState<Record<number, { mode?: "Road Vehicle" | "Train" | "Flight"; vehicleId: number | null; vehicleName: string; dayCost: number; note: string; boarding?: string; destination?: string; depTime?: string; arrTime?: string; baggageNote?: string; legs?: { direction: string; route: string }[] }>>({});
   const [actSectionOpen, setActSectionOpen] = useState<Record<number, boolean>>({});
@@ -1994,8 +1994,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                     rate: 0,
                     sharings: [{ basis: existingH?.sharing_basis || "2 Bed Sharing", rooms: Number(existingH?.number_of_rooms || 1) }],
                   };
-                  const totalRooms = meta.sharings.reduce((s, r) => s + Math.max(1, Number(r.rooms || 1)), 0);
-                  const oneDayCost = Number(meta.rate || 0) * totalRooms;
+                  const oneDayCost = meta.sharings.reduce((s, r) => s + Number(r.rate ?? meta.rate ?? 0) * Math.max(1, Number(r.rooms || 1)), 0);
                   const locLabel = (dayLocs[dIdx]?.[0] || form.destination_name || "Destination").toUpperCase();
                   const filteredHotels = hotels.filter((h: any) => {
                     const tokens = (dayLocs[dIdx]?.length ? dayLocs[dIdx] : (form.destination_name || "").split(/\s*[-–,]\s*/))
@@ -2133,14 +2132,14 @@ export const ItineraryBuilderPage: React.FC = () => {
                                   type="button"
                                   className="btn btn-sm btn-primary py-0 px-2"
                                   style={{ fontSize: "0.73rem" }}
-                                  onClick={() => syncHotelToForm({ ...meta, sharings: [...meta.sharings, { basis: "2 Bed Sharing", rooms: 1 }] })}
+                                  onClick={() => syncHotelToForm({ ...meta, sharings: [...meta.sharings, { basis: "2 Bed Sharing", rooms: 1, rate: meta.rate || 0 }] })}
                                 >
                                   + Add Room Sharing
                                 </button>
                               </div>
                               {meta.sharings.map((sh, sIdx) => (
                                 <div key={sIdx} className="row g-2 align-items-end mb-2">
-                                  <div className="col-md-8">
+                                  <div className="col-md-5">
                                     <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>
                                       {meta.sharings.length > 1 ? `BED SHARING #${sIdx + 1}` : "BED SHARING"}
                                     </label>
@@ -2157,6 +2156,20 @@ export const ItineraryBuilderPage: React.FC = () => {
                                         <option key={b} value={b}>{b}</option>
                                       ))}
                                     </select>
+                                  </div>
+                                  <div className="col-md-3">
+                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>RATE (₹)</label>
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      className="form-control form-control-sm"
+                                      value={sh.rate ?? meta.rate ?? 0}
+                                      onChange={(e) => {
+                                        const nextS = [...meta.sharings];
+                                        nextS[sIdx] = { ...nextS[sIdx], rate: Number(e.target.value || 0) };
+                                        syncHotelToForm({ ...meta, sharings: nextS });
+                                      }}
+                                    />
                                   </div>
                                   <div className="col-md-3">
                                     <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>ROOMS</label>
