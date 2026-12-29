@@ -107,13 +107,29 @@ def _prepare_snapshot_for_pdf(snapshot: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+def _asset_b64(filename: str) -> str:
+    p = os.path.join(os.path.dirname(__file__), "assets", filename)
+    if os.path.exists(p):
+        with open(p, "rb") as f:
+            return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode("ascii")
+    return ""
+
+
 def render_itinerary_pdf(snapshot: dict[str, Any], page_mode: str = "auto", cartoon_x: str = "35", cartoon_y: str = "62") -> bytes:
     if page_mode not in ("auto", "1", "2", "3"):
         page_mode = "auto"
     context = _prepare_snapshot_for_pdf(snapshot)
     html = render_to_string(
         "pdf_generator/itinerary_pdf.html",
-        {"data": context, "page_mode": page_mode, "cartoon_x": cartoon_x, "cartoon_y": cartoon_y},
+        {
+            "data": context,
+            "page_mode": page_mode,
+            "cartoon_x": cartoon_x,
+            "cartoon_y": cartoon_y,
+            "page1_img": _asset_b64("page1.jpg"),
+            "page2_img": _asset_b64("page2.jpg"),
+            "last_page_img": _asset_b64("last_page.jpg"),
+        },
     )
     company = context.get("company", {})
     footer_html = f"""
