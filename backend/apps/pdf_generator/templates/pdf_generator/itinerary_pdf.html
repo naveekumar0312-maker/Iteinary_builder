@@ -375,14 +375,13 @@
           </div>
         </div>
       </div>
-
-      <!-- Family Trip Cartoon Welcome (Draggable / Custom X,Y Position) -->
-      <img
-        src="https://itinerary.vibhutravelhub.com/media/company/family_trip_cartoon.png"
-        alt="Happy Travel"
-        style="position:absolute;left:{{ cartoon_x|default:'35' }}%;top:{{ cartoon_y|default:'62' }}%;z-index:3;height:210px;object-fit:contain;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.35));"
-      />
     </div>
+    <!-- Family Trip Cartoon Welcome (Positioned relative to full 297mm Page 1) -->
+    <img
+      src="https://itinerary.vibhutravelhub.com/media/company/family_trip_cartoon.png"
+      alt="Happy Travel"
+      style="position:absolute;left:{{ cartoon_x|default:'35' }}%;top:{{ cartoon_y|default:'62' }}%;z-index:3;height:210px;object-fit:contain;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.35));"
+    />
   </div>
 
   <!-- 2. Day-wise Itinerary (Page 2) -->
