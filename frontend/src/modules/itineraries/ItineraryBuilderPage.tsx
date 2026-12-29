@@ -1099,7 +1099,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                 setForm((prev) => ({
                   ...prev,
                   days: generatedDays as any,
-                  hotels: generatedHotels.length > 0 ? (generatedHotels as any) : prev.hotels,
+                  hotels: prev.hotels,
                   vehicles: autoVehicles
                     ? (autoVehicles as any)
                     : prev.vehicles.map((pv: any) => {
