@@ -1418,6 +1418,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                 onChange={(e) => setPlaceSearch(e.target.value)}
                 style={{ width: 230 }}
               />
+              {false && (
+              <>
               <button
                 type="button"
                 className="btn btn-outline-primary btn-sm text-nowrap"
@@ -1471,6 +1473,8 @@ export const ItineraryBuilderPage: React.FC = () => {
               >
                 + Return Transit
               </button>
+              </>
+              )}
               <button type="button" className="btn btn-navy btn-sm text-nowrap" onClick={addDay}>
                 + Add Day
               </button>
