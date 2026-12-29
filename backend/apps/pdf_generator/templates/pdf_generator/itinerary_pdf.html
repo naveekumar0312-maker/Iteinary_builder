@@ -304,14 +304,6 @@
   <!-- Page 1: Full-Bleed Cover + Boarding Pass -->
   <div style="position:relative;min-height:297mm;border-radius:0;overflow:hidden;background:{% if data.trip.cover_image %}url('{{ data.trip.cover_image }}') center/cover no-repeat{% else %}linear-gradient(135deg,#0F2342 0%,#1E3A8A 100%){% endif %};padding:34px;display:flex;flex-direction:column;justify-content:space-between;">
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,35,66,0.45) 0%,rgba(15,35,66,0.25) 50%,rgba(15,35,66,0.65) 100%);"></div>
-    <!-- Middle: Family Trip Cartoon -->
-    <div style="position:relative;z-index:2;display:flex;justify-content:center;align-items:center;margin:12px 0;">
-      <img
-        src="https://itinerary.vibhutravelhub.com/media/company/family_trip_cartoon.png"
-        alt="Happy Travel"
-        style="height:240px;object-fit:contain;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.35));"
-      />
-    </div>
 
     <div style="position:relative;z-index:2;">
       {% if data.company.logo %}
