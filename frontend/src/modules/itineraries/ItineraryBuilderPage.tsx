@@ -844,19 +844,6 @@ export const ItineraryBuilderPage: React.FC = () => {
               ]}
               onChange={(val) => setPdfPages(val as any)}
             />
-            <CustomSelect
-              style={{ width: 135 }}
-              value={cartoonPos}
-              options={[
-                { value: "bottom-center", label: "Image: Center" },
-                { value: "bottom-left", label: "Image: Left" },
-                { value: "bottom-right", label: "Image: Right" },
-              ]}
-              onChange={(val) => setCartoonPos(val as any)}
-            />
-            <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setShowCoverPosModal(true)}>
-              <i className="bi bi-arrows-move me-1" /> Move Cover Image
-            </button>
             <button className="btn btn-outline-dark btn-sm" onClick={handlePreviewPDF} disabled={pdfPreviewLoading}>
               <i className="bi bi-file-earmark-pdf me-1" /> {pdfPreviewLoading ? "Loading PDF..." : "Preview PDF"}
             </button>
