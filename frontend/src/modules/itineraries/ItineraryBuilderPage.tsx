@@ -622,6 +622,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   };
 
   const _handleCoverUpload = async (file: File) => {
+    void _handleCoverUpload;
     if (!form.id) {
       const savedId = await saveDraft();
       if (!savedId) return;
