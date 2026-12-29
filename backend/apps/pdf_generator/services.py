@@ -159,19 +159,12 @@ def render_itinerary_pdf(snapshot: dict[str, Any], page_mode: str = "auto", cart
                 if scroll_height > target_height:
                     pdf_scale = max(0.35, min(1.0, (target_height - 20.0) / scroll_height))
 
-            margins: Any = (
-                {"top": "8mm", "bottom": "12mm", "left": "10mm", "right": "10mm"}
-                if page_mode == "1"
-                else {"top": "12mm", "bottom": "16mm", "left": "12mm", "right": "12mm"}
-            )
             pdf_bytes = page.pdf(
                 format="A4",
                 scale=pdf_scale,
                 print_background=True,
-                display_header_footer=True,
-                header_template="<div></div>",
-                footer_template=footer_html,
-                margin=margins,
+                display_header_footer=False,
+                margin={"top": "0", "bottom": "0", "left": "0", "right": "0"},
             )
         finally:
             browser.close()
