@@ -192,6 +192,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [hotelStarFilter, setHotelStarFilter] = useState("");
   const [hotelSeasonMode, setHotelSeasonMode] = useState<"season" | "off_season">("season");
   const markupPct = "0";
+  const [profitAmt, setProfitAmt] = useState<string>("0");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState("");
@@ -3596,6 +3597,29 @@ export const ItineraryBuilderPage: React.FC = () => {
                 value={form.cost.manual_override && canOverridePrice ? form.cost.final_total : calculatedTotals.final_total}
                 disabled={!(form.cost.manual_override && canOverridePrice)}
                 onChange={(e) => setForm({ ...form, cost: { ...form.cost, final_total: e.target.value } })}
+              />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-medium">Hotel Price (₹) · Auto</label>
+              <input type="text" className="form-control form-control-sm bg-light fw-semibold" value={formatINR(autoHotels)} readOnly />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-medium">Transport Price (₹) · Auto</label>
+              <input type="text" className="form-control form-control-sm bg-light fw-semibold" value={formatINR(autoTransport)} readOnly />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-medium">Profit (₹)</label>
+              <input
+                type="number"
+                className="form-control form-control-sm"
+                placeholder="0"
+                value={profitAmt}
+                onChange={(e) => {
+                  const p = e.target.value;
+                  setProfitAmt(p);
+                  const newPkg = Math.round(autoHotels + autoTransport + autoActs + (Number(p) || 0));
+                  setForm({ ...form, cost: { ...form.cost, package_cost: String(newPkg) } });
+                }}
               />
             </div>
             <div className="col-md-3">
