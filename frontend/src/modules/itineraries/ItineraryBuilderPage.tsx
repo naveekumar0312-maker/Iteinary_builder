@@ -2555,7 +2555,15 @@ export const ItineraryBuilderPage: React.FC = () => {
                                     />
                                   </div>
                                   <div className="col-md-3">
-                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>ADULT PRICE (INR)</label>
+                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>
+                                      {form.travel_type?.startsWith("School/College")
+                                        ? "STUDENT PRICE (INR)"
+                                        : form.travel_type?.startsWith("Corporate")
+                                        ? "EMPLOYEE PRICE (INR)"
+                                        : form.travel_type === "Friends"
+                                        ? "FRIEND PRICE (INR)"
+                                        : "ADULT PRICE (INR)"}
+                                    </label>
                                     <div className="input-group input-group-sm">
                                       <input
                                         type="number"
@@ -2572,24 +2580,28 @@ export const ItineraryBuilderPage: React.FC = () => {
                                       <span className="input-group-text fw-bold">= {adultSub.toLocaleString("en-IN")}</span>
                                     </div>
                                   </div>
-                                  <div className="col-md-3">
-                                    <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>CHILDREN PRICE (INR)</label>
-                                    <div className="input-group input-group-sm">
-                                      <input
-                                        type="number"
-                                        min={0}
-                                        className="form-control"
-                                        value={act.childPrice}
-                                        onChange={(e) => {
-                                          const next = [...acts];
-                                          next[aIdx] = { ...next[aIdx], childPrice: Number(e.target.value || 0) };
-                                          updateDayActs(next);
-                                        }}
-                                      />
-                                      <span className="input-group-text">× {childrenCount}</span>
-                                      <span className="input-group-text fw-bold">= {childSub.toLocaleString("en-IN")}</span>
+                                  {(form.travel_type?.startsWith("School/College") || form.travel_type?.startsWith("Family")) && (
+                                    <div className="col-md-3">
+                                      <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>
+                                        {form.travel_type?.startsWith("School/College") ? "TEACHER PRICE (INR)" : "CHILDREN PRICE (INR)"}
+                                      </label>
+                                      <div className="input-group input-group-sm">
+                                        <input
+                                          type="number"
+                                          min={0}
+                                          className="form-control"
+                                          value={act.childPrice}
+                                          onChange={(e) => {
+                                            const next = [...acts];
+                                            next[aIdx] = { ...next[aIdx], childPrice: Number(e.target.value || 0) };
+                                            updateDayActs(next);
+                                          }}
+                                        />
+                                        <span className="input-group-text">× {childrenCount}</span>
+                                        <span className="input-group-text fw-bold">= {childSub.toLocaleString("en-IN")}</span>
+                                      </div>
                                     </div>
-                                  </div>
+                                  )}
                                   <div className="col-md-1">
                                     <button
                                       type="button"
@@ -2604,7 +2616,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                             })}
                             <div className="d-flex flex-wrap justify-content-between align-items-center px-3 py-2 rounded border" style={{ background: "#F5F3FF", borderColor: "#DDD6FE" }}>
                               <span className="small fw-semibold text-navy">
-                                Calculated for {adultsCount} Adult(s) &amp; {childrenCount} Child(ren)
+                                Calculated for {form.cost?.passengers_summary || `${adultsCount} Pax`}
                               </span>
                               <span className="small fw-bold" style={{ color: "#6D28D9" }}>
                                 Day Activities Total: INR {dayActTotal.toFixed(2)}
