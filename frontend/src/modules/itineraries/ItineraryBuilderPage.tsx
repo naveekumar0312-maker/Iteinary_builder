@@ -3387,7 +3387,7 @@ export const ItineraryBuilderPage: React.FC = () => {
             </div>
             <div className="px-3 py-2 rounded border text-end bg-light">
               <div className="fw-bold" style={{ fontSize: "0.68rem", color: "#7C3AED", letterSpacing: "0.4px" }}>FINAL TOTAL (AFTER GST)</div>
-              <div className="fw-bold text-navy fs-5">{formatINR(afterGst)}</div>
+              <div className="fw-bold text-navy fs-5">{formatINR(activeTotals.final_total)}</div>
             </div>
           </div>
 
