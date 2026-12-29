@@ -3443,6 +3443,14 @@ export const ItineraryBuilderPage: React.FC = () => {
               <label className="form-label small fw-medium">Compliment Services</label>
               <input className="form-control form-control-sm" placeholder="e.g. Photography" value={(form.cost as any).compliment_services || ""} onChange={(e) => setForm({ ...form, cost: { ...form.cost, compliment_services: e.target.value } as any })} />
             </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Additional Activities</label>
+              <input className="form-control form-control-sm" placeholder="e.g. Jeep Safari, Boat House" value={form.cost.additional_activities_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, additional_activities_label: e.target.value } })} />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">GST %</label>
+              <input type="number" className="form-control form-control-sm" value={form.cost.gst_percentage} onChange={(e) => setForm({ ...form, cost: { ...form.cost, gst_percentage: e.target.value } })} />
+            </div>
 
             <div className="col-12 mt-2">
               <details className="border rounded-3 p-2 bg-light">
@@ -3461,10 +3469,6 @@ export const ItineraryBuilderPage: React.FC = () => {
                 ]}
                 onChange={(val) => setForm({ ...form, cost: { ...form.cost, pricing_mode: val as any } })}
               />
-            </div>
-            <div className="col-md-4">
-              <label className="form-label small fw-medium">Additional Activities</label>
-              <input className="form-control form-control-sm" placeholder="e.g. Jeep Safari, Boat House" value={form.cost.additional_activities_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, additional_activities_label: e.target.value } })} />
             </div>
 
             <div className="col-md-2">
@@ -3504,10 +3508,6 @@ export const ItineraryBuilderPage: React.FC = () => {
                   }
                 }}
               />
-            </div>
-            <div className="col-md-2">
-              <label className="form-label small fw-medium">GST %</label>
-              <input type="number" className="form-control form-control-sm" value={form.cost.gst_percentage} onChange={(e) => setForm({ ...form, cost: { ...form.cost, gst_percentage: e.target.value } })} />
             </div>
             <div className="col-md-2">
               <label className="form-label small fw-medium">Final Total (₹)</label>
