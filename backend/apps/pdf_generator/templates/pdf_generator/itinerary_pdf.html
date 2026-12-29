@@ -6,15 +6,7 @@
   <style>
     @page {
       size: A4;
-      margin: 98px 34px 108px 34px;
-      @top-center {
-        content: element(neoHeader);
-        width: 100%;
-      }
-      @bottom-center {
-        content: element(neoFooter);
-        width: 100%;
-      }
+      margin: 0 34px;
     }
     @page cover {
       margin: 0;
@@ -32,11 +24,8 @@
 
     /* Running Header */
     .neo-header {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 1;
       width: 100%;
-      padding: 12px 34px 8px 34px;
+      padding: 12px 0 8px 0;
       background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 55%, #e0f2fe 100%);
       border-bottom: 2px solid #e2e8f0;
       display: flex;
@@ -91,12 +80,12 @@
 
     /* Running Footer */
     .neo-footer {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      z-index: 1;
       width: 100%;
       font-family: 'Segoe UI', Arial, sans-serif;
     }
+    .letterhead-table { width: 100%; border-collapse: collapse; }
+    .letterhead-table thead { display: table-header-group; }
+    .letterhead-table tfoot { display: table-footer-group; }
     .neo-cats {
       display: flex;
       justify-content: space-between;
@@ -305,53 +294,66 @@
 </head>
 <body>
 
-  <!-- Running Header for Content Pages -->
-  <div class="neo-header">
-    <div class="neo-logo-wrap">
-      <div class="neo-tiles">
-        <div class="neo-tile t1"></div>
-        <div class="neo-tile t2"></div>
-        <div class="neo-tile t3"></div>
-        <div class="neo-tile t4"></div>
-      </div>
-      <div>
-        <div class="neo-brand-title"><span class="neo-purple">Neo</span> <span class="neo-pink">Aspire</span></div>
-        <div class="neo-sub">JOURNEYS</div>
-        <div class="neo-tagline-small">TRAVEL BEYOND BOUNDARIES</div>
-      </div>
-    </div>
-    <div class="neo-header-right">
-      <div class="neo-hr-top">JOURNEYS THAT CREATE</div>
-      <div class="neo-hr-script">Better Stories</div>
-    </div>
-  </div>
-
-  <!-- Running Footer for Content Pages -->
-  <div class="neo-footer">
-    <div class="neo-cats">
-      <div class="neo-cat">Domestic<br>Group Tours</div>
-      <div class="neo-cat">International<br>Group Tours</div>
-      <div class="neo-cat">College<br>Group Tours</div>
-      <div class="neo-cat">Corporate<br>Group Tours</div>
-      <div class="neo-cat">Family &amp; Private<br>Group Tours</div>
-      <div class="neo-cat">Customized<br>Group Tours</div>
-    </div>
-    <div class="neo-contact-bar">
-      <div><strong>10A, Munusamy Garden Street,</strong><br>Behind Audi Car Showroom, Coimbatore, Tamil Nadu 641018</div>
-      <div style="text-align:right;">Mob:<br><strong style="font-size:12px;">9944778526</strong></div>
-    </div>
-    <div class="neo-wave-bottom"></div>
-  </div>
-
   <!-- PAGE 1: FRONT COVER -->
-  <div style="page: cover; position: relative; z-index: 10; background: #fff; width: 100%; height: 100vh; page-break-after: always; overflow: hidden;">
+  <div style="page: cover; width: 100%; height: 100vh; page-break-after: always; overflow: hidden;">
     <img src="{{ page1_img }}" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
   </div>
 
   <!-- PAGE 2: ABOUT US -->
-  <div style="page: cover; position: relative; z-index: 10; background: #fff; width: 100%; height: 100vh; page-break-after: always; overflow: hidden;">
+  <div style="page: cover; width: 100%; height: 100vh; page-break-after: always; overflow: hidden;">
     <img src="{{ page2_img }}" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
   </div>
+
+  <table class="letterhead-table">
+    <thead>
+      <tr>
+        <td>
+          <div class="neo-header">
+            <div class="neo-logo-wrap">
+              <div class="neo-tiles">
+                <div class="neo-tile t1"></div>
+                <div class="neo-tile t2"></div>
+                <div class="neo-tile t3"></div>
+                <div class="neo-tile t4"></div>
+              </div>
+              <div>
+                <div class="neo-brand-title"><span class="neo-purple">Neo</span> <span class="neo-pink">Aspire</span></div>
+                <div class="neo-sub">JOURNEYS</div>
+                <div class="neo-tagline-small">TRAVEL BEYOND BOUNDARIES</div>
+              </div>
+            </div>
+            <div class="neo-header-right">
+              <div class="neo-hr-top">JOURNEYS THAT CREATE</div>
+              <div class="neo-hr-script">Better Stories</div>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </thead>
+    <tfoot>
+      <tr>
+        <td>
+          <div class="neo-footer">
+            <div class="neo-cats">
+              <div class="neo-cat">Domestic<br>Group Tours</div>
+              <div class="neo-cat">International<br>Group Tours</div>
+              <div class="neo-cat">College<br>Group Tours</div>
+              <div class="neo-cat">Corporate<br>Group Tours</div>
+              <div class="neo-cat">Family &amp; Private<br>Group Tours</div>
+              <div class="neo-cat">Customized<br>Group Tours</div>
+            </div>
+            <div class="neo-contact-bar">
+              <div><strong>10A, Munusamy Garden Street,</strong><br>Behind Audi Car Showroom, Coimbatore, Tamil Nadu 641018</div>
+              <div style="text-align:right;">Mob:<br><strong style="font-size:12px;">9944778526</strong></div>
+            </div>
+            <div class="neo-wave-bottom"></div>
+          </div>
+        </td>
+      </tr>
+    </tfoot>
+    <tbody>
+      <tr>
+        <td style="padding-top: 12px; padding-bottom: 12px;">
 
   <!-- PAGE 3+: TRIP OVERVIEW & DAY-WISE ITINERARY -->
   <div class="meta-block">
@@ -483,8 +485,13 @@
     </tbody>
   </table>
 
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
   <!-- BACK COVER -->
-  <div style="page: cover; position: relative; z-index: 10; background: #fff; width: 100%; height: 100vh; page-break-before: always; overflow: hidden;">
+  <div style="page: cover; width: 100%; height: 100vh; page-break-before: always; overflow: hidden;">
     <img src="{{ last_page_img }}" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
   </div>
 
