@@ -167,8 +167,6 @@ export const ItineraryBuilderPage: React.FC = () => {
   const canOverridePrice = user?.can_override_price || false;
 
   const [step, setStep] = useState(0);
-  const [destDropdownOpen, setDestDropdownOpen] = useState(false);
-  const [destSearch, setDestSearch] = useState("");
   const showTimingMode = false;
   const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 0: true });
   const [sbOpen, setSbOpen] = useState<{ dayIdx: number; mode: 1 | 2 | 3 } | null>(null);
@@ -206,7 +204,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [touristPlaces, setTouristPlaces] = useState<TouristPlace[]>([]);
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [templates, setTemplates] = useState<TemplateItem[]>([]);
+  const [_templates, setTemplates] = useState<TemplateItem[]>([]);
 
   const [form, setForm] = useState<Itinerary>(() => emptyItinerary(null));
 
@@ -623,7 +621,7 @@ export const ItineraryBuilderPage: React.FC = () => {
     setForm({ ...form, [field]: val || null });
   };
 
-  const handleCoverUpload = async (file: File) => {
+  const _handleCoverUpload = async (file: File) => {
     if (!form.id) {
       const savedId = await saveDraft();
       if (!savedId) return;
