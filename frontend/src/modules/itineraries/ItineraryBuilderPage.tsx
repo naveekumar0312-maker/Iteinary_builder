@@ -2619,8 +2619,31 @@ export const ItineraryBuilderPage: React.FC = () => {
                 })()}
 
                 <div className={day.day_number === 0 || day.title === "Return Transit" ? "d-none" : "col-12"}>
-                  <div className="d-flex justify-content-between align-items-center mb-1">
+                  <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <label className="form-label small fw-medium mb-0">Day Schedule / Bullet Points</label>
+                    <div className="d-flex flex-wrap gap-1">
+                      {[
+                        { label: "+ Departure from", text: "• Departure from " },
+                        { label: "+ Arrival at", text: "• Arrival at " },
+                        { label: "+ Night Stay", text: "• Night Stay at Hotel" },
+                        { label: "+ Breakfast", text: "• Breakfast" },
+                        { label: "+ Lunch", text: "• Lunch" },
+                        { label: "+ Dinner", text: "• Dinner" },
+                      ].map((chip) => (
+                        <button
+                          key={chip.label}
+                          type="button"
+                          className="btn btn-sm btn-outline-primary py-0 px-2"
+                          style={{ fontSize: "0.73rem" }}
+                          onClick={() => {
+                            const cur = (day.activities_summary || "").trimEnd();
+                            updateDay(dIdx, { activities_summary: cur ? `${cur}\n${chip.text}` : chip.text });
+                          }}
+                        >
+                          {chip.label}
+                        </button>
+                      ))}
+                    </div>
                     <div className="d-flex gap-2">
                       {showTimingMode && (
                         <button
