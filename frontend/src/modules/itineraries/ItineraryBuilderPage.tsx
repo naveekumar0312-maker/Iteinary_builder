@@ -185,7 +185,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [hotelSectionOpen, setHotelSectionOpen] = useState<Record<number, boolean>>({});
   const [dayHotelMeta, setDayHotelMeta] = useState<Record<number, { hotelId: number | null; hotelName: string; season: "season" | "off_season"; category: string; mealPlan: string; nights: number; rate: number; sharings: { basis: string; rooms: number }[] }>>({});
   const [transportSectionOpen, setTransportSectionOpen] = useState<Record<number, boolean>>({});
-  const [dayTransportMeta, setDayTransportMeta] = useState<Record<number, { vehicleId: number | null; vehicleName: string; dayCost: number; note: string }>>({});
+  const [dayTransportMeta, setDayTransportMeta] = useState<Record<number, { mode?: "Road Vehicle" | "Train" | "Flight"; vehicleId: number | null; vehicleName: string; dayCost: number; note: string }>>({});
   const [actSectionOpen, setActSectionOpen] = useState<Record<number, boolean>>({});
   const [dayActivities, setDayActivities] = useState<Record<number, { name: string; adultPrice: number; childPrice: number }[]>>({});
   const [selectedAutoVehicleId, setSelectedAutoVehicleId] = useState("");
@@ -2216,13 +2216,15 @@ export const ItineraryBuilderPage: React.FC = () => {
                   const firstV: any = form.vehicles?.[0];
                   const masterFirstV: any = vehicles.find((x: any) => x.id === firstV?.vehicle || x.name === firstV?.vehicle_name);
                   const tMeta = dayTransportMeta[dIdx] || {
+                    mode: (firstV?.vehicle_type === "Train" ? "Train" : firstV?.vehicle_type === "Flight" ? "Flight" : "Road Vehicle") as "Road Vehicle" | "Train" | "Flight",
                     vehicleId: firstV?.vehicle || masterFirstV?.id || null,
                     vehicleName: firstV?.vehicle_name || masterFirstV?.name || "",
                     dayCost: Number(masterFirstV?.day_rent || masterFirstV?.base_price || 0),
                     note: firstV?.vehicle_name || masterFirstV?.name || "",
                   };
+                  const tMode = tMeta.mode || "Road Vehicle";
                   const totalDaysCount = Math.max(1, Number(form.number_of_days || form.days.length || 1));
-                  const tripTransportTotal = Number(tMeta.dayCost || 0) * totalDaysCount;
+                  const tripTransportTotal = tMode === "Road Vehicle" ? Number(tMeta.dayCost || 0) * totalDaysCount : Number(tMeta.dayCost || 0);
                   return (
                     <div className="col-12 mt-2">
                       <div className="rounded border bg-white overflow-hidden" style={{ borderLeft: "4px solid #D97706" }}>
@@ -2246,33 +2248,63 @@ export const ItineraryBuilderPage: React.FC = () => {
                         {isTransOpen && (
                           <div className="p-3 border-top">
                             <div className="row g-2 mb-3">
-                              <div className="col-md-4">
-                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>VEHICLE</label>
+                              <div className="col-md-3">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>TRANSPORT MODE</label>
                                 <select
                                   className="form-select form-select-sm"
-                                  value={tMeta.vehicleId ? String(tMeta.vehicleId) : ""}
-                                  onChange={(e) => {
-                                    const mv: any = vehicles.find((x: any) => String(x.id) === e.target.value);
-                                    if (!mv) return;
-                                    setDayTransportMeta((prev) => ({
-                                      ...prev,
-                                      [dIdx]: {
-                                        vehicleId: mv.id,
-                                        vehicleName: mv.name,
-                                        dayCost: Number(mv.day_rent || mv.base_price || 0),
-                                        note: mv.name,
-                                      },
-                                    }));
-                                  }}
+                                  value={tMode}
+                                  onChange={(e) => setDayTransportMeta((prev) => ({
+                                    ...prev,
+                                    [dIdx]: { ...tMeta, mode: e.target.value as any, vehicleName: e.target.value === "Road Vehicle" ? tMeta.vehicleName : "" },
+                                  }))}
                                 >
-                                  <option value="">Select Vehicle...</option>
-                                  {vehicles.map((v: any) => (
-                                    <option key={v.id} value={String(v.id)}>{v.name}</option>
-                                  ))}
+                                  <option value="Road Vehicle">Road Vehicle</option>
+                                  <option value="Train">Train</option>
+                                  <option value="Flight">Flight</option>
                                 </select>
                               </div>
-                              <div className="col-md-4">
-                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>ONE DAY TRANSPORT COST (₹)</label>
+                              <div className="col-md-3">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>
+                                  {tMode === "Train" ? "TRAIN NAME / NO." : tMode === "Flight" ? "AIRLINE / FLIGHT NO." : "VEHICLE"}
+                                </label>
+                                {tMode === "Road Vehicle" ? (
+                                  <select
+                                    className="form-select form-select-sm"
+                                    value={tMeta.vehicleId ? String(tMeta.vehicleId) : ""}
+                                    onChange={(e) => {
+                                      const mv: any = vehicles.find((x: any) => String(x.id) === e.target.value);
+                                      if (!mv) return;
+                                      setDayTransportMeta((prev) => ({
+                                        ...prev,
+                                        [dIdx]: {
+                                          ...tMeta,
+                                          mode: "Road Vehicle",
+                                          vehicleId: mv.id,
+                                          vehicleName: mv.name,
+                                          dayCost: Number(mv.day_rent || mv.base_price || 0),
+                                          note: mv.name,
+                                        },
+                                      }));
+                                    }}
+                                  >
+                                    <option value="">Select Vehicle...</option>
+                                    {vehicles.map((v: any) => (
+                                      <option key={v.id} value={String(v.id)}>{v.name}</option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <input
+                                    className="form-control form-control-sm"
+                                    placeholder={tMode === "Train" ? "e.g. Cheran Express 12674" : "e.g. IndiGo 6E-512"}
+                                    value={tMeta.vehicleName}
+                                    onChange={(e) => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, vehicleName: e.target.value } }))}
+                                  />
+                                )}
+                              </div>
+                              <div className="col-md-3">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>
+                                  {tMode === "Road Vehicle" ? "ONE DAY TRANSPORT COST (₹)" : "TICKET COST (₹)"}
+                                </label>
                                 <input
                                   type="number"
                                   min={0}
@@ -2281,10 +2313,13 @@ export const ItineraryBuilderPage: React.FC = () => {
                                   onChange={(e) => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, dayCost: Number(e.target.value || 0) } }))}
                                 />
                               </div>
-                              <div className="col-md-4">
-                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>TRANSPORT NOTE</label>
+                              <div className="col-md-3">
+                                <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.7rem" }}>
+                                  {tMode === "Train" ? "STATION & CLASS" : tMode === "Flight" ? "AIRPORT & TIMING" : "TRANSPORT NOTE"}
+                                </label>
                                 <input
                                   className="form-control form-control-sm"
+                                  placeholder={tMode === "Train" ? "e.g. CBE -> ERS (3AC)" : tMode === "Flight" ? "e.g. CJB -> COK" : ""}
                                   value={tMeta.note}
                                   onChange={(e) => setDayTransportMeta((prev) => ({ ...prev, [dIdx]: { ...tMeta, note: e.target.value } }))}
                                 />
@@ -2303,8 +2338,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                                   const nextV = [...(form.vehicles || [])];
                                   nextV[0] = {
                                     ...(nextV[0] || {}),
-                                    vehicle: tMeta.vehicleId,
-                                    vehicle_type: mv?.vehicle_type || nextV[0]?.vehicle_type || "Car",
+                                    vehicle: tMode === "Road Vehicle" ? tMeta.vehicleId : null,
+                                    vehicle_type: tMode === "Train" ? "Train" : tMode === "Flight" ? "Flight" : (mv?.vehicle_type || nextV[0]?.vehicle_type || "Car"),
                                     vehicle_name: tMeta.vehicleName,
                                     seating_capacity: mv?.seating_capacity || nextV[0]?.seating_capacity || 4,
                                     pickup_location: nextV[0]?.pickup_location || form.starting_location || "",
