@@ -3393,6 +3393,64 @@ export const ItineraryBuilderPage: React.FC = () => {
 
           <div className="row g-3">
             <div className="col-md-4">
+              <label className="form-label small fw-medium">Total Pax</label>
+              <input className="form-control form-control-sm" placeholder="e.g. 40 Students" value={form.cost.passengers_summary} onChange={(e) => setForm({ ...form, cost: { ...form.cost, passengers_summary: e.target.value } })} />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Rooms Sharing</label>
+              <input className="form-control form-control-sm" placeholder="e.g. 04 Sharing Basis (Non-A/C)" value={form.cost.accommodation_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, accommodation_label: e.target.value } })} />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Food Included</label>
+              <input
+                className="form-control form-control-sm"
+                placeholder="e.g. 09 Times"
+                value={form.cost.food_label || ""}
+                onChange={(e) => setForm({ ...form, cost: { ...form.cost, food_label: e.target.value } })}
+              />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Transportation</label>
+              <input className="form-control form-control-sm" placeholder="e.g. 54 Seater Bus (Non-A/C)" value={form.cost.transportation_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, transportation_label: e.target.value } })} />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Total Cost (Per Head ₹)</label>
+              <input
+                type="number"
+                className="form-control form-control-sm"
+                placeholder="e.g. 5500"
+                value={perPersonInput !== "" ? perPersonInput : (() => {
+                  const pax = Math.max(1, (form.adults || 0) + (form.children || 0));
+                  const pkg = Number(form.cost.package_cost || 0);
+                  return pkg > 0 ? String(Math.round((pkg / pax) * 100) / 100) : "";
+                })()}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setPerPersonInput(raw);
+                  const pax = Math.max(1, (form.adults || 0) + (form.children || 0));
+                  const pp = raw === "" ? 0 : Number(raw);
+                  if (!isNaN(pp)) {
+                    setForm({ ...form, cost: { ...form.cost, package_cost: String(Math.round(pp * pax * 100) / 100) } });
+                  }
+                }}
+              />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Services Included</label>
+              <input className="form-control form-control-sm" placeholder="e.g. Entry Tickets, Jeep, Campfire or DJ Music, Boating" value={form.cost.override_reason} onChange={(e) => setForm({ ...form, cost: { ...form.cost, override_reason: e.target.value } })} />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label small fw-medium">Compliment Services</label>
+              <input className="form-control form-control-sm" placeholder="e.g. Photography" value={(form.cost as any).compliment_services || ""} onChange={(e) => setForm({ ...form, cost: { ...form.cost, compliment_services: e.target.value } as any })} />
+            </div>
+
+            <div className="col-12 mt-2">
+              <details className="border rounded-3 p-2 bg-light">
+                <summary className="small fw-semibold text-muted" style={{ cursor: "pointer" }}>
+                  Internal Costing &amp; Settings (Hotel / Transport / Profit / GST)
+                </summary>
+                <div className="row g-3 mt-1">
+            <div className="col-md-4">
               <label className="form-label small fw-medium">Pricing Mode</label>
               <CustomSelect
                 value={form.cost.pricing_mode}
@@ -3405,40 +3463,9 @@ export const ItineraryBuilderPage: React.FC = () => {
               />
             </div>
             <div className="col-md-4">
-              <label className="form-label small fw-medium">Passengers Summary</label>
-              <input className="form-control form-control-sm" value={form.cost.passengers_summary} onChange={(e) => setForm({ ...form, cost: { ...form.cost, passengers_summary: e.target.value } })} />
-            </div>
-            <div className="col-md-4">
-              <label className="form-label small fw-medium">Accommodation Label</label>
-              <input className="form-control form-control-sm" value={form.cost.accommodation_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, accommodation_label: e.target.value } })} />
-            </div>
-            <div className="col-md-4">
-              <label className="form-label small fw-medium">Transportation Label</label>
-              <input className="form-control form-control-sm" value={form.cost.transportation_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, transportation_label: e.target.value } })} />
-            </div>
-            <div className="col-md-4">
-              <label className="form-label small fw-medium">Food</label>
-              <input
-                className="form-control form-control-sm"
-                placeholder="e.g. All Meals / Food (09 Times) / Breakfast & Dinner"
-                value={form.cost.food_label || ""}
-                onChange={(e) => setForm({ ...form, cost: { ...form.cost, food_label: e.target.value } })}
-              />
-            </div>
-            <div className="col-md-4">
               <label className="form-label small fw-medium">Additional Activities</label>
               <input className="form-control form-control-sm" placeholder="e.g. Jeep Safari, Boat House" value={form.cost.additional_activities_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, additional_activities_label: e.target.value } })} />
             </div>
-            <div className="col-md-4">
-              <label className="form-label small fw-medium">Additional Services (Services Included)</label>
-              <input className="form-control form-control-sm" placeholder="e.g. Entry Tickets, Jeep, Campfire, Boating" value={form.cost.override_reason} onChange={(e) => setForm({ ...form, cost: { ...form.cost, override_reason: e.target.value } })} />
-            </div>
-            <div className="col-md-4">
-              <label className="form-label small fw-medium">Compliment Services</label>
-              <input className="form-control form-control-sm" placeholder="e.g. Photography" value={(form.cost as any).compliment_services || ""} onChange={(e) => setForm({ ...form, cost: { ...form.cost, compliment_services: e.target.value } as any })} />
-            </div>
-
-            <div className="col-12"><hr className="my-1" /></div>
 
             <div className="col-md-2">
               <label className="form-label small fw-medium">Total Pax</label>
@@ -3679,6 +3706,9 @@ export const ItineraryBuilderPage: React.FC = () => {
                 </div>
               );
             })}
+                </div>
+              </details>
+            </div>
 
             <div className="col-12">
               <div className="bg-warm border rounded p-3 d-flex justify-content-between align-items-center">
