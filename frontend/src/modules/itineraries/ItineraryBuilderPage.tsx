@@ -1801,6 +1801,14 @@ export const ItineraryBuilderPage: React.FC = () => {
                                           .map((np: any) => `• ${np.name}${np.description ? ` — ${np.description}` : ""}`)
                                           .join("\n");
                                         updateDay(dIdx, { activities_summary: text });
+                                      } else if ((day.activities_summary || "").trim()) {
+                                        const lines = (day.activities_summary || "")
+                                          .split(/\n|(?<=\.)\s+/)
+                                          .map((l: string) => l.replace(/^[•\-\*]\s*/, "").replace(/\.+$/, "").trim())
+                                          .filter(Boolean);
+                                        if (lines.length > 0) {
+                                          updateDay(dIdx, { activities_summary: lines.map((l: string) => `• ${l}`).join("\n") });
+                                        }
                                       }
                                     }}
                                   /> Keypoints
@@ -1819,6 +1827,14 @@ export const ItineraryBuilderPage: React.FC = () => {
                                             .join(", ") +
                                           ".";
                                         updateDay(dIdx, { activities_summary: text });
+                                      } else if ((day.activities_summary || "").trim()) {
+                                        const lines = (day.activities_summary || "")
+                                          .split(/\n/)
+                                          .map((l: string) => l.replace(/^[•\-\*]\s*/, "").replace(/\.+$/, "").trim())
+                                          .filter(Boolean);
+                                        if (lines.length > 0) {
+                                          updateDay(dIdx, { activities_summary: `${lines.join(". ")}.` });
+                                        }
                                       }
                                     }}
                                   /> Paragraph
@@ -2637,7 +2653,18 @@ export const ItineraryBuilderPage: React.FC = () => {
                           style={{ fontSize: "0.73rem" }}
                           onClick={() => {
                             const cur = (day.activities_summary || "").trimEnd();
-                            updateDay(dIdx, { activities_summary: cur ? `${cur}\n${chip.text}` : chip.text });
+                            const isParagraph = (dayPlanFormat[dIdx] ?? "keypoints") === "paragraph";
+                            if (isParagraph) {
+                              const cleanText = chip.text.replace(/^•\s*/, "");
+                              const next = cur
+                                ? /[.!?\s]$/.test(cur)
+                                  ? `${cur} ${cleanText}`
+                                  : `${cur}. ${cleanText}`
+                                : cleanText;
+                              updateDay(dIdx, { activities_summary: next });
+                            } else {
+                              updateDay(dIdx, { activities_summary: cur ? `${cur}\n${chip.text}` : chip.text });
+                            }
                           }}
                         >
                           {chip.label}
