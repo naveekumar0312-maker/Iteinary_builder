@@ -1527,6 +1527,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                   <CustomDatePicker value={day.date || ""} onChange={(val) => updateDay(dIdx, { date: val || null })} />
                 </div>
                 <div className="col-12">
+                  {false && (
                   <div className="d-flex flex-wrap gap-1 mb-2">
                     {[
                       { label: "+ Arrival", val: `Arrival in ${day.starting_location || form.destination_name || "Destination"}` },
@@ -1546,6 +1547,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                       </button>
                     ))}
                   </div>
+                  )}
                   {false && (
                   <div className="d-flex flex-wrap align-items-center gap-2 p-2 rounded border bg-light mb-2" style={{ borderLeft: "4px solid #7C3AED" }}>
                     <span className="fw-bold text-navy" style={{ fontSize: "0.72rem", letterSpacing: "0.4px" }}>QUICK SENTENCE BUILDER:</span>
@@ -1677,7 +1679,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                             </div>
                           </div>
                         ) : (
-                          <div className="d-flex flex-wrap gap-1 mb-2">
+                          {false && (
+                  <div className="d-flex flex-wrap gap-1 mb-2">
                             {filteredSbPlaces.slice(0, 18).map((p: any) => {
                               const picked = sbPlaces.includes(p.name);
                               return (
