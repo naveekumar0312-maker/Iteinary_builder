@@ -574,51 +574,12 @@ export const ItineraryBuilderPage: React.FC = () => {
 
   const handleDateChange = (field: "start_date" | "end_date", val: string) => {
     const nextStart = field === "start_date" ? val || null : form.start_date;
-    const nextEnd = field === "end_date" ? val || null : form.end_date;
-
-    if (nextStart && nextEnd) {
-      const s = new Date(nextStart);
-      const e = new Date(nextEnd);
-      const diff = Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
-      if (diff >= 1 && diff <= 30) {
-        const nextDays: ItineraryDay[] = [];
-        for (let i = 0; i < diff; i++) {
-          const dDate = new Date(s.getTime() + i * 86400000).toISOString().slice(0, 10);
-          const existing = form.days[i];
-          if (existing) {
-            nextDays.push({ ...existing, day_number: i + 1, date: dDate });
-          } else {
-            nextDays.push({
-              day_number: i + 1,
-              date: dDate,
-              title: i === diff - 1 ? "Departure" : `Day ${i + 1}`,
-              starting_location: "",
-              pickup_details: "",
-              transfer_details: "",
-              activities_summary: "",
-              breakfast_details: i > 0 ? "Breakfast" : "",
-              lunch_details: "",
-              dinner_details: "",
-              hotel_checkin: i === 0 ? "Check in hotel" : "",
-              hotel_checkout: i === diff - 1 ? "Check out hotel" : "",
-              night_stay: "",
-              notes: "",
-              places: [],
-            });
-          }
-        }
-        setForm({
-          ...form,
-          start_date: nextStart,
-          end_date: nextEnd,
-          number_of_days: diff,
-          number_of_nights: Math.max(0, diff - 1),
-          days: nextDays,
-        });
-        return;
-      }
+    let nextEnd = field === "end_date" ? val || null : form.end_date;
+    if (field === "start_date" && nextStart) {
+      const n = Math.max(0, Number(form.number_of_nights || 0));
+      nextEnd = new Date(new Date(nextStart).getTime() + n * 86400000).toISOString().slice(0, 10);
     }
-    setForm({ ...form, [field]: val || null });
+    setForm({ ...form, start_date: nextStart, end_date: nextEnd });
   };
 
   const _handleCoverUpload = async (file: File) => {
