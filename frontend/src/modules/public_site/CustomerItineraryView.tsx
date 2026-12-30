@@ -179,28 +179,6 @@ export const CustomerItineraryView: React.FC<Props> = ({
               )}
               {hasTerms && <a href="#terms" onClick={() => setMobileMenuOpen(false)} className="text-decoration-none text-navy py-1 border-bottom">5. Terms &amp; Bank</a>}
             </div>
-            {onDownloadPDF && (
-              <div className="d-flex gap-2">
-                <select
-                  className="form-select form-select-sm"
-                  value={pdfPages}
-                  onChange={(e) => setPdfPages(e.target.value as any)}
-                >
-                  <option value="auto">Auto PDF</option>
-                  <option value="1">1-Page PDF</option>
-                  <option value="2">2-Page PDF</option>
-                  <option value="3">3-Page PDF</option>
-                </select>
-                <button
-                  className="btn btn-navy btn-sm text-nowrap"
-                  onClick={() => { setMobileMenuOpen(false); onDownloadPDF(pdfPages); }}
-                  disabled={downloadingPdf}
-                >
-                  <i className="bi bi-file-earmark-arrow-down me-1" />
-                  {downloadingPdf ? "Preparing..." : "Download PDF"}
-                </button>
-              </div>
-            )}
           </div>
         )}
       </header>
