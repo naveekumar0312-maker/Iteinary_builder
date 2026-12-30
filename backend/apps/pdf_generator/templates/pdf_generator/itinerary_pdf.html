@@ -330,7 +330,7 @@
   <!-- PAGE 3+: TRIP OVERVIEW & DAY-WISE ITINERARY -->
   <div class="meta-block">
     <div class="meta-line"><span class="meta-label">Date:</span> {{ data.trip.start_date|default:"-" }}</div>
-    <div class="meta-line"><span class="meta-label">Itinerary Code:</span> {{ data.trip.itinerary_code|default:data.trip.title|default:"-" }}</div>
+    <div class="meta-line"><span class="meta-label">Itinerary Code:</span> {{ data.itinerary_code|default:data.trip.title|default:"-" }}</div>
     <div class="meta-line"><span class="meta-label">Destination:</span> {{ data.trip.destination_name|default:"-" }}</div>
     <div class="meta-line"><span class="meta-label">Duration:</span> {{ data.trip.number_of_nights }} Night {{ data.trip.number_of_days }} Days</div>
     <div class="meta-line"><span class="meta-label">Tour Type:</span> {{ data.trip.travel_type|default:"Group Tour" }}</div>
@@ -366,31 +366,31 @@
   <table class="tariff-table">
     <tr>
       <td>Total Pax</td>
-      <td>{{ data.cost.passengers_summary|default:"-" }}</td>
+      <td>{{ data.tariff.passengers_summary|default:"-" }}</td>
     </tr>
     <tr>
       <td>Rooms Sharing</td>
-      <td>{{ data.cost.accommodation_label|default:"-" }}</td>
+      <td>{{ data.tariff.accommodation_label|default:"-" }}</td>
     </tr>
     <tr>
       <td>Food Included</td>
-      <td>{{ data.cost.food_label|default:"-" }}</td>
+      <td>{{ data.tariff.food_label|default:"-" }}</td>
     </tr>
     <tr>
       <td>Transportation</td>
-      <td>{{ data.cost.transportation_label|default:"-" }}</td>
+      <td>{{ data.tariff.transportation_label|default:"-" }}</td>
     </tr>
     <tr>
       <td>Total Cost</td>
-      <td>INR {{ data.cost.per_person_cost|default:"0" }}/- Per Head</td>
+      <td>INR {{ data.tariff.per_person_cost|default:"0" }}/- Per Head</td>
     </tr>
     <tr>
       <td>Services Included</td>
-      <td>{{ data.cost.override_reason|default:"-" }}</td>
+      <td>{{ data.tariff.override_reason|default:"-" }}</td>
     </tr>
     <tr>
       <td>Compliment Services</td>
-      <td>{{ data.cost.compliment_services|default:"-" }}</td>
+      <td>{{ data.tariff.compliment_services|default:"-" }}</td>
     </tr>
   </table>
 
