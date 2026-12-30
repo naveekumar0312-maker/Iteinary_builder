@@ -169,15 +169,42 @@ export const CustomerItineraryView: React.FC<Props> = ({
 
 
         {mobileMenuOpen && (
-          <div className="d-md-none border-top bg-white px-3 py-3">
-            <div className="d-flex flex-column gap-2 small fw-medium mb-3">
-              <a href="#overview" onClick={() => setMobileMenuOpen(false)} className="text-decoration-none text-navy py-1 border-bottom">1. Trip Overview</a>
-              {days?.length > 0 && <a href="#itinerary" onClick={() => setMobileMenuOpen(false)} className="text-decoration-none text-navy py-1 border-bottom">2. Day-wise Plan</a>}
-              <a href="#transport-tariff" onClick={() => setMobileMenuOpen(false)} className="text-decoration-none text-navy py-1 border-bottom">3. Transport &amp; Tariff</a>
-              {(data.inclusions?.length > 0 || data.exclusions?.length > 0 || data.important_notes?.length > 0) && (
-                <a href="#inclusions-notes" onClick={() => setMobileMenuOpen(false)} className="text-decoration-none text-navy py-1 border-bottom">4. Inclusions &amp; Notes</a>
-              )}
-              {hasTerms && <a href="#terms" onClick={() => setMobileMenuOpen(false)} className="text-decoration-none text-navy py-1 border-bottom">5. Terms &amp; Bank</a>}
+          <div className="d-md-none">
+            <div
+              onClick={() => setMobileMenuOpen(false)}
+              style={{ position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.45)", zIndex: 1050 }}
+            />
+            <div
+              className="bg-white d-flex flex-column p-3"
+              style={{
+                position: "fixed",
+                top: 0,
+                right: 0,
+                bottom: 0,
+                width: "270px",
+                maxWidth: "82vw",
+                zIndex: 1055,
+                boxShadow: "-4px 0 24px rgba(0, 0, 0, 0.15)",
+              }}
+            >
+              <div className="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
+                <span className="fw-bold text-navy small">Menu</span>
+                <button
+                  type="button"
+                  className="btn-close"
+                  aria-label="Close"
+                  onClick={() => setMobileMenuOpen(false)}
+                />
+              </div>
+              <div className="d-flex flex-column gap-2 small fw-medium">
+                <a href="#overview" onClick={() => setMobileMenuOpen(false)} className="text-decoration-none text-navy py-2 border-bottom">1. Trip Overview</a>
+                {days?.length > 0 && <a href="#itinerary" onClick={() => setMobileMenuOpen(false)} className="text-decoration-none text-navy py-2 border-bottom">2. Day-wise Plan</a>}
+                <a href="#transport-tariff" onClick={() => setMobileMenuOpen(false)} className="text-decoration-none text-navy py-2 border-bottom">3. Transport &amp; Tariff</a>
+                {(data.inclusions?.length > 0 || data.exclusions?.length > 0 || data.important_notes?.length > 0) && (
+                  <a href="#inclusions-notes" onClick={() => setMobileMenuOpen(false)} className="text-decoration-none text-navy py-2 border-bottom">4. Inclusions &amp; Notes</a>
+                )}
+                {hasTerms && <a href="#terms" onClick={() => setMobileMenuOpen(false)} className="text-decoration-none text-navy py-2 border-bottom">5. Terms &amp; Bank</a>}
+              </div>
             </div>
           </div>
         )}
