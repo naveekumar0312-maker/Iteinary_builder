@@ -2471,9 +2471,9 @@ export const ItineraryBuilderPage: React.FC = () => {
                     <label className="form-label small fw-medium mb-0">Day Schedule / Bullet Points</label>
                     <div className="d-flex flex-wrap gap-1">
                       {[
-                        { label: "+ Departure from", text: "> Departure from " },
-                        { label: "+ Arrival at", text: "> Arrival at " },
-                        { label: "+ Night Stay", text: "> Night Stay at Hotel" },
+                        { label: "+ Departure from", text: "> Departure from _____ to _____ — Begin your exciting journey!" },
+                        { label: "+ Arrival at", text: "> Arrival at _____ — Warm welcome, hotel check-in & fresh-up." },
+                        { label: "+ Night Stay", text: "> Dinner & Night Stay at Hotel — Relax and recharge for tomorrow's adventure." },
                         { label: "+ Breakfast", text: "> Breakfast" },
                         { label: "+ Lunch", text: "> Lunch" },
                         { label: "+ Dinner", text: "> Dinner" },
