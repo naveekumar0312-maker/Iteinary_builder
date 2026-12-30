@@ -5,11 +5,6 @@ import { MasterDataPage, type MasterType } from "./MasterDataPage";
 const TABS: { key: MasterType; label: string; icon: string }[] = [
   { key: "destinations", label: "Destinations", icon: "bi-geo-alt" },
   { key: "tourist_places", label: "Tourist Places", icon: "bi-camera" },
-  { key: "hotels", label: "Hotels", icon: "bi-building" },
-  { key: "vehicles", label: "Vehicles", icon: "bi-car-front" },
-  { key: "restaurants", label: "Restaurants", icon: "bi-cup-hot" },
-  { key: "activities", label: "Activities", icon: "bi-compass" },
-  { key: "packages", label: "Packages", icon: "bi-box-seam" },
 ];
 
 export const MasterDataHubPage: React.FC = () => {
