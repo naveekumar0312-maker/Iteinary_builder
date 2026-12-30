@@ -1285,6 +1285,36 @@ export const ItineraryBuilderPage: React.FC = () => {
               </button>
               </>
               )}
+              {!form.days.some((d) => d.day_number === 0) && (
+                <button
+                  type="button"
+                  className="btn btn-outline-primary btn-sm text-nowrap"
+                  onClick={() => {
+                    const day0: any = {
+                      day_number: 0,
+                      date: "",
+                      title: "Departure",
+                      starting_location: form.starting_location || "",
+                      pickup_details: "",
+                      transfer_details: "",
+                      activities_summary: "> Departure from Coimbatore — Begin your exciting journey!",
+                      breakfast_details: "",
+                      lunch_details: "",
+                      dinner_details: "",
+                      hotel_checkin: "",
+                      hotel_checkout: "",
+                      night_stay: "",
+                      notes: "",
+                      places: [],
+                      transit_legs: [],
+                    };
+                    setForm({ ...form, days: [day0, ...form.days] });
+                    setExpandedDays((prev) => ({ ...prev, 0: true }));
+                  }}
+                >
+                  + Add Day 0
+                </button>
+              )}
               <button type="button" className="btn btn-navy btn-sm text-nowrap" onClick={addDay}>
                 + Add Day
               </button>
@@ -1382,7 +1412,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                       { mode: 3 as const, label: "3. Arrival + Leisure" },
                     ].map((tpl) => {
                       const active = sbOpen?.dayIdx === dIdx && sbOpen?.mode === tpl.mode;
-                      return (
+                      if (day.day_number === 0) return null;
+                    return (
                         <button
                           key={tpl.mode}
                           type="button"
@@ -1429,6 +1460,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                       if (tokens.length === 0) return true;
                       return tokens.some((t) => (p.destination_name || "").toLowerCase().includes(t));
                     });
+                    if (day.day_number === 0) return null;
                     return (
                       <div className="p-3 rounded border bg-white mb-2 shadow-sm">
                         <div className="row g-2 mb-2">
@@ -1507,7 +1539,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                           <div className="d-none">
                             {filteredSbPlaces.slice(0, 18).map((p: any) => {
                               const picked = sbPlaces.includes(p.name);
-                              return (
+                              if (day.day_number === 0) return null;
+                    return (
                                 <button
                                   key={p.id}
                                   type="button"
@@ -1569,6 +1602,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                         return selectedLocs.some((loc) => (p.destination_name || "").toLowerCase().includes(loc.toLowerCase()));
                       })
                       .slice(0, 24);
+                    if (day.day_number === 0) return null;
                     return (
                       <div className="rounded border bg-white overflow-hidden" style={{ borderLeft: "4px solid #0284C7" }}>
                         <div
@@ -1596,7 +1630,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                             <div className="d-flex flex-wrap gap-2 mb-3">
                               {availLocs.map((loc) => {
                                 const active = selectedLocs.includes(loc);
-                                return (
+                                if (day.day_number === 0) return null;
+                    return (
                                   <button
                                     key={loc}
                                     type="button"
@@ -1658,7 +1693,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                             <div className="d-flex flex-wrap gap-1">
                               {filteredPlaces.map((p: any) => {
                                 const isAdded = (day.places || []).some((dp: any) => dp.place === p.id || dp.name === p.name);
-                                return (
+                                if (day.day_number === 0) return null;
+                    return (
                                   <button
                                     key={p.id}
                                     type="button"
@@ -1715,7 +1751,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                     );
                   })()}
                 </div>
-                {(day.day_number === 0 || day.title === "Return Transit") && (
+                {(day.title === "Return Transit") && (
                   <div className="col-12">
                     <div className="border rounded p-2 bg-light">
                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
@@ -1765,7 +1801,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                         next[lIdx] = { ...next[lIdx], ...patch };
                         syncTransitLegsToDay(dIdx, next);
                       };
-                      return (
+                      if (day.day_number === 0) return null;
+                    return (
                         <div key={lIdx} className="row g-2 align-items-end mb-2">
                           <div className="col-md-2">
                             <label className="form-label small mb-0">Date *</label>
@@ -2376,7 +2413,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                             {acts.map((act, aIdx) => {
                               const adultSub = Number(act.adultPrice || 0) * adultsCount;
                               const childSub = Number(act.childPrice || 0) * childrenCount;
-                              return (
+                              if (day.day_number === 0) return null;
+                    return (
                                 <div key={aIdx} className="row g-2 align-items-end p-2 rounded border mb-2 bg-white">
                                   <div className="col-md-5">
                                     <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>ACTIVITY NAME</label>
@@ -2551,7 +2589,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                         nextArr[lIdx] = newTime.trim() ? `${newTime.trim()} | ${newText}` : newText;
                         updateDay(dIdx, { activities_summary: nextArr.join("\n") });
                       };
-                      return (
+                      if (day.day_number === 0) return null;
+                    return (
                         <div key={lIdx} className="row g-2 align-items-center">
                           <div className="col-md-2">
                             <input
@@ -2597,7 +2636,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                       { key: "dinner_details", label: "Dinner", val: "Dinner" },
                     ].map((m) => {
                       const checked = Boolean((day as any)[m.key]);
-                      return (
+                      if (day.day_number === 0) return null;
+                    return (
                         <div key={m.key} className="form-check form-check-inline mb-0">
                           <input
                             className="form-check-input"
@@ -3302,7 +3342,8 @@ export const ItineraryBuilderPage: React.FC = () => {
                             (next[idx] as any).schedule_legs = legs;
                             setForm({ ...form, vehicles: next });
                           };
-                          return (
+                          if (day.day_number === 0) return null;
+                    return (
                             <div key={lIdx} className="row g-2 align-items-end mb-2">
                               <div className="col-md-2">
                                 <label className="form-label small mb-0">Direction</label>
