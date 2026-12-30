@@ -3407,8 +3407,13 @@ export const ItineraryBuilderPage: React.FC = () => {
                 className="form-control form-control-sm"
                 value={(form.adults || 0) + (form.children || 0)}
                 onChange={(e) => {
-                  const oldPax = Math.max(1, (form.adults || 0) + (form.children || 0));
-                  const val = Math.max(1, Number(e.target.value) || 1);
+                  const raw = e.target.value;
+                  if (raw === "") {
+                    setForm({ ...form, adults: "" as any, children: 0 });
+                    return;
+                  }
+                  const oldPax = Math.max(1, (Number(form.adults) || 0) + (Number(form.children) || 0));
+                  const val = Math.max(1, Number(raw) || 1);
                   const currentPP = oldPax > 0 ? Number(form.cost.package_cost || 0) / oldPax : 0;
                   const nextPackageCost = currentPP > 0 ? String(Math.round(currentPP * val * 100) / 100) : form.cost.package_cost;
                   setForm({ ...form, adults: val, children: 0, cost: { ...form.cost, package_cost: nextPackageCost } });
