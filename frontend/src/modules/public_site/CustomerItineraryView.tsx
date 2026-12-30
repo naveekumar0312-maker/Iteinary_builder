@@ -344,7 +344,14 @@ export const CustomerItineraryView: React.FC<Props> = ({
                                       </li>
                                     );
                                   }
-                                  return <li key={lIdx} className="mb-1">{line}</li>;
+                                  if (line.startsWith(">")) {
+                                    return (
+                                      <li key={lIdx} className="mb-1 ps-3" style={{ listStyle: "none" }}>
+                                        &#10146; {line.slice(1).trim()}
+                                      </li>
+                                    );
+                                  }
+                                  return <li key={lIdx} className="mb-1">{line.replace(/^[•\-\*]\s*/, "")}</li>;
                                 })}
                               {day.places && day.places.length > 0 && (
                                 <li className="mb-1">
