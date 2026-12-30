@@ -922,8 +922,8 @@ export const ItineraryBuilderPage: React.FC = () => {
               <input
                 className="form-control form-control-sm"
                 placeholder="e.g. AHS122026_08"
-                value={(form as any).package_code || ""}
-                onChange={(e) => setForm({ ...form, package_code: e.target.value } as any)}
+                value={form.itinerary_code || (form as any).package_code || ""}
+                onChange={(e) => setForm({ ...form, itinerary_code: e.target.value, package_code: e.target.value } as any)}
               />
             </div>
             <div className="col-md-6">
