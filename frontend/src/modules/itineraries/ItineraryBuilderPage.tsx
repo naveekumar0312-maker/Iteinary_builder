@@ -556,7 +556,7 @@ export const ItineraryBuilderPage: React.FC = () => {
       return;
     }
     setError("");
-    const nextStep = Math.min(STEPS.length - 1, step + 1);
+    const nextStep = step === 1 ? 3 : Math.min(STEPS.length - 1, step + 1);
     setStep(nextStep);
     if (nextStep === 7) {
       await loadPreview();
@@ -4082,7 +4082,7 @@ export const ItineraryBuilderPage: React.FC = () => {
           type="button"
           className="btn btn-outline-secondary"
           disabled={step === 0}
-          onClick={() => setStep(Math.max(0, step - 1))}
+          onClick={() => setStep(step === 3 ? 1 : Math.max(0, step - 1))}
         >
           <i className="bi bi-arrow-left me-1" /> Previous
         </button>
