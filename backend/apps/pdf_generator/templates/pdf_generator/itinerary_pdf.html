@@ -330,7 +330,7 @@
   <!-- PAGE 3+: TRIP OVERVIEW & DAY-WISE ITINERARY -->
   <div class="meta-block">
     <div class="meta-line"><span class="meta-label">Date:</span> {{ data.trip.start_date|default:"-" }}</div>
-    <div class="meta-line"><span class="meta-label">Itinerary Code:</span> {{ data.trip.package_code|default:"-" }}</div>
+    <div class="meta-line"><span class="meta-label">Itinerary Code:</span> {{ data.trip.itinerary_code|default:data.trip.title|default:"-" }}</div>
     <div class="meta-line"><span class="meta-label">Destination:</span> {{ data.trip.destination_name|default:"-" }}</div>
     <div class="meta-line"><span class="meta-label">Duration:</span> {{ data.trip.number_of_nights }} Night {{ data.trip.number_of_days }} Days</div>
     <div class="meta-line"><span class="meta-label">Tour Type:</span> {{ data.trip.travel_type|default:"Group Tour" }}</div>
