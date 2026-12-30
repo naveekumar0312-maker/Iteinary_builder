@@ -2504,7 +2504,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                   );
                 })()}
 
-                <div className={day.day_number === 0 || day.title === "Return Transit" ? "d-none" : "col-12"}>
+                <div className={day.title === "Return Transit" ? "d-none" : "col-12"}>
                   <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <label className="form-label small fw-medium mb-0">Day Schedule / Bullet Points</label>
                     <div className="d-flex flex-wrap gap-1">
