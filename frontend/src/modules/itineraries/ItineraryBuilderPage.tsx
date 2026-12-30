@@ -1216,7 +1216,7 @@ export const ItineraryBuilderPage: React.FC = () => {
         <div className="d-flex flex-column gap-3">
           <div className="saas-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-              <h6 className="fw-bold text-navy mb-0">Step 4: Day-wise Itinerary Builder</h6>
+              <h6 className="fw-bold text-navy mb-0">Step 3: Day-wise Itinerary Builder</h6>
               <small className="text-muted">Click a day to expand and build your plan</small>
             </div>
             <div className="d-flex flex-wrap align-items-center gap-2">
@@ -3406,7 +3406,7 @@ export const ItineraryBuilderPage: React.FC = () => {
         <div className="saas-card p-4">
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 rounded border bg-white mb-3" style={{ borderLeft: "4px solid #7C3AED" }}>
             <div>
-              <h6 className="fw-bold text-navy mb-0">Step 5: Tariff &amp; Pricing Snapshot</h6>
+              <h6 className="fw-bold text-navy mb-0">Step 4: Tariff &amp; Pricing Snapshot</h6>
               <small className="text-muted">Review auto-calculated day charges, apply margin &amp; GST, and finalize quote.</small>
             </div>
             <div className="px-3 py-2 rounded border text-end bg-light">
@@ -3751,7 +3751,7 @@ export const ItineraryBuilderPage: React.FC = () => {
       {step === 5 && (
         <div className="d-flex flex-column gap-3">
           <div className="saas-card p-4">
-            <h6 className="fw-bold text-navy mb-3">Step 6: Inclusions &amp; Exclusions</h6>
+            <h6 className="fw-bold text-navy mb-3">Step 5: Inclusions &amp; Exclusions</h6>
             <div className="row g-4">
               <div className="col-md-6">
                 <div className="d-flex justify-content-between mb-2">
@@ -3787,7 +3787,7 @@ export const ItineraryBuilderPage: React.FC = () => {
       {step === 6 && (
         <div className="d-flex flex-column gap-3">
           <div className="saas-card p-4">
-            <h6 className="fw-bold text-navy mb-3">Step 7: Payment Terms &amp; Cancellation Policy</h6>
+            <h6 className="fw-bold text-navy mb-3">Step 6: Payment Terms &amp; Cancellation Policy</h6>
 
             <div className="mb-4">
               <div className="d-flex justify-content-between mb-2">
