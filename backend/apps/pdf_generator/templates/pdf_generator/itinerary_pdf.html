@@ -295,16 +295,19 @@
 <body>
 
   <!-- PAGE 1: FRONT COVER -->
-  <div style="page: cover; width: 100%; height: 100vh; page-break-after: always; overflow: hidden;">
+  <div style="page: cover; position: relative; z-index: 10; background: #fff; width: 100%; height: 100vh; page-break-after: always; overflow: hidden;">
     <img src="{{ page1_img }}" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
   </div>
 
   <!-- PAGE 2: ABOUT US -->
-  <div style="page: cover; width: 100%; height: 100vh; page-break-after: always; overflow: hidden;">
+  <div style="page: cover; position: relative; z-index: 10; background: #fff; width: 100%; height: 100vh; page-break-after: always; overflow: hidden;">
     <img src="{{ page2_img }}" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
   </div>
 
   <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: -1; background-image: url('{{ watermark_img }}'); background-size: cover; background-position: center; background-repeat: no-repeat; pointer-events: none;"></div>
+  <div style="position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; pointer-events: none;">
+    <img src="{{ footer_img }}" style="width: 100%; display: block;" />
+  </div>
   <table class="letterhead-table">
     <thead>
       <tr>
@@ -316,7 +319,7 @@
     <tfoot>
       <tr>
         <td>
-          <img src="{{ footer_img }}" style="width: 100%; display: block;" />
+          <div style="height: 155px;"></div>
         </td>
       </tr>
     </tfoot>
@@ -460,7 +463,7 @@
   </table>
 
   <!-- BACK COVER -->
-  <div style="page: cover; width: 100%; height: 100vh; page-break-before: always; overflow: hidden;">
+  <div style="page: cover; position: relative; z-index: 10; background: #fff; width: 100%; height: 100vh; page-break-before: always; overflow: hidden;">
     <img src="{{ last_page_img }}" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
   </div>
 
