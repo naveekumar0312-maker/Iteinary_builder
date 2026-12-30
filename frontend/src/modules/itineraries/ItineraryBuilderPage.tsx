@@ -922,7 +922,16 @@ export const ItineraryBuilderPage: React.FC = () => {
               <input
                 className="form-control form-control-sm"
                 placeholder="e.g. AHS122026_08"
-                value={form.itinerary_code || (form as any).package_code || ""}
+                value={
+                  form.itinerary_code ||
+                  (form as any).package_code ||
+                  (() => {
+                    const now = new Date();
+                    const mm = String(now.getMonth() + 1).padStart(2, "0");
+                    const yyyy = now.getFullYear();
+                    return `AHS${mm}${yyyy}_01`;
+                  })()
+                }
                 onChange={(e) => setForm({ ...form, itinerary_code: e.target.value, package_code: e.target.value } as any)}
               />
             </div>
