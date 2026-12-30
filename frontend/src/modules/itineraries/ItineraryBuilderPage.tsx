@@ -958,7 +958,12 @@ export const ItineraryBuilderPage: React.FC = () => {
                 className="form-control form-control-sm"
                 value={form.number_of_nights}
                 onChange={(e) => {
-                  const n = Math.max(0, Number(e.target.value) || 0);
+                  const raw = e.target.value;
+                  if (raw === "") {
+                    setForm({ ...form, number_of_nights: "" as any });
+                    return;
+                  }
+                  const n = Math.max(0, Number(raw) || 0);
                   const d = n + 1;
                   const day0 = form.days.find((x) => x.day_number === 0);
                   const regular = form.days.filter((x) => x.day_number > 0);
@@ -1000,7 +1005,12 @@ export const ItineraryBuilderPage: React.FC = () => {
                 className="form-control form-control-sm"
                 value={form.number_of_days}
                 onChange={(e) => {
-                  const d = Math.max(1, Number(e.target.value) || 1);
+                  const raw = e.target.value;
+                  if (raw === "") {
+                    setForm({ ...form, number_of_days: "" as any });
+                    return;
+                  }
+                  const d = Math.max(1, Number(raw) || 1);
                   const n = Math.max(0, d - 1);
                   const day0 = form.days.find((x) => x.day_number === 0);
                   const regular = form.days.filter((x) => x.day_number > 0);
