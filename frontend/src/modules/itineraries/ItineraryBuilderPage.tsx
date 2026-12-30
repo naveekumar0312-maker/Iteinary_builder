@@ -3342,7 +3342,6 @@ export const ItineraryBuilderPage: React.FC = () => {
                             (next[idx] as any).schedule_legs = legs;
                             setForm({ ...form, vehicles: next });
                           };
-                          if (day.day_number === 0) return null;
                     return (
                             <div key={lIdx} className="row g-2 align-items-end mb-2">
                               <div className="col-md-2">
