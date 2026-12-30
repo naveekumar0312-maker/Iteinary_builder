@@ -422,24 +422,36 @@
   <div class="page-break"></div>
   <div class="hl-heading">Note:</div>
   <ul class="bullet-list">
-    <li>&bull; Under unavoidable circumstances itineraries may be changed or reversed, however, all inclusions in the itinerary will remain the same.</li>
-    <li>&bull; Tour manager will meet as per the above-designated points. Kindly reconfirm the details with our travel advisor 1 week prior to departure.</li>
-    <li>&bull; Normal Check in (02:00 pm) &amp; Check out (12:00 pm).</li>
-    <li>&bull; If the <strong>total count varies</strong>, there will be changes in the total value Accordingly.</li>
+    {% for note in data.important_notes %}
+      <li>&bull; {{ note }}</li>
+    {% empty %}
+      <li>&bull; Under unavoidable circumstances itineraries may be changed or reversed, however, all inclusions in the itinerary will remain the same.</li>
+      <li>&bull; Tour manager will meet as per the above-designated points. Kindly reconfirm the details with our travel advisor 1 week prior to departure.</li>
+      <li>&bull; Normal Check in (02:00 pm) &amp; Check out (12:00 pm).</li>
+      <li>&bull; If the <strong>total count varies</strong>, there will be changes in the total value Accordingly.</li>
+    {% endfor %}
   </ul>
 
   <div class="hl-heading">Terms and Conditions:</div>
   <p style="font-weight:700; text-decoration:underline; margin-bottom:4px;">Tour Payment by Guest:</p>
   <ul class="bullet-list">
-    <li>&bull; The guest will have to make the 50% payment for confirming the services.</li>
-    <li>&bull; The guest will have to make the full payment before tour departure.</li>
-    <li>&bull; Any Hike in visa fee/VFS fees or increases in government tax are not under the company's control. Therefore, any such additional charges shall be paid by the guest.</li>
+    {% for term in data.payment_terms %}
+      <li>&bull; {{ term }}</li>
+    {% empty %}
+      <li>&bull; The guest will have to make the 50% payment for confirming the services.</li>
+      <li>&bull; The guest will have to make the full payment before tour departure.</li>
+      <li>&bull; Any Hike in visa fee/VFS fees or increases in government tax are not under the company's control. Therefore, any such additional charges shall be paid by the guest.</li>
+    {% endfor %}
   </ul>
 
   <div class="hl-heading">Cancellation Policy:</div>
   <ul class="bullet-list">
-    <li>&bull; If the guest decides to cancel the tour for any reason whatsoever then she/he shall give a written application to the company within a specified time limit along with the original receipt issued by the Company. Such cancellation will attract the cancellation charges stated hereunder.</li>
-    <li>&bull; Cancellation charges will be calculated on Gross Tour cost and the cancellation charges shall depend on the date of departure &amp; the date of cancellation.</li>
+    {% for cnote in data.cancellation_notes %}
+      <li>&bull; {{ cnote }}</li>
+    {% empty %}
+      <li>&bull; If the guest decides to cancel the tour for any reason whatsoever then she/he shall give a written application to the company within a specified time limit along with the original receipt issued by the Company. Such cancellation will attract the cancellation charges stated hereunder.</li>
+      <li>&bull; Cancellation charges will be calculated on Gross Tour cost and the cancellation charges shall depend on the date of departure &amp; the date of cancellation.</li>
+    {% endfor %}
   </ul>
 
   <table class="cancel-table">
@@ -450,10 +462,14 @@
       </tr>
     </thead>
     <tbody>
-      <tr><td>10 Days Before</td><td>25%</td></tr>
-      <tr><td>5 Days Before</td><td>50%</td></tr>
-      <tr><td>2 Days Before</td><td>75%</td></tr>
-      <tr><td>24 hrs. / No Show</td><td>100%</td></tr>
+      {% for rule in data.cancellation_rules %}
+        <tr><td>{{ rule.days_before }}</td><td>{{ rule.charge_percentage }}</td></tr>
+      {% empty %}
+        <tr><td>10 Days Before</td><td>25%</td></tr>
+        <tr><td>5 Days Before</td><td>50%</td></tr>
+        <tr><td>2 Days Before</td><td>75%</td></tr>
+        <tr><td>24 hrs. / No Show</td><td>100%</td></tr>
+      {% endfor %}
     </tbody>
   </table>
 
