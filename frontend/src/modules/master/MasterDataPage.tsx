@@ -395,23 +395,6 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                       </>
                     )}
 
-                    {type === "tourist_places" && (
-                      <>
-                        <div className="col-md-4">
-                          <label className="form-label small fw-medium">Location</label>
-                          <input className="form-control form-control-sm" value={form.location || ""} onChange={(e) => setForm({ ...form, location: e.target.value })} />
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label small fw-medium">Visiting Duration</label>
-                          <input className="form-control form-control-sm" value={form.approximate_duration || ""} onChange={(e) => setForm({ ...form, approximate_duration: e.target.value })} />
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label small fw-medium">Opening Hours</label>
-                          <input className="form-control form-control-sm" value={form.opening_hours || ""} onChange={(e) => setForm({ ...form, opening_hours: e.target.value })} />
-                        </div>
-                      </>
-                    )}
-
                     {type === "hotels" && (
                       <>
                         <div className="col-md-6">
