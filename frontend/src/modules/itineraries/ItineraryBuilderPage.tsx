@@ -1059,7 +1059,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                 min={1}
                 className="form-control form-control-sm"
                 value={form.adults}
-                onChange={(e) => setForm({ ...form, adults: Number(e.target.value) })}
+                onChange={(e) => setForm({ ...form, adults: e.target.value === "" ? ("" as any) : Number(e.target.value) })}
               />
             </div>
             {(form.travel_type?.startsWith("School/College") || form.travel_type?.startsWith("Family")) && (
@@ -1072,7 +1072,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                   min={0}
                   className="form-control form-control-sm"
                   value={form.children}
-                  onChange={(e) => setForm({ ...form, children: Number(e.target.value) })}
+                  onChange={(e) => setForm({ ...form, children: e.target.value === "" ? ("" as any) : Number(e.target.value) })}
                 />
               </div>
             )}
@@ -1084,7 +1084,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                   min={0}
                   className="form-control form-control-sm"
                   value={form.infants}
-                  onChange={(e) => setForm({ ...form, infants: Number(e.target.value) })}
+                  onChange={(e) => setForm({ ...form, infants: e.target.value === "" ? ("" as any) : Number(e.target.value) })}
                 />
               </div>
             )}
