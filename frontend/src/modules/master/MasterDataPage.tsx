@@ -306,7 +306,7 @@ export const MasterDataPage: React.FC<{ type: MasterType }> = ({ type }) => {
                     </td>
                     <td className="text-muted">
                       {type === "destinations" && `${item.state}${item.state ? ", " : ""}${item.country}`}
-                      {type === "tourist_places" && `${item.location || "-"} (${item.approximate_duration || "-"})`}
+                      {type === "tourist_places" && (item.destination_name || "-")}
                       {type === "hotels" && `${item.address || "-"} • ${item.room_types?.[0]?.room_category || "Standard"}`}
                       {type === "vehicles" && `${item.vehicle_type} • ${item.seating_capacity} Seater • ${formatINR(item.day_rent || item.base_price || 0)}/day + ₹${item.per_km_rate || 0}/km`}
                       {type === "restaurants" && (item.food_category || "-")}
