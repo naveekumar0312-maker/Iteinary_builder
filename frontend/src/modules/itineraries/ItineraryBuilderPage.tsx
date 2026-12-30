@@ -1277,10 +1277,6 @@ export const ItineraryBuilderPage: React.FC = () => {
                   <label className="form-label small mb-0">Day Title</label>
                   <input className="form-control form-control-sm" value={day.title} onChange={(e) => updateDay(dIdx, { title: e.target.value })} />
                 </div>
-                <div className="col-md-3">
-                  <label className="form-label small mb-0">Date</label>
-                  <CustomDatePicker value={day.date || ""} onChange={(val) => updateDay(dIdx, { date: val || null })} />
-                </div>
                 <div className="col-12">
                   <div className="d-none">
                     {[
