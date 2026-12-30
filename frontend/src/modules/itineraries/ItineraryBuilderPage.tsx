@@ -956,8 +956,12 @@ export const ItineraryBuilderPage: React.FC = () => {
           </div>
           <div className="row g-3">
             <div className="col-md-3">
-              <label className="form-label small fw-medium">Date</label>
+              <label className="form-label small fw-medium">Start Date</label>
               <CustomDatePicker value={form.start_date || ""} onChange={(val) => handleDateChange("start_date", val)} />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-medium">End Date</label>
+              <CustomDatePicker value={form.end_date || ""} min={form.start_date || undefined} onChange={(val) => handleDateChange("end_date", val)} />
             </div>
             <div className="col-md-3">
               <label className="form-label small fw-medium">Itinerary Code</label>
