@@ -572,7 +572,8 @@ export const ItineraryBuilderPage: React.FC = () => {
     setQuickCust({ name: "", mobile: "", email: "", address: "" });
   };
 
-  const handleDateChange = (field: "start_date" | "end_date", val: string) => {
+  const _handleDateChange = (field: "start_date" | "end_date", val: string) => {
+    void _handleDateChange;
     const nextStart = field === "start_date" ? val || null : form.start_date;
     let nextEnd = field === "end_date" ? val || null : form.end_date;
     if (field === "start_date" && nextStart) {
@@ -917,14 +918,6 @@ export const ItineraryBuilderPage: React.FC = () => {
           </div>
           <div className="row g-3">
             <div className="col-md-3">
-              <label className="form-label small fw-medium">Start Date</label>
-              <CustomDatePicker value={form.start_date || ""} onChange={(val) => handleDateChange("start_date", val)} />
-            </div>
-            <div className="col-md-3">
-              <label className="form-label small fw-medium">End Date</label>
-              <CustomDatePicker value={form.end_date || ""} min={form.start_date || undefined} onChange={(val) => handleDateChange("end_date", val)} />
-            </div>
-            <div className="col-md-3">
               <label className="form-label small fw-medium">Itinerary Code</label>
               <input
                 className="form-control form-control-sm"
@@ -955,7 +948,39 @@ export const ItineraryBuilderPage: React.FC = () => {
                 min={0}
                 className="form-control form-control-sm"
                 value={form.number_of_nights}
-                onChange={(e) => setForm({ ...form, number_of_nights: Number(e.target.value) })}
+                onChange={(e) => {
+                  const n = Math.max(0, Number(e.target.value) || 0);
+                  const d = n + 1;
+                  const day0 = form.days.find((x) => x.day_number === 0);
+                  const regular = form.days.filter((x) => x.day_number > 0);
+                  const nextRegular = Array.from({ length: Math.min(d, 30) }, (_, i) =>
+                    regular[i]
+                      ? { ...regular[i], day_number: i + 1 }
+                      : {
+                          day_number: i + 1,
+                          date: "",
+                          title: i === d - 1 && d > 1 ? "Departure" : `Day ${i + 1}`,
+                          starting_location: "",
+                          pickup_details: "",
+                          transfer_details: "",
+                          activities_summary: "",
+                          breakfast_details: "",
+                          lunch_details: "",
+                          dinner_details: "",
+                          hotel_checkin: "",
+                          hotel_checkout: "",
+                          night_stay: "",
+                          notes: "",
+                          places: [],
+                        }
+                  );
+                  setForm({
+                    ...form,
+                    number_of_nights: n,
+                    number_of_days: d,
+                    days: day0 ? [day0, ...nextRegular] : nextRegular,
+                  });
+                }}
               />
             </div>
             <div className="col-md-2">
@@ -965,7 +990,39 @@ export const ItineraryBuilderPage: React.FC = () => {
                 min={1}
                 className="form-control form-control-sm"
                 value={form.number_of_days}
-                onChange={(e) => setForm({ ...form, number_of_days: Number(e.target.value) })}
+                onChange={(e) => {
+                  const d = Math.max(1, Number(e.target.value) || 1);
+                  const n = Math.max(0, d - 1);
+                  const day0 = form.days.find((x) => x.day_number === 0);
+                  const regular = form.days.filter((x) => x.day_number > 0);
+                  const nextRegular = Array.from({ length: Math.min(d, 30) }, (_, i) =>
+                    regular[i]
+                      ? { ...regular[i], day_number: i + 1 }
+                      : {
+                          day_number: i + 1,
+                          date: "",
+                          title: i === d - 1 && d > 1 ? "Departure" : `Day ${i + 1}`,
+                          starting_location: "",
+                          pickup_details: "",
+                          transfer_details: "",
+                          activities_summary: "",
+                          breakfast_details: "",
+                          lunch_details: "",
+                          dinner_details: "",
+                          hotel_checkin: "",
+                          hotel_checkout: "",
+                          night_stay: "",
+                          notes: "",
+                          places: [],
+                        }
+                  );
+                  setForm({
+                    ...form,
+                    number_of_days: d,
+                    number_of_nights: n,
+                    days: day0 ? [day0, ...nextRegular] : nextRegular,
+                  });
+                }}
               />
             </div>
             <div className="col-md-2">
