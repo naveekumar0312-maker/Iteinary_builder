@@ -22,7 +22,7 @@ export const CustomerItineraryView: React.FC<Props> = ({
   onDownloadPDF,
   downloadingPdf,
 }) => {
-  const [pdfPages, setPdfPages] = React.useState<"auto" | "1" | "2" | "3">("auto");
+  const [pdfPages, _setPdfPages] = React.useState<"auto" | "1" | "2" | "3">("auto");
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const { company, trip, days, hotels, vehicles, tariff } = data;
 
