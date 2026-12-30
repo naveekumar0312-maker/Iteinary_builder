@@ -4127,11 +4127,11 @@ export const ItineraryBuilderPage: React.FC = () => {
                   <i className="bi bi-file-earmark-pdf text-danger me-2" />
                   PDF Preview ({pdfPages === "auto" ? "Auto Pages" : `${pdfPages} Page`})
                 </h6>
-                <div className="d-flex gap-2 ms-auto">
+                <div className="d-flex align-items-center gap-2 ms-auto">
                   <button type="button" className="btn btn-navy btn-sm" onClick={handleDownloadPDF}>
                     <i className="bi bi-download me-1" /> Download PDF
                   </button>
-                  <button type="button" className="btn-close" onClick={closePdfPreview} />
+                  <button type="button" className="btn-close m-0" onClick={closePdfPreview} />
                 </div>
               </div>
               <div className="modal-body p-0 flex-grow-1">
