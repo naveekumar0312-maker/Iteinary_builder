@@ -1786,7 +1786,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                                       const curSummary = (day.activities_summary || "").trimEnd();
                                       let nextSummary = curSummary;
                                       if (fmt === "keypoints") {
-                                        if (exists) {
+                                        if (isAdded) {
                                           const escaped = p.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
                                           const lines = curSummary
                                             .split("\n")
