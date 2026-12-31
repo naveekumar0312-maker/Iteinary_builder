@@ -268,21 +268,27 @@
               <span class="day-hdr-right">Meals: {{ day.meals_summary|default:"As per plan" }}</span>
             </div>
             <div class="day-body">
-              {% if day.activities_summary %}
               <ul class="day-list">
-                {% for line in day.activities_summary.splitlines %}
-                  {% if line.strip %}
-                    <li>
-                      {% if line.strip|slice:":1" == ">" %}
-                        <span class="sub-item">&#9642; {{ line.strip|slice:"1:" }}</span>
-                      {% else %}
-                        &bull; {{ line.strip|cut:"• " }}
-                      {% endif %}
-                    </li>
-                  {% endif %}
-                {% endfor %}
+                {% if day.activities_summary %}
+                  {% for line in day.activities_summary.splitlines %}
+                    {% if line.strip %}
+                      <li>
+                        {% if line.strip|slice:":1" == ">" %}
+                          <span class="sub-item"><span style="color:#ec4899; margin-right:6px;">&#9642;</span>{{ line.strip|slice:"1:" }}</span>
+                        {% else %}
+                          <span style="color:#ec4899; margin-right:6px;">&bull;</span>{{ line.strip|cut:"• " }}
+                        {% endif %}
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+                {% if day.places and "Places to Visit" not in day.activities_summary %}
+                  <li><span style="color:#ec4899; margin-right:6px;">&bull;</span><strong>Sightseeing Places:</strong></li>
+                  {% for p in day.places %}
+                    <li><span class="sub-item"><span style="color:#ec4899; margin-right:6px;">&#9642;</span>{{ p.name }}</span></li>
+                  {% endfor %}
+                {% endif %}
               </ul>
-              {% endif %}
             </div>
           </div>
           {% endfor %}
