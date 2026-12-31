@@ -390,7 +390,7 @@
             </thead>
             <tbody>
               {% for rule in data.cancellation_rules %}
-                <tr><td>{{ rule.days_before }}</td><td style="font-weight:700;">{{ rule.charge_percentage }}</td></tr>
+                <tr><td>{{ rule.days_prior|default:rule.title|default:rule.content }}</td><td style="font-weight:700;">{{ rule.charge_percentage }}</td></tr>
               {% empty %}
                 <tr><td>10 Days Before Departure</td><td style="font-weight:700;">25% of Gross Tour Cost</td></tr>
                 <tr><td>05 Days Before Departure</td><td style="font-weight:700;">50% of Gross Tour Cost</td></tr>
