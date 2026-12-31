@@ -299,6 +299,7 @@ def build_public_snapshot(itinerary, company_setting, request=None) -> dict:
             "travel_type": itinerary.travel_type,
             "special_requirements": itinerary.special_requirements,
             "welcome_message": itinerary.welcome_message,
+            "follow_up_employee_name": itinerary.followup_employee.name if itinerary.followup_employee else "",
         },
         "days": days_data,
         "hotels": hotels_data,
