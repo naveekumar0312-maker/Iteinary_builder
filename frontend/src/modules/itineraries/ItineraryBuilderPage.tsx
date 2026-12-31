@@ -170,6 +170,8 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [destDropdownOpen, setDestDropdownOpen] = useState(false);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
   const [customServiceInput, setCustomServiceInput] = useState("");
+  const [complimentDropdownOpen, setComplimentDropdownOpen] = useState(false);
+  const [customComplimentInput, setCustomComplimentInput] = useState("");
   const [destSearch, setDestSearch] = useState("");
   const DEFAULT_CHIPS = [
     { label: "+ Departure from", text: "> Departure from Coimbatore — Begin your exciting journey!" },
@@ -3753,9 +3755,94 @@ export const ItineraryBuilderPage: React.FC = () => {
                 );
               })()}
             </div>
-            <div className="col-md-4">
+            <div className="col-md-4 position-relative">
               <label className="form-label small fw-medium">Compliment Services</label>
-              <input className="form-control form-control-sm" placeholder="e.g. Photography" value={(form.cost as any).compliment_services || ""} onChange={(e) => setForm({ ...form, cost: { ...form.cost, compliment_services: e.target.value } as any })} />
+              {(() => {
+                const complimentOptions = [
+                  "Photography",
+                  "Snacks",
+                  "Welcome Drink",
+                  "Campfire",
+                  "DJ Music",
+                  "Cake / Celebration",
+                  "Water Bottles",
+                ];
+                const selectedCompliments = ((form.cost as any).compliment_services || "")
+                  .split(",")
+                  .map((s: string) => s.trim())
+                  .filter(Boolean);
+                return (
+                  <>
+                    <button
+                      type="button"
+                      className="form-select form-select-sm text-start text-truncate"
+                      onClick={() => setComplimentDropdownOpen((o) => !o)}
+                    >
+                      {selectedCompliments.length > 0 ? selectedCompliments.join(", ") : "Select Compliment Services"}
+                    </button>
+                    {complimentDropdownOpen && (
+                      <>
+                        <div
+                          onClick={() => setComplimentDropdownOpen(false)}
+                          style={{ position: "fixed", inset: 0, zIndex: 1040 }}
+                        />
+                        <div
+                          className="position-absolute start-0 end-0 bg-white border rounded-3 shadow p-2 mt-1"
+                          style={{ zIndex: 1050, minWidth: 240 }}
+                        >
+                          <div className="d-flex flex-column gap-1" style={{ maxHeight: 200, overflowY: "auto" }}>
+                            {complimentOptions.map((cmp) => {
+                              const isChecked = selectedCompliments.some((s: string) => s.toLowerCase() === cmp.toLowerCase());
+                              return (
+                                <label
+                                  key={cmp}
+                                  className="d-flex align-items-center gap-2 px-2 py-1 rounded-2"
+                                  style={{ cursor: "pointer", fontSize: "0.85rem", backgroundColor: isChecked ? "#eff6ff" : "transparent" }}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={isChecked}
+                                    onChange={() => {
+                                      const next = isChecked
+                                        ? selectedCompliments.filter((s: string) => s.toLowerCase() !== cmp.toLowerCase())
+                                        : [...selectedCompliments, cmp];
+                                      setForm({ ...form, cost: { ...form.cost, compliment_services: next.join(", ") } as any });
+                                    }}
+                                  />
+                                  <span>{cmp}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                          <div className="d-flex gap-1 mt-2 pt-2 border-top">
+                            <input
+                              type="text"
+                              className="form-control form-control-sm"
+                              placeholder="Type custom compliment..."
+                              value={customComplimentInput}
+                              onChange={(e) => setCustomComplimentInput(e.target.value)}
+                            />
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-navy"
+                              onClick={() => {
+                                const val = customComplimentInput.trim();
+                                if (!val) return;
+                                if (!selectedCompliments.some((s: string) => s.toLowerCase() === val.toLowerCase())) {
+                                  setForm({ ...form, cost: { ...form.cost, compliment_services: [...selectedCompliments, val].join(", ") } as any });
+                                }
+                                setCustomComplimentInput("");
+                              }}
+                            >
+                              Add
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </>
+                );
+              })()}
             </div>
             <div className="col-md-4">
               <label className="form-label small fw-medium">Additional Activities</label>
