@@ -1793,27 +1793,27 @@ export const ItineraryBuilderPage: React.FC = () => {
                                             .filter((ln: string) => !new RegExp(`^[•>]\\s*${escaped}\\s*$`).test(ln.trim()));
                                           if (nextPlaces.length === 0) {
                                             nextSummary = lines
-                                              .filter((ln: string) => !/^[•>]\s*Places to Visit:\s*$/.test(ln.trim()))
+                                              .filter((ln: string) => !/^[•>]\s*(Places to Visit|Sightseeing Starts From):\s*$/i.test(ln.trim()))
                                               .join("\n")
                                               .trim();
                                           } else {
                                             nextSummary = lines.join("\n").trim();
                                           }
                                         } else {
-                                          const hasHeader = /^[•>]\s*Places to Visit:\s*$/m.test(curSummary);
+                                          const hasHeader = /^[•>]\s*(Places to Visit|Sightseeing Starts From):\s*$/im.test(curSummary);
                                           const addition = hasHeader
                                             ? `> ${p.name}`
-                                            : `> Places to Visit:\n> ${p.name}`;
+                                            : `> Sightseeing Starts From:\n> ${p.name}`;
                                           nextSummary = curSummary ? `${curSummary}\n${addition}` : addition;
                                         }
                                       } else {
                                         const raw = curSummary
-                                          .replace(/\s*Places to Visit:[^.\n]*\.?/g, "")
+                                          .replace(/\s*(Places to Visit|Sightseeing Starts From):[^.\n]*\.?/gi, "")
                                           .trim();
                                         nextSummary = raw;
                                         if (nextPlaces.length > 0) {
                                           const placeNames = nextPlaces.map((np: any) => np.name).join(", ");
-                                          const placesLine = `Places to Visit: ${placeNames}.`;
+                                          const placesLine = `Sightseeing Starts From: ${placeNames}.`;
                                           nextSummary = raw
                                             ? /[.!?]$/.test(raw)
                                               ? `${raw} ${placesLine}`
