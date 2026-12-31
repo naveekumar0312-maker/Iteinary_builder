@@ -118,7 +118,17 @@ class Itinerary(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.itinerary_code:
-            self.itinerary_code = f"ITN-{uuid.uuid4().hex[:8].upper()}"
+            from django.utils import timezone
+            now = timezone.localtime(timezone.now())
+            prefix = f"NAJ{now:%m%Y}_"
+            existing = Itinerary.objects.filter(itinerary_code__startswith=prefix).values_list("itinerary_code", flat=True)
+            max_seq = 0
+            for code in existing:
+                try:
+                    max_seq = max(max_seq, int(code.split("_")[-1]))
+                except (ValueError, IndexError):
+                    pass
+            self.itinerary_code = f"{prefix}{max_seq + 1:03d}"
         super().save(*args, **kwargs)
 
     def __str__(self):

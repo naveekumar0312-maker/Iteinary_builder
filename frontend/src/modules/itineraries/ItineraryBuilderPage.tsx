@@ -207,9 +207,19 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [nextCodeNum, setNextCodeNum] = useState<number>(1);
   useEffect(() => {
     if (!id) {
-      api.get("/itineraries/", { params: { page_size: 1 } }).then((res) => {
-        const cnt = Number(res.data?.count || 0);
-        setNextCodeNum(cnt + 1);
+      const now = new Date();
+      const prefix = `NAJ${String(now.getMonth() + 1).padStart(2, "0")}${now.getFullYear()}_`;
+      api.get("/itineraries/", { params: { search: prefix, page_size: 100 } }).then((res) => {
+        const list = res.data?.results || res.data || [];
+        let maxSeq = 0;
+        for (const item of list) {
+          const code = String(item.itinerary_code || "");
+          if (code.startsWith(prefix)) {
+            const n = parseInt(code.split("_").pop() || "0", 10);
+            if (!isNaN(n)) maxSeq = Math.max(maxSeq, n);
+          }
+        }
+        setNextCodeNum(maxSeq + 1);
       }).catch(() => {});
     }
   }, [id]);
@@ -982,7 +992,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                     const now = new Date();
                     const mm = String(now.getMonth() + 1).padStart(2, "0");
                     const yyyy = now.getFullYear();
-                    return `AHS${mm}${yyyy}_${String(nextCodeNum).padStart(2, "0")}`;
+                    return `NAJ${mm}${yyyy}_${String(nextCodeNum).padStart(3, "0")}`;
                   })()
                 }
               />
