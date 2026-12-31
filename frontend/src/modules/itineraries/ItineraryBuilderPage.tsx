@@ -169,6 +169,41 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [step, setStep] = useState(0);
   const [destDropdownOpen, setDestDropdownOpen] = useState(false);
   const [destSearch, setDestSearch] = useState("");
+  const isSuperAdmin = hasRole("SUPER_ADMIN");
+  const DEFAULT_CHIPS = [
+    { label: "+ Departure from", text: "> Departure from Coimbatore — Begin your exciting journey!" },
+    { label: "+ Arrival at", text: "> Arrival at Destination — Warm welcome!" },
+    { label: "+ Night Stay", text: "> Dinner & Night Stay at Hotel — Relax and recharge for tomorrow's adventure." },
+    { label: "+ Breakfast", text: "> Breakfast — Start your day with a fresh and delicious morning meal." },
+    { label: "+ Lunch", text: "> Lunch — Enjoy a refreshing midday meal before continuing the tour." },
+    { label: "+ Dinner", text: "> Dinner — Relish a delightful evening meal to wrap up the day." },
+    { label: "+ Campfire", text: "> Campfire — Enjoy a warm evening campfire with music & fun." },
+    { label: "+ Jeep Safari", text: "> Jeep Safari — Thrilling off-road sightseeing adventure." },
+    { label: "+ DJ Music", text: "> DJ Music — Fun-filled evening DJ & dance session." },
+    { label: "+ Boating", text: "> Boating — Scenic backwater / lake boating experience." },
+    { label: "+ Refreshment", text: "> Refreshment — Quick tea, coffee & snacks break." },
+    { label: "+ Check in", text: "> Check in Hotel — Smooth check-in and fresh-up." },
+    { label: "+ Check out", text: "> Check out Hotel — Pack up and get ready for the next leg." },
+    { label: "+ Transfer to", text: "> Transfer to " },
+    { label: "+ Departure to", text: "> Departure to Coimbatore — Return journey with sweet memories!" },
+    { label: "+ Full Day Train Travel", text: "> Full Day Train Travel — Scenic daylong train journey." },
+  ];
+  const [scheduleChips, setScheduleChips] = useState<{ label: string; text: string }[]>(() => {
+    try {
+      const saved = localStorage.getItem("neo_custom_schedule_chips");
+      return saved ? JSON.parse(saved) : DEFAULT_CHIPS;
+    } catch {
+      return DEFAULT_CHIPS;
+    }
+  });
+  const [showChipModal, setShowChipModal] = useState(false);
+  const [editingChipIdx, setEditingChipIdx] = useState<number | null>(null);
+  const [chipLabel, setChipLabel] = useState("");
+  const [chipText, setChipText] = useState("");
+  const [showPlaceModal, setShowPlaceModal] = useState(false);
+  const [newPlaceDestId, setNewPlaceDestId] = useState<number | "">("");
+  const [newPlaceName, setNewPlaceName] = useState("");
+  const [savingPlace, setSavingPlace] = useState(false);
   const showTimingMode = false;
   const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 0: true });
   const [sbOpen, setSbOpen] = useState<{ dayIdx: number; mode: 1 | 2 | 3 } | null>(null);
@@ -1743,6 +1778,23 @@ export const ItineraryBuilderPage: React.FC = () => {
                                   </button>
                                 );
                               })}
+                              {isSuperAdmin && (
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline-success py-1 px-2"
+                                  style={{ fontSize: "0.75rem" }}
+                                  onClick={() => {
+                                    const matchedDest = destinations.find((d) =>
+                                      selectedLocs.some((loc) => d.name.toLowerCase() === loc.toLowerCase())
+                                    );
+                                    setNewPlaceDestId(matchedDest ? matchedDest.id : destinations[0]?.id || "");
+                                    setNewPlaceName("");
+                                    setShowPlaceModal(true);
+                                  }}
+                                >
+                                  + Add Place
+                                </button>
+                              )}
                             </div>
                           </div>
                         )}
@@ -2506,49 +2558,64 @@ export const ItineraryBuilderPage: React.FC = () => {
                 <div className={day.title === "Return Transit" ? "d-none" : "col-12"}>
                   <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <label className="form-label small fw-medium mb-0">Day Schedule / Bullet Points</label>
-                    <div className="d-flex flex-wrap gap-1">
-                      {[
-                        { label: "+ Departure from", text: "> Departure from Coimbatore — Begin your exciting journey!" },
-                        { label: "+ Arrival at", text: "> Arrival at Destination — Warm welcome!" },
-                        { label: "+ Night Stay", text: "> Dinner & Night Stay at Hotel — Relax and recharge for tomorrow's adventure." },
-                        { label: "+ Breakfast", text: "> Breakfast — Start your day with a fresh and delicious morning meal." },
-                        { label: "+ Lunch", text: "> Lunch — Enjoy a refreshing midday meal before continuing the tour." },
-                        { label: "+ Dinner", text: "> Dinner — Relish a delightful evening meal to wrap up the day." },
-                        { label: "+ Campfire", text: "> Campfire — Enjoy a warm evening campfire with music & fun." },
-                        { label: "+ Jeep Safari", text: "> Jeep Safari — Thrilling off-road sightseeing adventure." },
-                        { label: "+ DJ Music", text: "> DJ Music — Fun-filled evening DJ & dance session." },
-                        { label: "+ Boating", text: "> Boating — Scenic backwater / lake boating experience." },
-                        { label: "+ Refreshment", text: "> Refreshment — Quick tea, coffee & snacks break." },
-                        { label: "+ Check in", text: "> Check in Hotel — Smooth check-in and fresh-up." },
-                        { label: "+ Check out", text: "> Check out Hotel — Pack up and get ready for the next leg." },
-                        { label: "+ Transfer to", text: "> Transfer to " },
-                        { label: "+ Departure to", text: "> Departure to Coimbatore — Return journey with sweet memories!" },
-                        { label: "+ Full Day Train Travel", text: "> Full Day Train Travel — Scenic daylong train journey." },
-                      ].map((chip) => (
+                    <div className="d-flex flex-wrap gap-1 align-items-center">
+                      {scheduleChips.map((chip, cIdx) => (
+                        <div key={chip.label + cIdx} className="d-inline-flex align-items-center">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-primary py-0 px-2"
+                            style={{ fontSize: "0.73rem" }}
+                            onClick={() => {
+                              const cur = (day.activities_summary || "").trimEnd();
+                              const isParagraph = (dayPlanFormat[dIdx] ?? "keypoints") === "paragraph";
+                              if (isParagraph) {
+                                const cleanText = chip.text.replace(/^[•>]\s*/, "");
+                                const next = cur
+                                  ? /[.!?\s]$/.test(cur)
+                                    ? `${cur} ${cleanText}`
+                                    : `${cur}. ${cleanText}`
+                                  : cleanText;
+                                updateDay(dIdx, { activities_summary: next });
+                              } else {
+                                updateDay(dIdx, { activities_summary: cur ? `${cur}\n${chip.text}` : chip.text });
+                              }
+                            }}
+                          >
+                            {chip.label}
+                          </button>
+                          {isSuperAdmin && (
+                            <button
+                              type="button"
+                              className="btn btn-link btn-sm p-0 ms-1 text-muted"
+                              style={{ fontSize: "0.7rem" }}
+                              title="Edit chip"
+                              onClick={() => {
+                                setEditingChipIdx(cIdx);
+                                setChipLabel(chip.label);
+                                setChipText(chip.text);
+                                setShowChipModal(true);
+                              }}
+                            >
+                              <i className="bi bi-pencil" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                      {isSuperAdmin && (
                         <button
-                          key={chip.label}
                           type="button"
-                          className="btn btn-sm btn-outline-primary py-0 px-2"
+                          className="btn btn-sm btn-outline-success py-0 px-2"
                           style={{ fontSize: "0.73rem" }}
                           onClick={() => {
-                            const cur = (day.activities_summary || "").trimEnd();
-                            const isParagraph = (dayPlanFormat[dIdx] ?? "keypoints") === "paragraph";
-                            if (isParagraph) {
-                              const cleanText = chip.text.replace(/^[•>]\s*/, "");
-                              const next = cur
-                                ? /[.!?\s]$/.test(cur)
-                                  ? `${cur} ${cleanText}`
-                                  : `${cur}. ${cleanText}`
-                                : cleanText;
-                              updateDay(dIdx, { activities_summary: next });
-                            } else {
-                              updateDay(dIdx, { activities_summary: cur ? `${cur}\n${chip.text}` : chip.text });
-                            }
+                            setEditingChipIdx(null);
+                            setChipLabel("+ ");
+                            setChipText("> ");
+                            setShowChipModal(true);
                           }}
                         >
-                          {chip.label}
+                          <i className="bi bi-plus-lg" />
                         </button>
-                      ))}
+                      )}
                     </div>
                     <div className="d-flex gap-2">
                       {showTimingMode && (
@@ -4126,6 +4193,108 @@ export const ItineraryBuilderPage: React.FC = () => {
           </button>
         )}
       </div>
+      {showChipModal && (
+        <div className="modal d-block" style={{ backgroundColor: "rgba(15,23,42,0.5)", zIndex: 1060 }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h6 className="modal-title fw-bold text-navy">
+                  {editingChipIdx !== null ? "Edit Quick-Insert Chip" : "Add Quick-Insert Chip"}
+                </h6>
+                <button type="button" className="btn-close" onClick={() => setShowChipModal(false)} />
+              </div>
+              <div className="modal-body">
+                <div className="mb-3">
+                  <label className="form-label small fw-medium">Button Label</label>
+                  <input className="form-control form-control-sm" value={chipLabel} onChange={(e) => setChipLabel(e.target.value)} placeholder="e.g. + Sightseeing" />
+                </div>
+                <div>
+                  <label className="form-label small fw-medium">Inserted Text</label>
+                  <textarea rows={3} className="form-control form-control-sm" value={chipText} onChange={(e) => setChipText(e.target.value)} placeholder="e.g. > Sightseeing — Explore local attractions." />
+                </div>
+              </div>
+              <div className="modal-footer">
+                {editingChipIdx !== null && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-danger btn-sm me-auto"
+                    onClick={() => {
+                      const next = scheduleChips.filter((_, idx) => idx !== editingChipIdx);
+                      setScheduleChips(next);
+                      localStorage.setItem("neo_custom_schedule_chips", JSON.stringify(next));
+                      setShowChipModal(false);
+                    }}
+                  >
+                    Delete
+                  </button>
+                )}
+                <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setShowChipModal(false)}>Cancel</button>
+                <button
+                  type="button"
+                  className="btn btn-navy btn-sm"
+                  onClick={() => {
+                    if (!chipLabel.trim() || !chipText.trim()) return;
+                    const next = editingChipIdx !== null
+                      ? scheduleChips.map((c, idx) => (idx === editingChipIdx ? { label: chipLabel.trim(), text: chipText } : c))
+                      : [...scheduleChips, { label: chipLabel.trim(), text: chipText }];
+                    setScheduleChips(next);
+                    localStorage.setItem("neo_custom_schedule_chips", JSON.stringify(next));
+                    setShowChipModal(false);
+                  }}
+                >
+                  Save
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {showPlaceModal && (
+        <div className="modal d-block" style={{ backgroundColor: "rgba(15,23,42,0.5)", zIndex: 1060 }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h6 className="modal-title fw-bold text-navy">Add Sightseeing Place</h6>
+                <button type="button" className="btn-close" onClick={() => setShowPlaceModal(false)} />
+              </div>
+              <div className="modal-body">
+                <div className="mb-3">
+                  <label className="form-label small fw-medium">Destination</label>
+                  <select className="form-select form-select-sm" value={newPlaceDestId} onChange={(e) => setNewPlaceDestId(Number(e.target.value))}>
+                    {destinations.map((d) => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="form-label small fw-medium">Place Name</label>
+                  <input className="form-control form-control-sm" value={newPlaceName} onChange={(e) => setNewPlaceName(e.target.value)} placeholder="e.g. Echo Point" autoFocus />
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setShowPlaceModal(false)}>Cancel</button>
+                <button
+                  type="button"
+                  className="btn btn-navy btn-sm"
+                  disabled={savingPlace || !newPlaceName.trim() || !newPlaceDestId}
+                  onClick={async () => {
+                    setSavingPlace(true);
+                    try {
+                      const res = await api.post("/master/tourist-places/", { destination: newPlaceDestId, name: newPlaceName.trim(), is_active: true });
+                      setTouristPlaces((prev) => [...prev, res.data]);
+                      setShowPlaceModal(false);
+                    } finally {
+                      setSavingPlace(false);
+                    }
+                  }}
+                >
+                  {savingPlace ? "Saving..." : "Save Place"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {showCoverPosModal && (
         <div
           className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
