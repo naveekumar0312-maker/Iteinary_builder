@@ -169,7 +169,6 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [step, setStep] = useState(0);
   const [destDropdownOpen, setDestDropdownOpen] = useState(false);
   const [destSearch, setDestSearch] = useState("");
-  const isSuperAdmin = hasRole("SUPER_ADMIN");
   const DEFAULT_CHIPS = [
     { label: "+ Departure from", text: "> Departure from Coimbatore — Begin your exciting journey!" },
     { label: "+ Arrival at", text: "> Arrival at Destination — Warm welcome!" },
@@ -1778,7 +1777,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                                   </button>
                                 );
                               })}
-                              {isSuperAdmin && (
+                              {canOverridePrice && (
                                 <button
                                   type="button"
                                   className="btn btn-sm btn-outline-success py-1 px-2"
@@ -2583,7 +2582,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                           >
                             {chip.label}
                           </button>
-                          {isSuperAdmin && (
+                          {canOverridePrice && (
                             <button
                               type="button"
                               className="btn btn-link btn-sm p-0 ms-1 text-muted"
@@ -2601,7 +2600,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                           )}
                         </div>
                       ))}
-                      {isSuperAdmin && (
+                      {canOverridePrice && (
                         <button
                           type="button"
                           className="btn btn-sm btn-outline-success py-0 px-2"
