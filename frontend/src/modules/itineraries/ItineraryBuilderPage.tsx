@@ -3509,7 +3509,60 @@ export const ItineraryBuilderPage: React.FC = () => {
             </div>
             <div className="col-md-4">
               <label className="form-label small fw-medium">Rooms Sharing</label>
-              <input className="form-control form-control-sm" placeholder="e.g. 04 Sharing Basis (Non-A/C)" value={form.cost.accommodation_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, accommodation_label: e.target.value } })} />
+              <CustomSelect
+                value={
+                  [
+                    "02 Sharing Basis (A/C)",
+                    "02 Sharing Basis (Non-A/C)",
+                    "03 Sharing Basis (A/C)",
+                    "03 Sharing Basis (Non-A/C)",
+                    "04 Sharing Basis (A/C)",
+                    "04 Sharing Basis (Non-A/C)",
+                    "05 Sharing Basis (Non-A/C)",
+                    "06 Sharing Basis (Non-A/C)",
+                    "Couple / Double Sharing (A/C)",
+                  ].includes(form.cost.accommodation_label || "")
+                    ? form.cost.accommodation_label
+                    : "__custom__"
+                }
+                options={[
+                  { value: "02 Sharing Basis (A/C)", label: "02 Sharing Basis (A/C)" },
+                  { value: "02 Sharing Basis (Non-A/C)", label: "02 Sharing Basis (Non-A/C)" },
+                  { value: "03 Sharing Basis (A/C)", label: "03 Sharing Basis (A/C)" },
+                  { value: "03 Sharing Basis (Non-A/C)", label: "03 Sharing Basis (Non-A/C)" },
+                  { value: "04 Sharing Basis (A/C)", label: "04 Sharing Basis (A/C)" },
+                  { value: "04 Sharing Basis (Non-A/C)", label: "04 Sharing Basis (Non-A/C)" },
+                  { value: "05 Sharing Basis (Non-A/C)", label: "05 Sharing Basis (Non-A/C)" },
+                  { value: "06 Sharing Basis (Non-A/C)", label: "06 Sharing Basis (Non-A/C)" },
+                  { value: "Couple / Double Sharing (A/C)", label: "Couple / Double Sharing (A/C)" },
+                  { value: "__custom__", label: "Custom..." },
+                ]}
+                onChange={(val) => {
+                  if (val === "__custom__") {
+                    setForm({ ...form, cost: { ...form.cost, accommodation_label: "" } });
+                  } else {
+                    setForm({ ...form, cost: { ...form.cost, accommodation_label: String(val) } });
+                  }
+                }}
+              />
+              {![
+                "02 Sharing Basis (A/C)",
+                "02 Sharing Basis (Non-A/C)",
+                "03 Sharing Basis (A/C)",
+                "03 Sharing Basis (Non-A/C)",
+                "04 Sharing Basis (A/C)",
+                "04 Sharing Basis (Non-A/C)",
+                "05 Sharing Basis (Non-A/C)",
+                "06 Sharing Basis (Non-A/C)",
+                "Couple / Double Sharing (A/C)",
+              ].includes(form.cost.accommodation_label || "") && (
+                <input
+                  className="form-control form-control-sm mt-1"
+                  placeholder="Enter custom sharing basis..."
+                  value={form.cost.accommodation_label || ""}
+                  onChange={(e) => setForm({ ...form, cost: { ...form.cost, accommodation_label: e.target.value } })}
+                />
+              )}
             </div>
             <div className="col-md-4">
               <label className="form-label small fw-medium">Food Included</label>
