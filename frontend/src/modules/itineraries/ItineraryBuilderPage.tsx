@@ -3563,7 +3563,7 @@ export const ItineraryBuilderPage: React.FC = () => {
               <input type="number" className="form-control form-control-sm" value={form.cost.gst_percentage} onChange={(e) => setForm({ ...form, cost: { ...form.cost, gst_percentage: e.target.value } })} />
             </div>
 
-            <div className="col-12 mt-2">
+            <div className="col-12 mt-2 d-none">
               <details className="border rounded-3 p-2 bg-light">
                 <summary className="small fw-semibold text-muted" style={{ cursor: "pointer" }}>
                   Internal Costing &amp; Settings (Hotel / Transport / Profit / GST)
