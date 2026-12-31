@@ -310,6 +310,7 @@ def build_public_snapshot(itinerary, company_setting, request=None) -> dict:
             "transportation_label": cost.transportation_label if cost else "",
             "food_label": cost.food_label if cost else "",
             "additional_activities_label": cost.additional_activities_label if cost else "Nil",
+            "override_reason": cost.override_reason if cost else "",
             "accommodation_cost": str(cost.accommodation_cost) if cost else "0.00",
             "transportation_cost": str(cost.transportation_cost) if cost else "0.00",
             "food_cost": str(cost.food_cost) if cost else "0.00",
