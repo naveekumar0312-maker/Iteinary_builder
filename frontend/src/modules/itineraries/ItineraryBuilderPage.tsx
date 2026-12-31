@@ -167,6 +167,8 @@ export const ItineraryBuilderPage: React.FC = () => {
   const canOverridePrice = user?.can_override_price || false;
 
   const [step, setStep] = useState(0);
+  const [destDropdownOpen, setDestDropdownOpen] = useState(false);
+  const [destSearch, setDestSearch] = useState("");
   const showTimingMode = false;
   const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 0: true });
   const [sbOpen, setSbOpen] = useState<{ dayIdx: number; mode: 1 | 2 | 3 } | null>(null);
@@ -935,20 +937,113 @@ export const ItineraryBuilderPage: React.FC = () => {
                 onChange={(e) => setForm({ ...form, itinerary_code: e.target.value, package_code: e.target.value } as any)}
               />
             </div>
-            <div className="col-md-6">
+            <div className="col-md-6 position-relative">
               <label className="form-label small fw-medium">Destination</label>
-              <input
-                className="form-control form-control-sm"
-                placeholder="e.g. Vagamon - Alleppey - Cochin"
-                value={form.destination_name}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    destination_name: e.target.value,
-                    title: form.title || e.target.value,
-                  })
-                }
-              />
+              {(() => {
+                const selectedNames = (form.destination_name || "")
+                  .split(/\s*[-–,]\s*/)
+                  .map((s) => s.trim())
+                  .filter(Boolean);
+                const filteredDests = destinations.filter((d) =>
+                  d.name.toLowerCase().includes(destSearch.trim().toLowerCase())
+                );
+                return (
+                  <>
+                    <button
+                      type="button"
+                      className="form-select form-select-sm text-start text-truncate"
+                      onClick={() => setDestDropdownOpen((o) => !o)}
+                    >
+                      {selectedNames.length > 0 ? selectedNames.join(" - ") : "Select Destinations"}
+                    </button>
+                    {destDropdownOpen && (
+                      <div
+                        className="position-absolute start-0 end-0 bg-white border rounded-3 shadow p-2 mt-1"
+                        style={{ zIndex: 1050, minWidth: 240 }}
+                      >
+                        <input
+                          type="text"
+                          className="form-control form-control-sm mb-2"
+                          placeholder="Search destination..."
+                          value={destSearch}
+                          onChange={(e) => setDestSearch(e.target.value)}
+                          autoFocus
+                        />
+                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 210, overflowY: "auto" }}>
+                          {filteredDests.map((d) => {
+                            const isChecked = selectedNames.some((s) => s.toLowerCase() === d.name.toLowerCase());
+                            return (
+                              <label
+                                key={d.id}
+                                className="d-flex align-items-center gap-2 px-2 py-1 rounded-2"
+                                style={{
+                                  cursor: "pointer",
+                                  fontSize: "0.85rem",
+                                  backgroundColor: isChecked ? "#eff6ff" : "transparent",
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => {
+                                    const nextNames = isChecked
+                                      ? selectedNames.filter((s) => s.toLowerCase() !== d.name.toLowerCase())
+                                      : [...selectedNames, d.name];
+                                    const joined = nextNames.join(" - ");
+                                    const day0 = form.days.find((x) => x.day_number === 0);
+                                    const regular = form.days.filter((x) => x.day_number > 0);
+                                    const targetCount = Math.max(regular.length, nextNames.length, 1);
+                                    const nextRegular = Array.from({ length: targetCount }, (_, i) => {
+                                      const base = regular[i] || {
+                                        day_number: i + 1,
+                                        date: "",
+                                        title: `Day ${i + 1}`,
+                                        starting_location: "",
+                                        pickup_details: "",
+                                        transfer_details: "",
+                                        activities_summary: "",
+                                        breakfast_details: "",
+                                        lunch_details: "",
+                                        dinner_details: "",
+                                        hotel_checkin: "",
+                                        hotel_checkout: "",
+                                        night_stay: "",
+                                        notes: "",
+                                        places: [],
+                                      };
+                                      return nextNames[i] ? { ...base, title: nextNames[i] } : base;
+                                    });
+                                    const nextDays = day0 ? [day0, ...nextRegular] : nextRegular;
+                                    setForm({
+                                      ...form,
+                                      destination_name: joined,
+                                      title: joined || form.title,
+                                      number_of_days: nextRegular.length,
+                                      number_of_nights: Math.max(0, nextRegular.length - 1),
+                                      days: nextDays,
+                                    });
+                                    setDayLocations((prev) => {
+                                      const updated = { ...prev };
+                                      nextDays.forEach((dy, idx) => {
+                                        if (dy.day_number > 0) {
+                                          const rIdx = dy.day_number - 1;
+                                          if (nextNames[rIdx]) updated[idx] = [nextNames[rIdx]];
+                                        }
+                                      });
+                                      return updated;
+                                    });
+                                  }}
+                                />
+                                <span>{d.name}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
             <div className="col-md-2">
               <label className="form-label small fw-medium">Nights</label>
