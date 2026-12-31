@@ -2518,6 +2518,11 @@ export const ItineraryBuilderPage: React.FC = () => {
                         { label: "+ Jeep Safari", text: "> Jeep Safari — Thrilling off-road sightseeing adventure." },
                         { label: "+ DJ Music", text: "> DJ Music — Fun-filled evening DJ & dance session." },
                         { label: "+ Boating", text: "> Boating — Scenic backwater / lake boating experience." },
+                        { label: "+ Refreshment", text: "> Refreshment — Quick tea, coffee & snacks break." },
+                        { label: "+ Check in", text: "> Check in Hotel — Smooth check-in and fresh-up." },
+                        { label: "+ Check out", text: "> Check out Hotel — Pack up and get ready for the next leg." },
+                        { label: "+ Transfer to", text: "> Transfer to " },
+                        { label: "+ Departure to", text: "> Departure to Coimbatore — Return journey with sweet memories!" },
                       ].map((chip) => (
                         <button
                           key={chip.label}
