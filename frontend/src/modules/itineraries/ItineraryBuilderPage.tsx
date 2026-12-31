@@ -227,6 +227,13 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [newPlaceName, setNewPlaceName] = useState("");
   const [savingPlace, setSavingPlace] = useState(false);
   const cursorPosRef = React.useRef<Record<number, { start: number; end: number }>>({});
+  const dayUndoStackRef = React.useRef<Record<number, string[]>>({});
+  const pushDayUndo = (dIdx: number, prevText: string) => {
+    const stack = dayUndoStackRef.current[dIdx] || [];
+    if (stack[stack.length - 1] !== prevText) {
+      dayUndoStackRef.current[dIdx] = [...stack.slice(-29), prevText];
+    }
+  };
   const showTimingMode = false;
   const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 0: true });
   const [sbOpen, setSbOpen] = useState<{ dayIdx: number; mode: 1 | 2 | 3 } | null>(null);
@@ -2593,6 +2600,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                             style={{ fontSize: "0.73rem" }}
                             onClick={() => {
                               const cur = day.activities_summary || "";
+                              pushDayUndo(dIdx, cur);
                               const pos = cursorPosRef.current[dIdx];
                               const isParagraph = (dayPlanFormat[dIdx] ?? "keypoints") === "paragraph";
                               if (pos && pos.start <= cur.length) {
@@ -2688,12 +2696,22 @@ export const ItineraryBuilderPage: React.FC = () => {
                       onSelect={(e) => { cursorPosRef.current[dIdx] = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; }}
                       placeholder={"e.g.\nMorning arrival, hotel check-in, and fresh-up followed by Breakfast.\nSightseeing covering Pine Forest and Green Meadows."}
                       onKeyDown={(e) => {
+                        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+                          const stack = dayUndoStackRef.current[dIdx];
+                          if (stack && stack.length > 0) {
+                            e.preventDefault();
+                            const prevVal = stack.pop()!;
+                            updateDay(dIdx, { activities_summary: prevVal });
+                            return;
+                          }
+                        }
                         if (e.key === "Enter" && (dayPlanFormat[dIdx] ?? "keypoints") === "keypoints") {
                           e.preventDefault();
                           const el = e.currentTarget;
                           const start = el.selectionStart;
                           const end = el.selectionEnd;
                           const val = day.activities_summary || "";
+                          pushDayUndo(dIdx, val);
                           const next = val.slice(0, start) + "\n> " + val.slice(end);
                           updateDay(dIdx, { activities_summary: next });
                           requestAnimationFrame(() => {
