@@ -686,7 +686,7 @@ export const ItineraryBuilderPage: React.FC = () => {
       notes: "",
       places: [],
     };
-    setForm({ ...form, days: [...form.days, newDay], number_of_days: nextNum, number_of_nights: Math.max(0, nextNum - 1) });
+    setForm({ ...form, days: [...form.days, newDay] });
   };
 
   const duplicateDay = (idx: number) => {
@@ -697,7 +697,7 @@ export const ItineraryBuilderPage: React.FC = () => {
       title: `${src.title} (Copy)`,
     };
     const nextDays = [...form.days, copy];
-    setForm({ ...form, days: nextDays, number_of_days: nextDays.length, number_of_nights: Math.max(0, nextDays.length - 1) });
+    setForm({ ...form, days: nextDays });
   };
 
   const removeDay = (idx: number) => {
