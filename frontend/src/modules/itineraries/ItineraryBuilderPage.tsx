@@ -3575,7 +3575,69 @@ export const ItineraryBuilderPage: React.FC = () => {
             </div>
             <div className="col-md-4">
               <label className="form-label small fw-medium">Transportation</label>
-              <input className="form-control form-control-sm" placeholder="e.g. 54 Seater Bus (Non-A/C)" value={form.cost.transportation_label} onChange={(e) => setForm({ ...form, cost: { ...form.cost, transportation_label: e.target.value } })} />
+              <CustomSelect
+                value={
+                  [
+                    "53 Seater Bus (Non-A/C)",
+                    "53 Seater Bus (A/C)",
+                    "49 Seater Bus (A/C)",
+                    "49 Seater Bus (Non-A/C)",
+                    "35 Seater Mini Bus (A/C)",
+                    "21 Seater Coach (A/C)",
+                    "17 Seater Tempo Traveller (A/C)",
+                    "12 Seater Tempo Traveller (A/C)",
+                    "Innova Crysta (A/C)",
+                    "Sedan (A/C)",
+                    "Train + Local Bus / Tempo Traveller",
+                    "Flight + Local Coach (A/C)",
+                  ].includes(form.cost.transportation_label || "")
+                    ? form.cost.transportation_label
+                    : "__custom__"
+                }
+                options={[
+                  { value: "53 Seater Bus (Non-A/C)", label: "53 Seater Bus (Non-A/C)" },
+                  { value: "53 Seater Bus (A/C)", label: "53 Seater Bus (A/C)" },
+                  { value: "49 Seater Bus (A/C)", label: "49 Seater Bus (A/C)" },
+                  { value: "49 Seater Bus (Non-A/C)", label: "49 Seater Bus (Non-A/C)" },
+                  { value: "35 Seater Mini Bus (A/C)", label: "35 Seater Mini Bus (A/C)" },
+                  { value: "21 Seater Coach (A/C)", label: "21 Seater Coach (A/C)" },
+                  { value: "17 Seater Tempo Traveller (A/C)", label: "17 Seater Tempo Traveller (A/C)" },
+                  { value: "12 Seater Tempo Traveller (A/C)", label: "12 Seater Tempo Traveller (A/C)" },
+                  { value: "Innova Crysta (A/C)", label: "Innova Crysta (A/C)" },
+                  { value: "Sedan (A/C)", label: "Sedan (A/C)" },
+                  { value: "Train + Local Bus / Tempo Traveller", label: "Train + Local Bus / Tempo Traveller" },
+                  { value: "Flight + Local Coach (A/C)", label: "Flight + Local Coach (A/C)" },
+                  { value: "__custom__", label: "Custom..." },
+                ]}
+                onChange={(val) => {
+                  if (val === "__custom__") {
+                    setForm({ ...form, cost: { ...form.cost, transportation_label: "" } });
+                  } else {
+                    setForm({ ...form, cost: { ...form.cost, transportation_label: String(val) } });
+                  }
+                }}
+              />
+              {![
+                "53 Seater Bus (Non-A/C)",
+                "53 Seater Bus (A/C)",
+                "49 Seater Bus (A/C)",
+                "49 Seater Bus (Non-A/C)",
+                "35 Seater Mini Bus (A/C)",
+                "21 Seater Coach (A/C)",
+                "17 Seater Tempo Traveller (A/C)",
+                "12 Seater Tempo Traveller (A/C)",
+                "Innova Crysta (A/C)",
+                "Sedan (A/C)",
+                "Train + Local Bus / Tempo Traveller",
+                "Flight + Local Coach (A/C)",
+              ].includes(form.cost.transportation_label || "") && (
+                <input
+                  className="form-control form-control-sm mt-1"
+                  placeholder="Enter custom transportation..."
+                  value={form.cost.transportation_label || ""}
+                  onChange={(e) => setForm({ ...form, cost: { ...form.cost, transportation_label: e.target.value } })}
+                />
+              )}
             </div>
             <div className="col-md-4">
               <label className="form-label small fw-medium">Total Cost (Per Head ₹)</label>
