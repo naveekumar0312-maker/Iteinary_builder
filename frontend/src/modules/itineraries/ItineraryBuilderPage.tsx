@@ -1783,19 +1783,35 @@ export const ItineraryBuilderPage: React.FC = () => {
                                               sort_order: currentPlaces.length,
                                             },
                                           ];
-                                      const raw = (day.activities_summary || "")
-                                        .replace(/\n?[•>]\s*Places to Visit:[\s\S]*$/m, "")
-                                        .replace(/\s*Places to Visit:[^.\n]*\.?/g, "")
-                                        .trim();
-                                      let nextSummary = raw;
-                                      if (nextPlaces.length > 0) {
-                                        if (fmt === "keypoints") {
-                                          const placesBlock = [
-                                            "> Places to Visit:",
-                                            ...nextPlaces.map((np: any) => `> ${np.name}`),
-                                          ].join("\n");
-                                          nextSummary = raw ? `${raw}\n${placesBlock}` : placesBlock;
+                                      const curSummary = (day.activities_summary || "").trimEnd();
+                                      let nextSummary = curSummary;
+                                      if (fmt === "keypoints") {
+                                        if (exists) {
+                                          const escaped = p.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                                          const lines = curSummary
+                                            .split("\n")
+                                            .filter((ln: string) => !new RegExp(`^[•>]\\s*${escaped}\\s*$`).test(ln.trim()));
+                                          if (nextPlaces.length === 0) {
+                                            nextSummary = lines
+                                              .filter((ln: string) => !/^[•>]\s*Places to Visit:\s*$/.test(ln.trim()))
+                                              .join("\n")
+                                              .trim();
+                                          } else {
+                                            nextSummary = lines.join("\n").trim();
+                                          }
                                         } else {
+                                          const hasHeader = /^[•>]\s*Places to Visit:\s*$/m.test(curSummary);
+                                          const addition = hasHeader
+                                            ? `> ${p.name}`
+                                            : `> Places to Visit:\n> ${p.name}`;
+                                          nextSummary = curSummary ? `${curSummary}\n${addition}` : addition;
+                                        }
+                                      } else {
+                                        const raw = curSummary
+                                          .replace(/\s*Places to Visit:[^.\n]*\.?/g, "")
+                                          .trim();
+                                        nextSummary = raw;
+                                        if (nextPlaces.length > 0) {
                                           const placeNames = nextPlaces.map((np: any) => np.name).join(", ");
                                           const placesLine = `Places to Visit: ${placeNames}.`;
                                           nextSummary = raw
