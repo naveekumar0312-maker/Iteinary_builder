@@ -3766,14 +3766,17 @@ export const ItineraryBuilderPage: React.FC = () => {
                   <strong className="small">Package Inclusions</strong>
                   <button type="button" className="btn btn-sm btn-outline-primary py-0" onClick={() => setForm({ ...form, inclusions: [...form.inclusions, { text: "", sort_order: form.inclusions.length }] })}>+ Add</button>
                 </div>
-                {form.inclusions.map((inc, i) => (
-                  <div key={i} className="d-flex gap-2 align-items-center mb-2">
+                {form.inclusions.map((inc: any, i) => (
+                  <div key={i} className={`d-flex gap-2 align-items-center mb-2 ${inc._unchecked ? "opacity-50" : ""}`}>
                     <input
                       type="checkbox"
                       className="form-check-input mt-0 flex-shrink-0"
-                      checked={true}
-                      title="Uncheck to remove"
-                      onChange={() => setForm({ ...form, inclusions: form.inclusions.filter((_, idx) => idx !== i) })}
+                      checked={!inc._unchecked}
+                      onChange={() => {
+                        const next = [...form.inclusions];
+                        next[i] = { ...next[i], _unchecked: !inc._unchecked } as any;
+                        setForm({ ...form, inclusions: next });
+                      }}
                     />
                     <input className="form-control form-control-sm" value={inc.text} onChange={(e) => { const next = [...form.inclusions]; next[i].text = e.target.value; setForm({ ...form, inclusions: next }); }} />
                   </div>
@@ -3785,14 +3788,17 @@ export const ItineraryBuilderPage: React.FC = () => {
                   <strong className="small">Package Exclusions</strong>
                   <button type="button" className="btn btn-sm btn-outline-primary py-0" onClick={() => setForm({ ...form, exclusions: [...form.exclusions, { text: "", sort_order: form.exclusions.length }] })}>+ Add</button>
                 </div>
-                {form.exclusions.map((exc, i) => (
-                  <div key={i} className="d-flex gap-2 align-items-center mb-2">
+                {form.exclusions.map((exc: any, i) => (
+                  <div key={i} className={`d-flex gap-2 align-items-center mb-2 ${exc._unchecked ? "opacity-50" : ""}`}>
                     <input
                       type="checkbox"
                       className="form-check-input mt-0 flex-shrink-0"
-                      checked={true}
-                      title="Uncheck to remove"
-                      onChange={() => setForm({ ...form, exclusions: form.exclusions.filter((_, idx) => idx !== i) })}
+                      checked={!exc._unchecked}
+                      onChange={() => {
+                        const next = [...form.exclusions];
+                        next[i] = { ...next[i], _unchecked: !exc._unchecked } as any;
+                        setForm({ ...form, exclusions: next });
+                      }}
                     />
                     <input className="form-control form-control-sm" value={exc.text} onChange={(e) => { const next = [...form.exclusions]; next[i].text = e.target.value; setForm({ ...form, exclusions: next }); }} />
                   </div>
