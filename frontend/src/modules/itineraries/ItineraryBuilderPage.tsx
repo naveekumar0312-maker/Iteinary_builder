@@ -1022,7 +1022,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                                       number_of_nights: Math.max(0, nextRegular.length - 1),
                                       days: nextDays,
                                     });
-                                    setDayLocations((prev) => {
+                                    setDayLocs((prev: Record<number, string[]>) => {
                                       const updated = { ...prev };
                                       nextDays.forEach((dy, idx) => {
                                         if (dy.day_number > 0) {
