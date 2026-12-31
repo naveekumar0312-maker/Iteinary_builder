@@ -243,7 +243,7 @@ export const CustomerItineraryView: React.FC<Props> = ({
                 <i className="bi bi-people me-1" /> Total Travelers
               </div>
               <div className="fw-semibold" style={{ fontSize: "1rem" }}>
-                {trip.travel_type === "School/College Tour"
+                {(trip.travel_type?.startsWith("School") || trip.travel_type?.startsWith("College"))
                   ? `${trip.adults} Students${trip.children > 0 ? ` + ${trip.children} Teachers` : ""}`
                   : trip.travel_type === "Corporate Tour"
                   ? `${trip.adults} Employees`

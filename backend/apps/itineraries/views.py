@@ -38,7 +38,8 @@ def get_or_create_company_setting() -> CompanySetting:
         services_summary=[
             "Domestic/International Tours",
             "Corporate, Family and Honeymoon Tours",
-            "School/College Tours",
+            "School Tours",
+            "College Tours",
             "Group and Adventure Trips",
             "Ticketing, Passport and Visa Services",
         ],

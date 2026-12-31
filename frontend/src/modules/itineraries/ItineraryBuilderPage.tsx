@@ -325,7 +325,7 @@ export const ItineraryBuilderPage: React.FC = () => {
     const a = Number(form.adults || 0);
     const c = Number(form.children || 0);
     const inf = Number(form.infants || 0);
-    const summary = t.startsWith("School/College")
+    const summary = (t.startsWith("School") || t.startsWith("College"))
       ? `${a} Students${c ? `, ${c} Teachers` : ""}`
       : t.startsWith("Corporate")
       ? `${a} Employees`
@@ -1209,7 +1209,7 @@ export const ItineraryBuilderPage: React.FC = () => {
             </div>
             <div className="col-md-2">
               <label className="form-label small fw-medium">
-                {form.travel_type?.startsWith("School/College")
+                {(form.travel_type?.startsWith("School") || form.travel_type?.startsWith("College"))
                   ? "Students"
                   : form.travel_type?.startsWith("Corporate")
                   ? "Employees"
@@ -1225,10 +1225,10 @@ export const ItineraryBuilderPage: React.FC = () => {
                 onChange={(e) => setForm({ ...form, adults: e.target.value === "" ? ("" as any) : Number(e.target.value) })}
               />
             </div>
-            {(form.travel_type?.startsWith("School/College") || form.travel_type?.startsWith("Family")) && (
+            {((form.travel_type?.startsWith("School") || form.travel_type?.startsWith("College")) || form.travel_type?.startsWith("Family")) && (
               <div className="col-md-2">
                 <label className="form-label small fw-medium">
-                  {form.travel_type?.startsWith("School/College") ? "Teachers / Staffs" : "Children"}
+                  {(form.travel_type?.startsWith("School") || form.travel_type?.startsWith("College")) ? "Teachers / Staffs" : "Children"}
                 </label>
                 <input
                   type="number"
@@ -1256,14 +1256,15 @@ export const ItineraryBuilderPage: React.FC = () => {
               <CustomSelect
                 value={form.travel_type}
                 options={[
-                  { value: "School/College Tours", label: "School/College Tours" },
+                  { value: "School Tours", label: "School Tours" },
+                  { value: "College Tours", label: "College Tours" },
                   { value: "Corporate Tours", label: "Corporate Tours" },
                   { value: "Family Tours", label: "Family Tours" },
                   { value: "Friends", label: "Friends" },
                 ]}
                 onChange={(val) => {
                   const t = String(val);
-                  const summary = t.startsWith("School/College")
+                  const summary = (t.startsWith("School") || t.startsWith("College"))
                     ? `${form.adults} Students${form.children ? `, ${form.children} Teachers` : ""}`
                     : t.startsWith("Corporate")
                     ? `${form.adults} Employees`
@@ -2515,7 +2516,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                                   </div>
                                   <div className="col-md-3">
                                     <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>
-                                      {form.travel_type?.startsWith("School/College")
+                                      {(form.travel_type?.startsWith("School") || form.travel_type?.startsWith("College"))
                                         ? "STUDENT PRICE (INR)"
                                         : form.travel_type?.startsWith("Corporate")
                                         ? "EMPLOYEE PRICE (INR)"
@@ -2539,10 +2540,10 @@ export const ItineraryBuilderPage: React.FC = () => {
                                       <span className="input-group-text fw-bold">= {adultSub.toLocaleString("en-IN")}</span>
                                     </div>
                                   </div>
-                                  {(form.travel_type?.startsWith("School/College") || form.travel_type?.startsWith("Family")) && (
+                                  {((form.travel_type?.startsWith("School") || form.travel_type?.startsWith("College")) || form.travel_type?.startsWith("Family")) && (
                                     <div className="col-md-3">
                                       <label className="form-label fw-bold text-secondary mb-1" style={{ fontSize: "0.68rem" }}>
-                                        {form.travel_type?.startsWith("School/College") ? "TEACHER PRICE (INR)" : "CHILDREN PRICE (INR)"}
+                                        {(form.travel_type?.startsWith("School") || form.travel_type?.startsWith("College")) ? "TEACHER PRICE (INR)" : "CHILDREN PRICE (INR)"}
                                       </label>
                                       <div className="input-group input-group-sm">
                                         <input
