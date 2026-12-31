@@ -199,6 +199,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [editingChipIdx, setEditingChipIdx] = useState<number | null>(null);
   const [chipLabel, setChipLabel] = useState("");
   const [chipText, setChipText] = useState("");
+  const [showPlaceModal, setShowPlaceModal] = useState(false);
   const [nextCodeNum, setNextCodeNum] = useState<number>(1);
   useEffect(() => {
     if (!id) {
