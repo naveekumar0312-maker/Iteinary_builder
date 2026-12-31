@@ -2602,6 +2602,12 @@ export const ItineraryBuilderPage: React.FC = () => {
                             onClick={() => {
                               const cur = day.activities_summary || "";
                               pushDayUndo(dIdx, cur);
+                              const dayDest = (day.title || "").trim();
+                              const isGenericTitle = !dayDest || /^Day\s*\d+$/i.test(dayDest) || /^Departure$/i.test(dayDest);
+                              const resolvedChipText =
+                                !isGenericTitle && chip.text.includes("Arrival at Destination")
+                                  ? chip.text.replace("Arrival at Destination", `Arrival at ${dayDest}`)
+                                  : chip.text;
                               const pos = cursorPosRef.current[dIdx];
                               const isParagraph = (dayPlanFormat[dIdx] ?? "keypoints") === "paragraph";
                               if (pos && pos.start <= cur.length) {
@@ -2609,9 +2615,9 @@ export const ItineraryBuilderPage: React.FC = () => {
                                 const after = cur.slice(pos.end);
                                 const lineStart = before.lastIndexOf("\n") + 1;
                                 const currentLinePrefix = before.slice(lineStart);
-                                let insertText = isParagraph ? chip.text.replace(/^[•>]\s*/, "") : chip.text;
+                                let insertText = isParagraph ? resolvedChipText.replace(/^[•>]\s*/, "") : resolvedChipText;
                                 if (!isParagraph && /^[•>]\s*$/.test(currentLinePrefix)) {
-                                  insertText = chip.text.replace(/^[•>]\s*/, "");
+                                  insertText = resolvedChipText.replace(/^[•>]\s*/, "");
                                 } else if (!isParagraph && before.length > 0 && !before.endsWith("\n")) {
                                   insertText = `\n${insertText}`;
                                 } else if (isParagraph && before.length > 0 && !/[.!?\s]$/.test(before)) {
@@ -2623,7 +2629,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                                 updateDay(dIdx, { activities_summary: nextVal });
                                 cursorPosRef.current[dIdx] = { start: before.length + insertText.length, end: before.length + insertText.length };
                               } else if (isParagraph) {
-                                const cleanText = chip.text.replace(/^[•>]\s*/, "");
+                                const cleanText = resolvedChipText.replace(/^[•>]\s*/, "");
                                 const trimmed = cur.trimEnd();
                                 const next = trimmed
                                   ? /[.!?\s]$/.test(trimmed)
@@ -2633,7 +2639,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                                 updateDay(dIdx, { activities_summary: next });
                               } else {
                                 const trimmed = cur.trimEnd();
-                                updateDay(dIdx, { activities_summary: trimmed ? `${trimmed}\n${chip.text}` : chip.text });
+                                updateDay(dIdx, { activities_summary: trimmed ? `${trimmed}\n${resolvedChipText}` : resolvedChipText });
                               }
                             }}
                           >
