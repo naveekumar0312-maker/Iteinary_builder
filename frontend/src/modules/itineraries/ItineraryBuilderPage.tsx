@@ -2561,7 +2561,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                   </div>
                   {!showTimingMode ? (
                     <textarea
-                      rows={4}
+                      rows={10}
                       className="form-control form-control-sm"
                       placeholder={"e.g.\nMorning arrival, hotel check-in, and fresh-up followed by Breakfast.\nSightseeing covering Pine Forest and Green Meadows."}
                       onKeyDown={(e) => {
