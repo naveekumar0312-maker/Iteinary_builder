@@ -963,6 +963,10 @@ export const ItineraryBuilderPage: React.FC = () => {
           </div>
           <div className="row g-3">
             <div className="col-md-3">
+              <label className="form-label small fw-medium">Date</label>
+              <CustomDatePicker value={form.start_date || ""} onChange={(val) => setForm({ ...form, start_date: val || null })} />
+            </div>
+            <div className="col-md-3">
               <label className="form-label small fw-medium">Itinerary Code</label>
               <input
                 className="form-control form-control-sm bg-light fw-semibold"
