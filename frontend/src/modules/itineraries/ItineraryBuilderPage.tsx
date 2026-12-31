@@ -168,6 +168,7 @@ export const ItineraryBuilderPage: React.FC = () => {
 
   const [step, setStep] = useState(0);
   const [destDropdownOpen, setDestDropdownOpen] = useState(false);
+  const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
   const [destSearch, setDestSearch] = useState("");
   const DEFAULT_CHIPS = [
     { label: "+ Departure from", text: "> Departure from Coimbatore — Begin your exciting journey!" },
@@ -3661,9 +3662,66 @@ export const ItineraryBuilderPage: React.FC = () => {
                 }}
               />
             </div>
-            <div className="col-md-4">
+            <div className="col-md-4 position-relative">
               <label className="form-label small fw-medium">Services Included</label>
-              <input className="form-control form-control-sm" placeholder="e.g. Entry Tickets, Jeep, Campfire or DJ Music, Boating" value={form.cost.override_reason} onChange={(e) => setForm({ ...form, cost: { ...form.cost, override_reason: e.target.value } })} />
+              {(() => {
+                const serviceOptions = [
+                  "Entry Tickets",
+                  "Jeep Safari",
+                  "Campfire",
+                  "DJ Music",
+                  "Boating",
+                  "Guide Charges",
+                  "Toll & Parking",
+                  "Water Bottles",
+                ];
+                const selectedServices = (form.cost.override_reason || "")
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean);
+                return (
+                  <>
+                    <button
+                      type="button"
+                      className="form-select form-select-sm text-start text-truncate"
+                      onClick={() => setServicesDropdownOpen((o) => !o)}
+                    >
+                      {selectedServices.length > 0 ? selectedServices.join(", ") : "Select Services"}
+                    </button>
+                    {servicesDropdownOpen && (
+                      <div
+                        className="position-absolute start-0 end-0 bg-white border rounded-3 shadow p-2 mt-1"
+                        style={{ zIndex: 1050, minWidth: 220 }}
+                      >
+                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 200, overflowY: "auto" }}>
+                          {serviceOptions.map((srv) => {
+                            const isChecked = selectedServices.some((s) => s.toLowerCase() === srv.toLowerCase());
+                            return (
+                              <label
+                                key={srv}
+                                className="d-flex align-items-center gap-2 px-2 py-1 rounded-2"
+                                style={{ cursor: "pointer", fontSize: "0.85rem", backgroundColor: isChecked ? "#eff6ff" : "transparent" }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => {
+                                    const next = isChecked
+                                      ? selectedServices.filter((s) => s.toLowerCase() !== srv.toLowerCase())
+                                      : [...selectedServices, srv];
+                                    setForm({ ...form, cost: { ...form.cost, override_reason: next.join(", ") } });
+                                  }}
+                                />
+                                <span>{srv}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
             <div className="col-md-4">
               <label className="form-label small fw-medium">Compliment Services</label>
