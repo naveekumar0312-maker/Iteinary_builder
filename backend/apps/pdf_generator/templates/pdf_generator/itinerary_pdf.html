@@ -273,8 +273,10 @@
                   {% for line in day.activities_summary.splitlines %}
                     {% if line.strip %}
                       <li>
-                        {% if line.strip|slice:":1" == ">" %}
-                          <span class="sub-item"><span style="color:#ec4899; margin-right:6px;">&#9642;</span>{{ line.strip|slice:"1:" }}</span>
+                        {% if "Places to Visit" in line %}
+                          <span style="color:#ec4899; margin-right:6px;">&bull;</span><strong>Places to Visit:</strong>
+                        {% elif line.strip|slice:":1" == ">" %}
+                          <span class="sub-item" style="padding-left:22px;"><span style="color:#ec4899; margin-right:6px;">&#9642;</span>{{ line.strip|slice:"1:" }}</span>
                         {% else %}
                           <span style="color:#ec4899; margin-right:6px;">&bull;</span>{{ line.strip|cut:"• " }}
                         {% endif %}
