@@ -1345,7 +1345,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                     }}
                   >
                     <i className={`bi ${isExpanded ? "bi-chevron-down" : "bi-chevron-right"}`} />
-                    Day {day.day_number}
+                    Day {day.day_number === 0 ? 0 : dIdx + (form.days.some((x) => x.day_number === 0) ? 0 : 1)}
                   </span>
                   <span className="fw-bold text-navy" style={{ fontSize: "0.95rem" }}>
                     {day.title || `Day ${day.day_number} Plan`}
