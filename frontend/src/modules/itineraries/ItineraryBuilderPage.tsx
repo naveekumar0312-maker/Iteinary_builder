@@ -199,7 +199,15 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [editingChipIdx, setEditingChipIdx] = useState<number | null>(null);
   const [chipLabel, setChipLabel] = useState("");
   const [chipText, setChipText] = useState("");
-  const [showPlaceModal, setShowPlaceModal] = useState(false);
+  const [nextCodeNum, setNextCodeNum] = useState<number>(1);
+  useEffect(() => {
+    if (!id) {
+      api.get("/itineraries/", { params: { page_size: 1 } }).then((res) => {
+        const cnt = Number(res.data?.count || 0);
+        setNextCodeNum(cnt + 1);
+      }).catch(() => {});
+    }
+  }, [id]);
   const [newPlaceDestId, setNewPlaceDestId] = useState<number | "">("");
   const [newPlaceName, setNewPlaceName] = useState("");
   const [savingPlace, setSavingPlace] = useState(false);
@@ -956,8 +964,8 @@ export const ItineraryBuilderPage: React.FC = () => {
             <div className="col-md-3">
               <label className="form-label small fw-medium">Itinerary Code</label>
               <input
-                className="form-control form-control-sm"
-                placeholder="e.g. AHS122026_08"
+                className="form-control form-control-sm bg-light fw-semibold"
+                readOnly
                 value={
                   form.itinerary_code ||
                   (form as any).package_code ||
@@ -965,10 +973,9 @@ export const ItineraryBuilderPage: React.FC = () => {
                     const now = new Date();
                     const mm = String(now.getMonth() + 1).padStart(2, "0");
                     const yyyy = now.getFullYear();
-                    return `AHS${mm}${yyyy}_01`;
+                    return `AHS${mm}${yyyy}_${String(nextCodeNum).padStart(2, "0")}`;
                   })()
                 }
-                onChange={(e) => setForm({ ...form, itinerary_code: e.target.value, package_code: e.target.value } as any)}
               />
             </div>
             <div className="col-md-6 position-relative">
