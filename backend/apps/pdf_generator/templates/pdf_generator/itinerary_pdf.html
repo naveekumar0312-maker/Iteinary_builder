@@ -116,7 +116,7 @@
     .day-hdr-right { font-size: 9.5px; font-style: italic; color: #f3e8ff; }
     .day-body { padding: 8px 14px; background: #ffffff; }
     .day-list { list-style: none; }
-    .day-list li { margin-bottom: 3px; font-size: 10.5px; color: #1e293b; }
+    .day-list li { margin-bottom: 4px; font-size: 12px; color: #1e293b; }
     .sub-item { padding-left: 18px; color: #334155; }
 
     .page-break { page-break-before: always; }
@@ -276,7 +276,7 @@
                         {% if "Places to Visit" in line %}
                           <span style="color:#ec4899; margin-right:6px;">&bull;</span><strong>Places to Visit:</strong>
                         {% elif line.strip|slice:":1" == ">" %}
-                          <span class="sub-item" style="padding-left:22px;"><span style="color:#ec4899; margin-right:6px;">&#9642;</span>{{ line.strip|slice:"1:" }}</span>
+                          <span class="sub-item" style="padding-left:22px;"><span style="color:#ec4899; font-weight:700; margin-right:6px;">&gt;</span>{{ line.strip|slice:"1:" }}</span>
                         {% else %}
                           <span style="color:#ec4899; margin-right:6px;">&bull;</span>{{ line.strip|cut:"• " }}
                         {% endif %}
@@ -287,7 +287,7 @@
                 {% if day.places and "Places to Visit" not in day.activities_summary %}
                   <li><span style="color:#ec4899; margin-right:6px;">&bull;</span><strong>Sightseeing Places:</strong></li>
                   {% for p in day.places %}
-                    <li><span class="sub-item"><span style="color:#ec4899; margin-right:6px;">&#9642;</span>{{ p.name }}</span></li>
+                    <li><span class="sub-item" style="padding-left:22px;"><span style="color:#ec4899; font-weight:700; margin-right:6px;">&gt;</span>{{ p.name }}</span></li>
                   {% endfor %}
                 {% endif %}
               </ul>
