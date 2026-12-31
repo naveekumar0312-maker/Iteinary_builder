@@ -2419,6 +2419,10 @@ export const ItineraryBuilderPage: React.FC = () => {
                         { label: "+ Breakfast", text: "> Breakfast — Start your day with a fresh and delicious morning meal." },
                         { label: "+ Lunch", text: "> Lunch — Enjoy a refreshing midday meal before continuing the tour." },
                         { label: "+ Dinner", text: "> Dinner — Relish a delightful evening meal to wrap up the day." },
+                        { label: "+ Campfire", text: "> Campfire — Enjoy a warm evening campfire with music & fun." },
+                        { label: "+ Jeep Safari", text: "> Jeep Safari — Thrilling off-road sightseeing adventure." },
+                        { label: "+ DJ Music", text: "> DJ Music — Fun-filled evening DJ & dance session." },
+                        { label: "+ Boating", text: "> Boating — Scenic backwater / lake boating experience." },
                       ].map((chip) => (
                         <button
                           key={chip.label}
