@@ -2523,6 +2523,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                         { label: "+ Check out", text: "> Check out Hotel — Pack up and get ready for the next leg." },
                         { label: "+ Transfer to", text: "> Transfer to " },
                         { label: "+ Departure to", text: "> Departure to Coimbatore — Return journey with sweet memories!" },
+                        { label: "+ Full Day Train Travel", text: "> Full Day Train Travel — Scenic daylong train journey." },
                       ].map((chip) => (
                         <button
                           key={chip.label}
