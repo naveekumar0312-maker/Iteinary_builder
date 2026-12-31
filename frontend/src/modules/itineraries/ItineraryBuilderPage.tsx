@@ -226,6 +226,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const [newPlaceDestId, setNewPlaceDestId] = useState<number | "">("");
   const [newPlaceName, setNewPlaceName] = useState("");
   const [savingPlace, setSavingPlace] = useState(false);
+  const cursorPosRef = React.useRef<Record<number, { start: number; end: number }>>({});
   const showTimingMode = false;
   const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 0: true });
   const [sbOpen, setSbOpen] = useState<{ dayIdx: number; mode: 1 | 2 | 3 } | null>(null);
@@ -2591,18 +2592,39 @@ export const ItineraryBuilderPage: React.FC = () => {
                             className="btn btn-sm btn-outline-primary py-0 px-2"
                             style={{ fontSize: "0.73rem" }}
                             onClick={() => {
-                              const cur = (day.activities_summary || "").trimEnd();
+                              const cur = day.activities_summary || "";
+                              const pos = cursorPosRef.current[dIdx];
                               const isParagraph = (dayPlanFormat[dIdx] ?? "keypoints") === "paragraph";
-                              if (isParagraph) {
+                              if (pos && pos.start <= cur.length) {
+                                const before = cur.slice(0, pos.start);
+                                const after = cur.slice(pos.end);
+                                const lineStart = before.lastIndexOf("\n") + 1;
+                                const currentLinePrefix = before.slice(lineStart);
+                                let insertText = isParagraph ? chip.text.replace(/^[•>]\s*/, "") : chip.text;
+                                if (!isParagraph && /^[•>]\s*$/.test(currentLinePrefix)) {
+                                  insertText = chip.text.replace(/^[•>]\s*/, "");
+                                } else if (!isParagraph && before.length > 0 && !before.endsWith("\n")) {
+                                  insertText = `\n${insertText}`;
+                                } else if (isParagraph && before.length > 0 && !/[.!?\s]$/.test(before)) {
+                                  insertText = `. ${insertText}`;
+                                } else if (isParagraph && before.length > 0 && !/\s$/.test(before)) {
+                                  insertText = ` ${insertText}`;
+                                }
+                                const nextVal = before + insertText + after;
+                                updateDay(dIdx, { activities_summary: nextVal });
+                                cursorPosRef.current[dIdx] = { start: before.length + insertText.length, end: before.length + insertText.length };
+                              } else if (isParagraph) {
                                 const cleanText = chip.text.replace(/^[•>]\s*/, "");
-                                const next = cur
-                                  ? /[.!?\s]$/.test(cur)
-                                    ? `${cur} ${cleanText}`
-                                    : `${cur}. ${cleanText}`
+                                const trimmed = cur.trimEnd();
+                                const next = trimmed
+                                  ? /[.!?\s]$/.test(trimmed)
+                                    ? `${trimmed} ${cleanText}`
+                                    : `${trimmed}. ${cleanText}`
                                   : cleanText;
                                 updateDay(dIdx, { activities_summary: next });
                               } else {
-                                updateDay(dIdx, { activities_summary: cur ? `${cur}\n${chip.text}` : chip.text });
+                                const trimmed = cur.trimEnd();
+                                updateDay(dIdx, { activities_summary: trimmed ? `${trimmed}\n${chip.text}` : chip.text });
                               }
                             }}
                           >
@@ -2661,6 +2683,9 @@ export const ItineraryBuilderPage: React.FC = () => {
                     <textarea
                       rows={10}
                       className="form-control form-control-sm"
+                      onClick={(e) => { cursorPosRef.current[dIdx] = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; }}
+                      onKeyUp={(e) => { cursorPosRef.current[dIdx] = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; }}
+                      onSelect={(e) => { cursorPosRef.current[dIdx] = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; }}
                       placeholder={"e.g.\nMorning arrival, hotel check-in, and fresh-up followed by Breakfast.\nSightseeing covering Pine Forest and Green Meadows."}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && (dayPlanFormat[dIdx] ?? "keypoints") === "keypoints") {
