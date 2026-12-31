@@ -265,7 +265,7 @@
           <div class="day-card">
             <div class="day-hdr">
               <span class="day-hdr-left">DAY {{ day.day_number|stringformat:"02d" }} | {{ day.title }}</span>
-              <span class="day-hdr-right">Meals: {{ day.meals_summary|default:"As per plan" }}</span>
+              <span class="day-hdr-right">Meals: {% if "Breakfast" in day.activities_summary or "Lunch" in day.activities_summary or "Dinner" in day.activities_summary %}{% if "Breakfast" in day.activities_summary %}Breakfast{% endif %}{% if "Lunch" in day.activities_summary %}{% if "Breakfast" in day.activities_summary %}, {% endif %}Lunch{% endif %}{% if "Dinner" in day.activities_summary %}{% if "Breakfast" in day.activities_summary or "Lunch" in day.activities_summary %} &amp; {% endif %}Dinner{% endif %}{% else %}None{% endif %}</span>
             </div>
             <div class="day-body">
               <ul class="day-list">
