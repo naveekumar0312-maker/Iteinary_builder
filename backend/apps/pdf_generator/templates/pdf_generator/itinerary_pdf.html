@@ -284,7 +284,7 @@
                     {% endif %}
                   {% endfor %}
                 {% endif %}
-                {% if day.places and "Places to Visit" not in day.activities_summary %}
+                {% if day.places and "Places to Visit" not in day.activities_summary and "Sightseeing Starts From" not in day.activities_summary %}
                   <li><span style="color:#ec4899; margin-right:6px;">&bull;</span><strong>Sightseeing Places:</strong></li>
                   {% for p in day.places %}
                     <li><span class="sub-item" style="padding-left:22px;"><span style="color:#ec4899; font-weight:700; margin-right:6px;">&gt;</span>{{ p.name }}</span></li>
