@@ -176,7 +176,7 @@ export const ItineraryBuilderPage: React.FC = () => {
   const DEFAULT_CHIPS = [
     { label: "+ Departure from", text: "> Departure from Coimbatore — Begin your exciting journey!" },
     { label: "+ Arrival at", text: "> Arrival at Destination — Warm welcome!" },
-    { label: "+ Night Stay", text: "> Dinner & Night Stay at Hotel — Relax and recharge for tomorrow's adventure." },
+    { label: "+ Night Stay", text: "> Night Stay at Hotel — Relax and recharge for tomorrow's adventure." },
     { label: "+ Breakfast", text: "> Breakfast — Start your day with a fresh and delicious morning meal." },
     { label: "+ Lunch", text: "> Lunch — Enjoy a refreshing midday meal before continuing the tour." },
     { label: "+ Dinner", text: "> Dinner — Relish a delightful evening meal to wrap up the day." },
