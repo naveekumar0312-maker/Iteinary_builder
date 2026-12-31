@@ -2509,7 +2509,7 @@ export const ItineraryBuilderPage: React.FC = () => {
                     <div className="d-flex flex-wrap gap-1">
                       {[
                         { label: "+ Departure from", text: "> Departure from Coimbatore — Begin your exciting journey!" },
-                        { label: "+ Arrival at", text: "> Arrival at Destination — Warm welcome, hotel check-in & fresh-up." },
+                        { label: "+ Arrival at", text: "> Arrival at Destination — Warm welcome!" },
                         { label: "+ Night Stay", text: "> Dinner & Night Stay at Hotel — Relax and recharge for tomorrow's adventure." },
                         { label: "+ Breakfast", text: "> Breakfast — Start your day with a fresh and delicious morning meal." },
                         { label: "+ Lunch", text: "> Lunch — Enjoy a refreshing midday meal before continuing the tour." },
