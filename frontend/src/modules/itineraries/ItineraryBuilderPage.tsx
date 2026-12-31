@@ -603,7 +603,7 @@ export const ItineraryBuilderPage: React.FC = () => {
 
   // Day-wise helpers
   const addDay = () => {
-    const nextNum = form.days.length + 1;
+    const nextNum = Math.max(0, ...form.days.map((d) => Number(d.day_number) || 0)) + 1;
     const newDay: ItineraryDay = {
       day_number: nextNum,
       date: null,
